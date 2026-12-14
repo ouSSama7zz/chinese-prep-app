@@ -835,7 +835,7 @@ function renderWrite(anim){
  if(on){const L=$('wl');if(matchMedia('(min-width:860px)').matches)on.scrollIntoView({block:'nearest'});else L.scrollLeft=on.offsetLeft-L.offsetLeft-L.clientWidth/2+on.offsetWidth/2}
  startRep(anim===undefined?r==0:anim);
 }
-function say(t,c){const m=$('msg');m.className='msg'+(c?' '+c:'');m.textContent=t}
+function say(t,c){const m=$('msg');if(!m)return;m.className='msg'+(c?' '+c:'');m.textContent=t}
 function pyOk(w){rs.p=true;$('pin').classList.add('good');$('pin').readOnly=true;$('pyshow').innerHTML=`<span class="py">${esc(w.p)}</span>`;bxPyShow();rs.h?finish(w):say('Pinyin correct. Now write the characters.','ok')}
 function finish(w){if(rs.h&&rs.p&&!rs.end){rs.end=1;repDone(w,rs.miss,rs.n,rs.mh)}}
 function step(d){const P=pool(),i=P.findIndex(w=>w.h==cur);cur=P[(i+d+P.length)%P.length].h;render()}
@@ -886,10 +886,10 @@ function renderQuiz(){
  if(t=='write')body=`<p class="ask">Write from memory: <span class="py" style="font-size:22px">${esc(w.p)}</span> — ${esc(w.e)}</p><div class="boxes" id="bx"></div><div class="msg" id="msg"></div><div class="row" style="justify-content:center"><button class="btn alt" id="show">I don't know — show me</button></div>`;
  $('main').innerHTML=`<div class="q panel"><div class="qh"><span>Question ${qz.i+1} of ${n}</span><span>Score ${qz.score}</span></div><div class="prog"><i style="width:${qz.i/n*100}%"></i></div>${body}<div id="aft"></div></div>`;
  if(t=='write'){
-  const box=$('bx'),k=[...w.h].length,ws=makeWriters(box,w.h,boxSize(box,k),{outline:false});let left=k,miss=0,over=false;const tk=++tok;
+  const box=$('bx'),k=[...w.h].length,ws=makeWriters(box,w.h,boxSize(box,bxOne(k)?1:k),{outline:false});bxSetup(k);let left=k,miss=0,over=false;const tk=++tok;
   const fin=ok=>{if(over)return;over=true;answer(w,ok)};
-  ws.forEach(x=>x.quiz({showHintAfterMisses:3,highlightOnComplete:true,onMistake:()=>miss++,onComplete:()=>{if(--left===0&&tk===tok)fin(miss<=k*2)}}));
-  $('show').onclick=async()=>{fin(false);ws.forEach(x=>x.cancelQuiz());const w2=makeWriters(box,w.h,boxSize(box,k),{outline:true});await animateAll(w2,tok)};
+  ws.forEach((x,xi)=>x.quiz({showHintAfterMisses:3,highlightOnComplete:true,onMistake:()=>miss++,onComplete:()=>{if(tk===tok)bxDone(xi);if(--left===0&&tk===tok)fin(miss<=k*2)}}));
+  $('show').onclick=async()=>{fin(false);ws.forEach(x=>x.cancelQuiz());const w2=makeWriters(box,w.h,boxSize(box,bxOne(k)?1:k),{outline:true});bxSetup(k);await animateAll(w2,tok);bxShow(0)};
  }else{
   document.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||qz.done)return;qz.done=1;const key=t=='meaning'?'e':t=='hanzi'?'h':'p';const ok=b.dataset.a===w[key];
    document.querySelectorAll('.opt').forEach(o=>{if(o.dataset.a===w[key])o.classList.add('ok')});if(!ok)b.classList.add('no');answer(w,ok)};
@@ -921,17 +921,17 @@ function renderLC(){
  <p class="lab">1. Characters (${k} character${k>1?'s':''})</p><div class="boxes" id="bx"></div>
  <p class="lab">2. Pinyin</p><form class="pyrow" id="pf"><input id="pin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pinyin with tones"><button class="btn" id="chk">Check</button></form>
  <div class="msg" id="msg"></div><div class="row" style="justify-content:center"><button class="btn alt" id="idk">I don't know — show me</button></div><div id="aft"></div></div>`;
- const t=++tok,box=$('bx'),ws=makeWriters(box,w.h,boxSize(box,k),{outline:false});
+ const t=++tok,box=$('bx'),ws=makeWriters(box,w.h,boxSize(box,bxOne(k)?1:k),{outline:false});bxSetup(k);
  const st={h:false,p:null,mh:0,gave:false,end:false};let left=k;
  const fin=()=>{if(st.end||!(st.h&&st.p!==null))return;st.end=true;
   const hok=!st.gave&&st.mh<=k,pok=st.p===true,ok=hok&&pok;qz.res.push({w,ok,hok,pok,mh:st.mh});
   $('aft').innerHTML=`<div class="after"><b style="color:var(${ok?'--ok':'--bad'})">${ok?'Remembered.':'Not yet.'}</b> Characters ${hok?'✓':'✗'} · Pinyin ${pok?'✓':'✗'}<div style="margin-top:6px"><span class="zh" style="font-size:28px">${esc(w.h)}</span> <span class="py" style="font-size:20px">${esc(w.p)}</span> — ${esc(w.e)}</div><div class="row" style="margin-top:10px"><button class="btn alt" id="ls">Listen</button><button class="btn alt" id="ls2">Slow</button><button class="btn" id="nx">${qz.i+1<n?'Next word':'See result'}</button></div></div>`;
   $('ls').onclick=()=>speak(w.h);$('ls2').onclick=()=>speak(w.h,true);speak(w.h,false,true);
   $('nx').onclick=()=>{qz.i++;renderLC()};$('nx').focus()};
- ws.forEach(x=>x.quiz({showHintAfterMisses:false,highlightOnComplete:true,onMistake:()=>{if(t===tok)st.mh++},onComplete:()=>{if(--left===0&&t===tok){st.h=true;st.p===null?say(`Characters done (${st.mh} wrong stroke${st.mh==1?'':'s'}). Now the pinyin.`,st.mh<=k?'ok':'no'):fin()}}}));
+ ws.forEach((x,xi)=>x.quiz({showHintAfterMisses:false,highlightOnComplete:true,onMistake:()=>{if(t===tok)st.mh++},onComplete:()=>{if(t===tok)bxDone(xi);if(--left===0&&t===tok){st.h=true;st.p===null?say(`Characters done (${st.mh} wrong stroke${st.mh==1?'':'s'}). Now the pinyin.`,st.mh<=k?'ok':'no'):fin()}}}));
  $('pf').onsubmit=e=>{e.preventDefault();if(st.p!==null||st.end)return;const v=checkPy($('pin').value,w);if(v=='empty'){say('Type the pinyin first.','no');return}if(v=='spaces'){say(SPACE_MSG(w),'no');$('pin').focus();return}
   st.p=v=='ok';$('pin').readOnly=true;$('pin').classList.add(st.p?'good':'badin');if(!st.h)say(st.p?'Pinyin correct. Now finish the characters.':'Pinyin not right. Now finish the characters.',st.p?'ok':'no');fin()};
- $('idk').onclick=async()=>{if(st.end)return;st.gave=true;st.h=true;if(st.p===null)st.p=false;ws.forEach(x=>{try{x.cancelQuiz()}catch(e){}});const w2=makeWriters(box,w.h,boxSize(box,k),{outline:true});fin();await animateAll(w2,tok)};
+ $('idk').onclick=async()=>{if(st.end)return;st.gave=true;st.h=true;if(st.p===null)st.p=false;ws.forEach(x=>{try{x.cancelQuiz()}catch(e){}});const w2=makeWriters(box,w.h,boxSize(box,bxOne(k)?1:k),{outline:true});bxSetup(k);fin();await animateAll(w2,tok);bxShow(0)};
 }
 function endLC(){
  const R=qz.res,n=R.length,ok=R.filter(r=>r.ok).length,l=qz.lc,miss=R.filter(r=>!r.ok).map(r=>r.w.h);
