@@ -1322,7 +1322,7 @@ document.addEventListener('keydown',e=>{if(view!='write'||e.target.closest('inpu
 Promise.all([fetch('strokes.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([d,D])=>{S=d;DATA.L=D;PYM=D.PYM||{};LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;W=LIB.filter(w=>w.c!='pic').map(w=>({l:w.l,h:w.h,p:w.p,e:w.e}));loadB('w',VOICE);if(!window.HanziWriter)throw 1;meter();subjBar();let s0='L';try{s0=localStorage.getItem('w15-subj')||'L'}catch(e){}if(s0!='L'&&SUBJ_INFO[s0])setSubj(s0);else render()}).catch(()=>{$('main').innerHTML='<div class="panel"><b>The stroke data could not load.</b> Check your connection and reload the page.</div>'});
 }
 </script>
-<footer class="credits"><p>Made by: <b>Harbil Abdelghafour</b>, <b>Oussama Ziane</b>, <b>Ayoub Akacha</b>, <b>Islame Chahboune</b> and <b>Hafasa Mounji</b></p><p class="uni"><b>JUFE</b>: Jiangxi University of Finance and Economics · 江西财经大学</p></footer>
+<footer class="credits"><p>Made by: <b>Harbil Abdelghafour</b>, <b>Oussama Ziane</b>, <b>Ayoub Akacha</b>, <b>Islame Chahboune</b> and <b>Hafasa Mounji</b></p><p class="uni"><b>JUFE</b>: Jiangxi University of Finance and Economics <span style="white-space:nowrap">· 江西财经大学</span></p></footer>
 <script>
 (function(){var done=false;function u(){if(done)return;done=true;try{var a=window.__AUEL||null;
  var s='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
