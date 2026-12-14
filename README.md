@@ -10,11 +10,32 @@ JUFE: Jiangxi University of Finance and Economics
 index.html   the whole app: HTML, CSS, JavaScript, fonts, icons, stroke data,
              all words, sentences, dialogues and question banks (3.7 MB)
 audio/       40 MP3 files with all recordings (about 97 MB), loaded only when needed
+admin.html   admin dashboard (open /admin) — password protected
+api/         backend on Vercel: register.js, track.js, admin.js
+lib/db.js    shared backend code (database, validation, rate limits)
 README.md    this file
-vercel.json  Vercel settings (audio caching)
+vercel.json  Vercel settings (caching, security headers)
 ```
 
-No server, database, API key, or sign-in is needed. Every file is static.
+## Backend: sign-up + usage tracking
+
+- On first visit each student enters **name + WeChat ID** and ticks a consent box. The phone remembers them.
+- The app records app opens and which section / subject is used. No IP addresses or passwords are stored.
+- If the server can't be reached, the student can still use the app; the sign-up is sent again on the next visit.
+- **Dashboard:** open `https://<your-site>/admin`, enter the admin password. Shows students, daily active students (30 days), most used sections and subjects, CSV export, and **Delete** to remove a student and their data on request.
+
+### One-time setup on Vercel (5 minutes)
+
+1. Vercel → your project → **Storage** → **Create Database** → choose **Upstash for Redis** (free plan) → **Connect** it to this project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically.
+2. Project → **Settings → Environment Variables** → add `ADMIN_KEY` = a long password you choose (at least 12 characters). Don't share it or put it in the code.
+3. **Deployments** → latest → **Redeploy**.
+
+Until step 1 is done, students can still use the app (sign-up is saved on the phone and sent later).
+
+### Limits to know
+- Name + WeChat ID is identification, not real security: anyone can type any name.
+- Upstash free plan: 500,000 commands/month — enough for a few hundred students.
+- The sign-up only exists on the website. The Claude artifact version has no sign-up.
 
 ## Deploy on Vercel
 

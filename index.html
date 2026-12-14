@@ -1318,7 +1318,7 @@ function renderCal(){
  if($('calopt'))$('calopt').onclick=async()=>{await setSubj('S');setView('mock');render()};
 }
 
-function render(){tok++;chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')(SUBJ=='L'?renderMock:SUBJ=='S'?renderMockS:renderMockR)();else if(view=='speak'&&SUBJ=='S')renderSpeak();else if(view=='dlg')renderDlg();else if(view=='weak')renderWeak();else if(view=='cal')renderCal();else (SUBJ=='L'?renderPlan:renderPlanX)();window.scrollTo(0,0)}
+function render(){tok++;try{window.__trk&&window.__trk(view,SUBJ)}catch(e){}chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')(SUBJ=='L'?renderMock:SUBJ=='S'?renderMockS:renderMockR)();else if(view=='speak'&&SUBJ=='S')renderSpeak();else if(view=='dlg')renderDlg();else if(view=='weak')renderWeak();else if(view=='cal')renderCal();else (SUBJ=='L'?renderPlan:renderPlanX)();window.scrollTo(0,0)}
 document.addEventListener('keydown',e=>{if(view!='write'||e.target.closest('input,textarea'))return;if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
 
 Promise.all([fetch('strokes.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([d,D])=>{S=d;DATA.L=D;PYM=D.PYM||{};LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;W=LIB.filter(w=>w.c!='pic').map(w=>({l:w.l,h:w.h,p:w.p,e:w.e}));loadB('w',VOICE);if(!window.HanziWriter)throw 1;meter();subjBar();let s0='L';try{s0=localStorage.getItem('w15-subj')||'L'}catch(e){}if(s0!='L'&&SUBJ_INFO[s0])setSubj(s0);else render()}).catch(()=>{$('main').innerHTML='<div class="panel"><b>The stroke data could not load.</b> Check your connection and reload the page.</div>'});
@@ -1331,6 +1331,91 @@ Promise.all([fetch('strokes.json').then(r=>{if(!r.ok)throw 0;return r.json()}),f
  if(a&&(!a.src||a.paused)){a.muted=true;a.src=s;var p=a.play();var fin=function(){if(a.src===s){a.pause();}a.muted=false;};if(p&&p.then)p.then(fin).catch(function(){a.muted=false;});else fin();}
  }catch(e){}document.removeEventListener('touchstart',u,true);document.removeEventListener('pointerdown',u,true)}
  document.addEventListener('touchstart',u,true);document.addEventListener('pointerdown',u,true);})();
+</script>
+<style>
+html.gated,html.gated body{overflow:hidden}
+.gate{position:fixed;inset:0;z-index:1000;background:rgba(20,10,12,.6);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.gate-card{background:var(--card);color:var(--ink);border-radius:18px;max-width:420px;width:100%;padding:24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px;margin:auto}
+.gate-card h2{margin:0;font-size:1.5rem}.gate-zh{margin:0;color:var(--red);font-weight:700}
+.gate-sub,.gate-help{margin:0;color:var(--mute);font-size:.9rem}.gate-help{margin-top:-6px;font-size:.8rem}
+.gate-card label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9rem}
+.gate-card input:not([type=checkbox]){font:inherit;font-weight:400;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
+.gate-card input:focus{outline:2px solid var(--red);outline-offset:1px}
+.gate-card .gate-ok{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:.82rem;color:var(--mute);line-height:1.4}
+.gate-ok input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--red)}
+.gate-err{margin:0;color:var(--bad);background:var(--badbg);padding:8px 10px;border-radius:8px;font-size:.9rem}
+.gate-card .btn{justify-content:center;min-height:48px;font-size:1rem}
+.credits .who{font-size:13px}.linkbtn{background:none;border:0;padding:0;color:var(--red);font:inherit;text-decoration:underline;cursor:pointer}
+
+</style>
+<script>
+/* ---------- sign-up gate + usage tracking (website only) ---------- */
+(function(){
+ var API='/api/',TK='w15-tok',NM='w15-name',PD='w15-pend';
+ var ls={g:function(k){try{return localStorage.getItem(k)}catch(e){return null}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},d:function(k){try{localStorage.removeItem(k)}catch(e){}}};
+ var live=location.protocol=='https:'||location.protocol=='http:';
+ function post(path,data,beacon){
+  var b=JSON.stringify(data);
+  if(beacon&&navigator.sendBeacon){try{if(navigator.sendBeacon(API+path,new Blob([b],{type:'text/plain'})))return Promise.resolve({status:204})}catch(e){}}
+  return fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true,credentials:'same-origin'})
+   .then(function(r){return r.json().catch(function(){return{}}).then(function(j){j.status=r.status;return j})});
+ }
+ var last='';
+ function track(ev,v,s){
+  var t=ls.g(TK);if(!t||!live)return;
+  v=v||'plan';s=s||ls.g('w15-subj')||'L';
+  var k=v+'|'+s;if(ev=='view'&&k==last)return;last=k;
+  post('track',{token:t,ev:ev,v:v,s:s},ev=='view').then(function(r){if(r.status==401){ls.d(TK);show()}}).catch(function(){});
+ }
+ // the app calls this from render() with its current section and subject
+ window.__trk=function(v,s){track('view',v,s)};
+
+ var box=null;
+ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+ function show(){
+  if(box)return;
+  box=document.createElement('div');box.className='gate';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','gt-h');
+  box.innerHTML='<form class="gate-card" novalidate><p class="gate-zh">欢迎 · Welcome</p><h2 id="gt-h">Sign up to start</h2><p class="gate-sub">Enter your name and WeChat ID once. This phone will remember you.</p>'+
+   '<label>Your name<input name="name" autocomplete="name" maxlength="40" required placeholder="e.g. Oussama Ziane" value="'+esc(ls.g(NM)||'')+'"></label>'+
+   '<label>WeChat ID<input name="wechat" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" required placeholder="e.g. oussama_2007"></label>'+
+   '<p class="gate-help">Find it in WeChat → Me → under your name (微信号).</p>'+
+   '<label class="gate-ok"><input type="checkbox" name="consent"> <span>I agree that my name and WeChat ID are saved to see who uses this app and how much. They are not shared or used for anything else. To delete them, message the class study commissioner.</span></label>'+
+   '<p class="gate-err" role="alert" hidden></p><button class="btn" type="submit">Start</button></form>';
+  document.body.appendChild(box);document.documentElement.classList.add('gated');
+  var f=box.querySelector('form'),err=box.querySelector('.gate-err'),btn=f.querySelector('button');
+  setTimeout(function(){try{f.name.focus()}catch(e){}},50);
+  f.addEventListener('submit',function(e){
+   e.preventDefault();err.hidden=true;
+   var d={name:f.name.value.trim(),wechat:f.wechat.value.replace(/\s+/g,''),consent:f.consent.checked};
+   var bad=d.name.length<2?'Please enter your name.':!/^[A-Za-z0-9_\-.+]{3,40}$/.test(d.wechat)?'Please enter a valid WeChat ID (letters, numbers, _ or -).':!d.consent?'Please tick the box to agree.':'';
+   if(bad){err.textContent=bad;err.hidden=false;return}
+   btn.disabled=true;btn.textContent='Saving…';
+   post('register',d).then(function(r){
+    if(r.status==200&&r.token){ls.s(TK,r.token);ls.s(NM,r.name);ls.d(PD);done();track('open');return}
+    if(r.status==400||r.status==429){err.textContent=r.error||'Please check your details.';err.hidden=false;btn.disabled=false;btn.textContent='Start';return}
+    throw 0;
+   }).catch(function(){ // server unreachable: never lock a student out, try again next time
+    ls.s(PD,JSON.stringify(d));ls.s(NM,d.name);done();
+   });
+  });
+ }
+ function done(){if(box){box.remove();box=null}document.documentElement.classList.remove('gated');who()}
+ function who(){
+  var c=document.querySelector('footer.credits');if(!c)return;var w=c.querySelector('.who');
+  var n=ls.g(NM);if(!n||!(ls.g(TK)||ls.g(PD))){if(w)w.remove();return}
+  if(!w){w=document.createElement('p');w.className='who';c.insertBefore(w,c.firstChild)}
+  w.innerHTML='Signed in as <b>'+esc(n)+'</b> · <button type="button" class="linkbtn">Not you?</button>';
+  w.querySelector('button').onclick=function(){ls.d(TK);ls.d(PD);ls.d(NM);w.remove();show()};
+ }
+ if(!live)return; // opened as a local file: no server, no sign-up
+ if(ls.g(TK)){who();track('open')}
+ else if(ls.g(PD)){ // signed up while offline: retry quietly
+  who();var p=null;try{p=JSON.parse(ls.g(PD))}catch(e){}
+  if(p)post('register',p).then(function(r){if(r.status==200&&r.token){ls.s(TK,r.token);ls.d(PD);track('open')}else if(r.status==400){ls.d(PD);show()}}).catch(function(){});
+ }
+ else show();
+})();
+
 </script>
 </body>
 </html>
