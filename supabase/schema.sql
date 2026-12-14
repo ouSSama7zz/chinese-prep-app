@@ -49,6 +49,14 @@ create table if not exists app.rate_limits (
   hits         integer not null
 );
 
+create table if not exists app.progress (
+  student_id  bigint primary key references app.students(id) on delete cascade,
+  data        jsonb not null,            -- the app's saved progress (words written, checks, mocks, settings)
+  saved_at    bigint not null,           -- when the phone last changed it (ms); the newest copy wins
+  updated_at  timestamptz not null default now()
+);
+alter table app.progress enable row level security;
+
 -- ---------- functions (called by the website's server only) ----------
 
 -- Count one hit for a key; returns true when the key is over its limit in the current window.
@@ -145,6 +153,31 @@ returns boolean language sql security definer set search_path = '' as $$
   with d as (delete from app.students where id = p_id returning 1) select exists (select 1 from d);
 $$;
 
+-- Save a student's progress. Older copies never overwrite newer ones. Returns false when the token is invalid.
+create or replace function public.app_save_progress(p_token_hash text, p_data jsonb, p_saved_at bigint)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare v_id bigint;
+begin
+  select student_id into v_id from app.tokens where token_hash = p_token_hash and expires_at > now();
+  if v_id is null then return false; end if;
+  if octet_length(p_data::text) > 2000000 then raise exception 'progress too large'; end if;
+  insert into app.progress (student_id, data, saved_at) values (v_id, p_data, p_saved_at)
+  on conflict (student_id) do update set data = excluded.data, saved_at = excluded.saved_at, updated_at = now()
+  where app.progress.saved_at <= excluded.saved_at;
+  return true;
+end $$;
+
+-- Load a student's progress: {ok, data, savedAt}; ok=false when the token is invalid.
+create or replace function public.app_load_progress(p_token_hash text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare v_id bigint; r record;
+begin
+  select student_id into v_id from app.tokens where token_hash = p_token_hash and expires_at > now();
+  if v_id is null then return json_build_object('ok', false); end if;
+  select data, saved_at into r from app.progress where student_id = v_id;
+  return json_build_object('ok', true, 'data', r.data, 'savedAt', coalesce(r.saved_at, 0));
+end $$;
+
 -- Only the server (secret / service_role key) may call these functions.
 do $$
 declare f text;
@@ -152,7 +185,8 @@ begin
   foreach f in array array[
     'public.app_rate_hit(text,int,int)', 'public.app_rate_count(text,int)',
     'public.app_register(text,text,text,text)', 'public.app_login(text,text)',
-    'public.app_track(text,text,text,text)', 'public.app_admin_stats(int)', 'public.app_delete_student(bigint)'
+    'public.app_track(text,text,text,text)', 'public.app_admin_stats(int)', 'public.app_delete_student(bigint)',
+    'public.app_save_progress(text,jsonb,bigint)', 'public.app_load_progress(text)'
   ] loop
     execute 'revoke all on function ' || f || ' from public';
     if exists (select 1 from pg_roles where rolname = 'anon') then

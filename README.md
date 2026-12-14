@@ -11,7 +11,7 @@ index.html   the whole app: HTML, CSS, JavaScript, fonts, icons, stroke data,
              all words, sentences, dialogues and question banks (3.7 MB)
 audio/       40 MP3 files with all recordings (about 97 MB), loaded only when needed
 admin.html   admin dashboard (open /admin) — password protected
-api/         backend on Vercel: register.js, login.js, track.js, admin.js
+api/         backend on Vercel: register.js, login.js, track.js, progress.js, admin.js
 lib/db.js    shared backend code (Supabase calls, validation, rate limits)
 supabase/    schema.sql — tables and functions to run once in Supabase
 README.md    this file
@@ -21,6 +21,7 @@ vercel.json  Vercel settings (caching, security headers)
 ## Backend: sign-up + usage tracking
 
 - First visit shows a login page: **Sign up** (name + WeChat ID + consent) or **Log in** (WeChat ID, for a new phone). The phone remembers them; "Log out" is in the footer.
+- Each student's progress (words written, lesson checks, mock scores, settings) is saved to their account every 20 seconds and restored when they log in on another phone. Log out saves first, then clears the phone.
 - The app records app opens and which section / subject is used. No IP addresses or passwords are stored.
 - If the server can't be reached, the student can still use the app; the sign-up is sent again on the next visit.
 - **Dashboard:** open `https://<your-site>/admin`, enter the admin password. Shows students, daily active students (30 days), most used sections and subjects, CSV export, and **Delete** to remove a student and their data on request.
