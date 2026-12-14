@@ -1413,13 +1413,13 @@ setTimeout(repsLabels,0);
 /* ---------- recommended study time per plan step ---------- */
 const isHz=c=>c>='\u4e00'&&c<='\u9fff';
 function lessonWords(l){return W.filter(w=>w.l==l)}
-function lessonChars(l){return lessonWords(l).reduce((a,w)=>a+[...w.h].filter(isHz).length,0)}
+function lessonChars(l){return lessonWords(l).filter(w=>!isKnown(w.h)).reduce((a,w)=>a+[...w.h].filter(isHz).length,0)}
 // minutes, from the real workload: words in the lesson, characters × chosen writing count (~8 s per character per try)
 function estMin(go,t){const [k,x]=String(go).split(':'),l=parseInt(x,10)||0,n=l?lessonWords(l).length:0;t=String(t||'');
  const wr=l?Math.round(lessonChars(l)*TOTAL*8/60):0;
  switch(k){
   case 'lib':return Math.max(10,Math.round(n*1.2))+(/write/i.test(t)?wr:0);
-  case 'write':return Math.max(5,wr);
+  case 'write':return wr?Math.max(5,wr):0; // 0 = every word already known
   case 'dlg':return /check/i.test(t)?25:15;
   case 'lc':return Math.max(8,Math.round(n*0.35));
   case 'speak':return 20;
@@ -1616,7 +1616,7 @@ const mins=s=>Math.floor(s/60);
 function planStats(days){
  const t0=+today0(),o={days:[],due:0,dueDone:0,all:0,allDone:0,catchUp:[],catchMin:0};
  days.forEach((day,i)=>{const past=+day.d<t0,due=+day.d<=t0,row=[];
-  day.items.forEach((it,j)=>{const rec=Math.max(5,Math.round(estMin(it.go,it.t)/5)*5),sp=mins(stepSec(it.go,it.t)),cr=Math.min(sp,rec),left=Math.max(0,rec-sp);
+  day.items.forEach((it,j)=>{const raw=estMin(it.go,it.t),rec=raw?Math.max(5,Math.round(raw/5)*5):0,sp=mins(stepSec(it.go,it.t)),cr=Math.min(sp,rec),left=Math.max(0,rec-sp);
    const s={rec,sp,left,done:left==0,warn:past&&left>0,go:it.go,t:it.t,i,j};row.push(s);
    o.all+=rec;o.allDone+=cr;if(due){o.due+=rec;o.dueDone+=cr}if(s.warn){o.catchUp.push(s);o.catchMin+=left}});
   o.days.push({row,past,isT:+day.d==t0})});
@@ -1626,6 +1626,7 @@ function planStats(days){
  try{const st=JSON.parse(localStorage.getItem('w15-stats')||'{}');st[SUBJ]={rate:o.rate==null?null:Math.round(o.rate*100),all:Math.round(o.overall*100),catchUp:o.catchMin,status:o.status,u:Date.now()};localStorage.setItem('w15-stats',JSON.stringify(st))}catch(e){}
  return o}
 function stepTime(PS,i,j){const s=PS.days[i].row[j],rec=`⏱ about ${fmtMin(s.rec)}`;
+ if(!s.rec)return `<small class="est"><span class="ok">✓ done — all words already known</span></small>`;
  if(s.done&&s.sp>0)return `<small class="est"><span class="ok">✓ done · you: ${fmtMin(s.sp)}</span> · ${rec}</small>`;
  const you=s.sp?` · you: ${s.sp} min`:'';
  if(s.warn)return `<small class="est">${rec}${you} · <b class="late">!! ${s.left} min left</b></small>`;
