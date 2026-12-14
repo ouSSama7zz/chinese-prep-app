@@ -1,6 +1,8 @@
 # 中文 Exam prep — static website
 
-Made by: Harbil Abdelghafour, Oussama Ziane and Ayoub Akacha
+Made by: Harbil Abdelghafour, Oussama Ziane, Ayoub Akacha, Islame Chahboune and Hafasa Mounji
+
+JUFE: Jiangxi University of Finance and Economics
 
 ## What is in this folder
 
