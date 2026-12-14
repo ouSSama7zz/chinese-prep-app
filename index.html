@@ -1334,9 +1334,16 @@ Promise.all([fetch('strokes.json').then(r=>{if(!r.ok)throw 0;return r.json()}),f
 </script>
 <style>
 html.gated,html.gated body{overflow:hidden}
-.gate{position:fixed;inset:0;z-index:1000;background:rgba(20,10,12,.6);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
-.gate-card{background:var(--card);color:var(--ink);border-radius:18px;max-width:420px;width:100%;padding:24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px;margin:auto}
-.gate-card h2{margin:0;font-size:1.5rem}.gate-zh{margin:0;color:var(--red);font-weight:700}
+.gate{position:fixed;inset:0;z-index:1000;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gate-page{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:max(28px,env(safe-area-inset-top)) 16px 24px;background:linear-gradient(180deg,var(--red) 0,var(--red) 190px,var(--bg) 190px)}
+.gate-brand{display:flex;align-items:center;gap:12px;color:#fff;width:100%;max-width:420px;margin-bottom:22px}
+.gate-brand b{display:block;font-size:1.35rem;line-height:1.2}.gate-brand small{opacity:.85;font-size:.8rem}
+.gate-logo{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--red);display:grid;place-items:center;font-size:1.6rem;font-weight:700;flex:none}
+.gate-card{background:var(--card);color:var(--ink);border-radius:18px;max-width:420px;width:100%;padding:20px 20px 18px;box-shadow:0 12px 40px rgba(0,0,0,.18);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.gate-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--tint);border-radius:12px;padding:4px;gap:4px;margin-bottom:4px}
+.gate-tabs button{border:0;background:none;border-radius:9px;min-height:40px;font:inherit;font-weight:700;color:var(--mute);cursor:pointer}
+.gate-tabs button[aria-selected=true]{background:var(--card);color:var(--red);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.gate-card h2{margin:0;font-size:1.4rem}
 .gate-sub,.gate-help{margin:0;color:var(--mute);font-size:.9rem}.gate-help{margin-top:-6px;font-size:.8rem}
 .gate-card label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9rem}
 .gate-card input:not([type=checkbox]){font:inherit;font-weight:400;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
@@ -1345,7 +1352,9 @@ html.gated,html.gated body{overflow:hidden}
 .gate-ok input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--red)}
 .gate-err{margin:0;color:var(--bad);background:var(--badbg);padding:8px 10px;border-radius:8px;font-size:.9rem}
 .gate-card .btn{justify-content:center;min-height:48px;font-size:1rem}
-.credits .who{font-size:13px}.linkbtn{background:none;border:0;padding:0;color:var(--red);font:inherit;text-decoration:underline;cursor:pointer}
+.gate-switch{margin:0;text-align:center;font-size:.9rem;color:var(--mute)}
+.gate-foot{margin:auto 0 0;padding-top:24px;font-size:.78rem;color:var(--mute);text-align:center}
+.credits .who{font-size:13px}.linkbtn{background:none;border:0;padding:0;color:var(--red);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 
 </style>
 <script>
@@ -1365,37 +1374,46 @@ html.gated,html.gated body{overflow:hidden}
   var t=ls.g(TK);if(!t||!live)return;
   v=v||'plan';s=s||ls.g('w15-subj')||'L';
   var k=v+'|'+s;if(ev=='view'&&k==last)return;last=k;
-  post('track',{token:t,ev:ev,v:v,s:s},ev=='view').then(function(r){if(r.status==401){ls.d(TK);show()}}).catch(function(){});
+  post('track',{token:t,ev:ev,v:v,s:s},ev=='view').then(function(r){if(r.status==401){ls.d(TK);show('up')}}).catch(function(){});
  }
  // the app calls this from render() with its current section and subject
  window.__trk=function(v,s){track('view',v,s)};
 
- var box=null;
+ var box=null,mode='up';
  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
- function show(){
-  if(box)return;
-  box=document.createElement('div');box.className='gate';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','gt-h');
-  box.innerHTML='<form class="gate-card" novalidate><p class="gate-zh">欢迎 · Welcome</p><h2 id="gt-h">Sign up to start</h2><p class="gate-sub">Enter your name and WeChat ID once. This phone will remember you.</p>'+
-   '<label>Your name<input name="name" autocomplete="name" maxlength="40" required placeholder="e.g. Oussama Ziane" value="'+esc(ls.g(NM)||'')+'"></label>'+
-   '<label>WeChat ID<input name="wechat" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" required placeholder="e.g. oussama_2007"></label>'+
+ var WXRE=/^[A-Za-z0-9_\-.+]{3,40}$/;
+ function show(m){
+  if(m)mode=m;
+  if(!box){box=document.createElement('div');box.className='gate';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','gt-h');document.body.appendChild(box);document.documentElement.classList.add('gated')}
+  var up=mode=='up';
+  box.innerHTML='<div class="gate-page"><div class="gate-brand"><span class="gate-logo">中</span><div><b>中文 Exam prep</b><small>Listening · Speaking · Reading · Comprehensive</small></div></div>'+
+   '<form class="gate-card" novalidate><div class="gate-tabs" role="tablist"><button type="button" role="tab" data-m="up" aria-selected="'+up+'">Sign up</button><button type="button" role="tab" data-m="in" aria-selected="'+!up+'">Log in</button></div>'+
+   (up?'<h2 id="gt-h">Create your account</h2><p class="gate-sub">First time here? Enter your name and WeChat ID once.</p>'+
+    '<label>Your name<input name="name" autocomplete="name" maxlength="40" placeholder="e.g. Oussama Ziane" value="'+esc(ls.g(NM)||'')+'"></label>'
+   :'<h2 id="gt-h">Welcome back</h2><p class="gate-sub">Already signed up, on this or another phone? Enter your WeChat ID.</p>')+
+   '<label>WeChat ID<input name="wechat" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="e.g. oussama_2007"></label>'+
    '<p class="gate-help">Find it in WeChat → Me → under your name (微信号).</p>'+
-   '<label class="gate-ok"><input type="checkbox" name="consent"> <span>I agree that my name and WeChat ID are saved to see who uses this app and how much. They are not shared or used for anything else. To delete them, message the class study commissioner.</span></label>'+
-   '<p class="gate-err" role="alert" hidden></p><button class="btn" type="submit">Start</button></form>';
-  document.body.appendChild(box);document.documentElement.classList.add('gated');
-  var f=box.querySelector('form'),err=box.querySelector('.gate-err'),btn=f.querySelector('button');
-  setTimeout(function(){try{f.name.focus()}catch(e){}},50);
+   (up?'<label class="gate-ok"><input type="checkbox" name="consent"> <span>I agree that my name and WeChat ID are saved to see who uses this app and how much. They are not shared or used for anything else. To delete them, message the class study commissioner.</span></label>':'')+
+   '<p class="gate-err" role="alert" hidden></p><button class="btn" type="submit">'+(up?'Create account':'Log in')+'</button>'+
+   '<p class="gate-switch">'+(up?'Already have an account? <button type="button" class="linkbtn" data-m="in">Log in</button>':'New here? <button type="button" class="linkbtn" data-m="up">Sign up</button>')+'</p></form>'+
+   '<p class="gate-foot">JUFE · Jiangxi University of Finance and Economics</p></div>';
+  var f=box.querySelector('form'),err=box.querySelector('.gate-err'),btn=f.querySelector('button[type=submit]');
+  box.querySelectorAll('[data-m]').forEach(function(x){x.onclick=function(){if(x.dataset.m!=mode)show(x.dataset.m)}});
+  setTimeout(function(){try{(f.name||f.wechat).focus()}catch(e){}},50);
   f.addEventListener('submit',function(e){
    e.preventDefault();err.hidden=true;
-   var d={name:f.name.value.trim(),wechat:f.wechat.value.replace(/\s+/g,''),consent:f.consent.checked};
-   var bad=d.name.length<2?'Please enter your name.':!/^[A-Za-z0-9_\-.+]{3,40}$/.test(d.wechat)?'Please enter a valid WeChat ID (letters, numbers, _ or -).':!d.consent?'Please tick the box to agree.':'';
+   var d={wechat:f.wechat.value.replace(/\s+/g,'')},bad='';
+   if(up){d.name=f.name.value.trim();d.consent=f.consent.checked;bad=d.name.length<2?'Please enter your name.':''}
+   if(!bad&&!WXRE.test(d.wechat))bad='Please enter a valid WeChat ID (letters, numbers, _ or -).';
+   if(!bad&&up&&!d.consent)bad='Please tick the box to agree.';
    if(bad){err.textContent=bad;err.hidden=false;return}
-   btn.disabled=true;btn.textContent='Saving…';
-   post('register',d).then(function(r){
+   var label=btn.textContent;btn.disabled=true;btn.textContent=up?'Creating…':'Logging in…';
+   post(up?'register':'login',d).then(function(r){
     if(r.status==200&&r.token){ls.s(TK,r.token);ls.s(NM,r.name);ls.d(PD);done();track('open');return}
-    if(r.status==400||r.status==429){err.textContent=r.error||'Please check your details.';err.hidden=false;btn.disabled=false;btn.textContent='Start';return}
+    if(r.status==400||r.status==404||r.status==429){err.textContent=r.error||'Please check your details.';err.hidden=false;btn.disabled=false;btn.textContent=label;return}
     throw 0;
-   }).catch(function(){ // server unreachable: never lock a student out, try again next time
-    ls.s(PD,JSON.stringify(d));ls.s(NM,d.name);done();
+   }).catch(function(){ // server unreachable: never lock a student out, finish it on the next visit
+    ls.s(PD,JSON.stringify({m:up?'register':'login',d:d}));if(d.name)ls.s(NM,d.name);done();
    });
   });
  }
@@ -1404,14 +1422,15 @@ html.gated,html.gated body{overflow:hidden}
   var c=document.querySelector('footer.credits');if(!c)return;var w=c.querySelector('.who');
   var n=ls.g(NM);if(!n||!(ls.g(TK)||ls.g(PD))){if(w)w.remove();return}
   if(!w){w=document.createElement('p');w.className='who';c.insertBefore(w,c.firstChild)}
-  w.innerHTML='Signed in as <b>'+esc(n)+'</b> · <button type="button" class="linkbtn">Not you?</button>';
-  w.querySelector('button').onclick=function(){ls.d(TK);ls.d(PD);ls.d(NM);w.remove();show()};
+  w.innerHTML='Logged in as <b>'+esc(n)+'</b> · <button type="button" class="linkbtn">Log out</button>';
+  w.querySelector('button').onclick=function(){ls.d(TK);ls.d(PD);w.remove();show('in')};
  }
  if(!live)return; // opened as a local file: no server, no sign-up
  if(ls.g(TK)){who();track('open')}
- else if(ls.g(PD)){ // signed up while offline: retry quietly
+ else if(ls.g(PD)){ // signed up / logged in while offline: retry quietly
   who();var p=null;try{p=JSON.parse(ls.g(PD))}catch(e){}
-  if(p)post('register',p).then(function(r){if(r.status==200&&r.token){ls.s(TK,r.token);ls.d(PD);track('open')}else if(r.status==400){ls.d(PD);show()}}).catch(function(){});
+  if(p&&!p.m)p={m:'register',d:p};
+  if(p)post(p.m,p.d).then(function(r){if(r.status==200&&r.token){ls.s(TK,r.token);ls.s(NM,r.name);ls.d(PD);who();track('open')}else if(r.status==400||r.status==404){ls.d(PD);show(p.m=='login'?'in':'up')}}).catch(function(){});
  }
  else show();
 })();
