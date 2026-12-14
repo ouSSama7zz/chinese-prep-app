@@ -663,8 +663,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const EXMAX=5;const extra=h=>((prog[h]&&prog[h].x)||0)>0?EXMAX:0;const tgt=h=>TOTAL+extra(h);const reps=h=>Math.min(tgt(h),(prog[h]&&prog[h].r)||0);const isKnown=h=>!!(prog[h]&&prog[h].k);const isDone=h=>isKnown(h)||reps(h)>=tgt(h);
 const pool=()=>queue?W.filter(w=>queue.includes(w.h)):W.filter(w=>!lesson||w.l==lesson);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function stage(r){
- const A=Math.max(1,Math.round(TOTAL/3)),B=Math.max(A+1,Math.round(TOTAL*2/3));
+function stage(r,T){T=T||TOTAL;const A=Math.max(1,T-2),B=A; // guide shown until the last 2 tries
  if(r<A)return{n:'Trace',o:true,h:1,t:'Trace over the grey outline, stroke by stroke. A wrong stroke flashes the right one.'};
  if(r<B)return{n:'Guided',o:false,h:2,t:'No outline now. After 2 wrong tries the correct stroke is shown.'};
  return{n:'From memory',o:false,h:3,t:'Write it like in the exam: from memory, no help until 3 wrong tries.'};
@@ -740,7 +739,7 @@ let rs=null;
 function renderWrite(anim){
  const P=pool();
  if(!cur||!P.find(w=>w.h==cur))cur=(P.find(w=>!isDone(w.h))||P[0]).h;
- const w=W.find(x=>x.h==cur),r=reps(w.h),T=tgt(w.h),X=extra(w.h),done=isDone(w.h),st=stage(done?TOTAL:r),showPy=st.n=='Trace';
+ const w=W.find(x=>x.h==cur),r=reps(w.h),T=tgt(w.h),X=extra(w.h),done=isDone(w.h),st=stage(done?T:r,T),showPy=st.n=='Trace';
  $('main').innerHTML=`<div class="lay"><div class="words" id="wl">${P.map(x=>{const k=reps(x.h),T2=tgt(x.h);return `<button class="wb${x.h==cur?' on':''}${isDone(x.h)?' done':''}" data-h="${esc(x.h)}"><span class="zh">${esc(x.h)}</span><small>${isKnown(x.h)?'✓ known':k>=T2?'✓ '+T2:k+'/'+T2}</small></button>`}).join('')}</div>
  <section class="panel"><div class="top"><div><div class="en" style="font-size:24px;font-weight:800">${esc(w.e)}</div><div class="row" style="margin:6px 0"><button class="btn" id="say">Listen</button><button class="btn alt" id="slow">Slow</button><label class="auto"><input type="checkbox" id="auto"${autoSay?' checked':''}> Play the word on every try</label></div><div id="pyshow">${showPy?`<span class="py">${esc(w.p)}</span>`:`<button class="btn alt" id="peek" style="min-height:36px">Show pinyin</button>`}</div></div><span class="stage">${isKnown(w.h)?'Already known':done?'Mastered · extra practice':st.n}</span></div>${knowBtn(w.h,done)}
  ${repsBar()}${lessonBanner()}<p class="tip">${done?'You finished all your tries. Keep writing from memory to stay sharp.':esc(st.t)+(showPy?' Copy the pinyin too.':' Recall the pinyin from the English meaning.')}</p>
@@ -775,7 +774,7 @@ function pyOk(w){rs.p=true;$('pin').classList.add('good');$('pin').readOnly=true
 function finish(w){if(rs.h&&rs.p&&!rs.end){rs.end=1;repDone(w,rs.miss,rs.n,rs.mh)}}
 function step(d){const P=pool(),i=P.findIndex(w=>w.h==cur);cur=P[(i+d+P.length)%P.length].h;render()}
 async function startRep(anim){
- const t=++tok,w=W.find(x=>x.h==cur),r=reps(w.h),st=stage(isDone(w.h)?TOTAL:r),box=$('bx');
+ const t=++tok,w=W.find(x=>x.h==cur),r=reps(w.h),st=stage(isDone(w.h)?tgt(w.h):r,tgt(w.h)),box=$('bx');
  const n=[...w.h].length,ws=makeWriters(box,w.h,boxSize(box,bxOne(n)?1:n),{outline:st.o||anim,py:pySyl(w.h,w.p),pyHide:st.n!='Trace'&&!(rs&&rs.w===w.h&&rs.p)&&!$('pyshow').querySelector('.py'),mean:charMeans(w)});
  bxSetup(n);
  const keepPy=rs&&rs.w===w.h&&rs.p;
