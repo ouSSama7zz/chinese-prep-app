@@ -383,17 +383,21 @@ details.panel summary{cursor:pointer;padding:4px 0;min-height:44px;display:flex;
 #pbar .pbx{border:0;background:none;color:var(--mute);font-size:18px;width:36px;height:36px;cursor:pointer}
 body.pstep-on{padding-bottom:84px}
 @media (max-width:600px){#pbar{flex-direction:column;align-items:stretch;gap:6px;padding:8px 76px 8px 12px}#pbar .pb-b{justify-content:flex-start}body.pstep-on{padding-bottom:124px}}
-/* show / hide pinyin & English */
-.showsw{display:inline-flex;align-items:center;gap:4px;margin-left:10px;flex-wrap:nowrap}
-.showsw .showlab{margin-right:2px}
-.showsw button{display:inline-flex;align-items:center;gap:6px}
-.showsw button i{width:16px;height:16px;border-radius:4px;border:2px solid currentColor;display:inline-grid;place-items:center;flex:none;font-style:normal;font-size:11px;line-height:1}
-.showsw button[aria-checked=true] i::after{content:"✓";font-weight:900}
-.showsw button[aria-checked=false]{opacity:.75}
+/* show / hide pinyin & English — floating switch */
+#showfab{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:880;display:flex;align-items:center;gap:4px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:bottom .2s}
+#showfab[hidden]{display:none}
+body.pstep-on #showfab{bottom:96px}
+#showfab .sf-lab{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:0 4px 0 8px}
+#showfab button{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 10px;border:0;border-radius:999px;background:var(--tint);color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;transition:background .15s,color .15s,transform .1s}
+#showfab button:active{transform:scale(.96)}
+#showfab button[aria-checked=true]{background:var(--red);color:#fff;box-shadow:0 2px 8px rgba(200,22,29,.35)}
+#showfab .sf-ic{display:inline-grid;place-items:center;width:18px;height:18px}
+#showfab button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#sftip{position:absolute;left:0;bottom:calc(100% + 8px);white-space:nowrap;background:var(--ink);color:var(--bg);font-size:.8rem;font-weight:700;padding:6px 12px;border-radius:999px;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .2s,transform .2s}
+#sftip.on{opacity:1;transform:none}
 html.hide-py .sp:not(.peek),html.hide-py .py2:not(.peek),html.hide-en .se:not(.peek),html.hide-en .we:not(.peek){filter:blur(5px);opacity:.55;cursor:pointer;-webkit-user-select:none;user-select:none;transition:filter .15s,opacity .15s}
 .peek{filter:none;opacity:1}
-@media (max-width:600px){.showsw{margin-left:0;margin-top:6px}}
-.vsw .showsw button[aria-checked=true]{background:#fff;color:var(--red);border-color:#fff}
+@media (max-width:600px){#showfab .sf-lab{display:none}#showfab button{height:38px;padding:0 12px 0 9px;font-size:.85rem}body.pstep-on #showfab{bottom:136px}}
 .bxpy{font-size:20px;font-weight:800;color:var(--red);min-height:26px;line-height:1.3;letter-spacing:.3px}
 .bxpy.hid{color:var(--mute);font-weight:700}
 /* writing boxes: per-character meaning, blurred pinyin until revealed */
@@ -1736,14 +1740,23 @@ setInterval(()=>{if(PSTEP&&!pbConfirm)pbar()},5000);
 document.addEventListener('click',()=>setTimeout(pbar,50));
 setTimeout(pbar,500);
 
-/* ---------- show / hide pinyin and English on the study screens (tap blurred text to peek) ---------- */
+/* ---------- show / hide pinyin and English on the study screens (floating switch, tap blurred text to peek) ---------- */
 let SHOW={py:1,en:1};try{SHOW=Object.assign(SHOW,JSON.parse(localStorage.getItem('w15-show'))||{})}catch(e){}
+const SF_VIEWS=['lib','dlg','speak'];
+const EYE='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 5c5 0 9 4.5 10 7-1 2.5-5 7-10 7S3 14.5 2 12c1-2.5 5-7 10-7zm0 2.5A4.5 4.5 0 1 0 12 16.5 4.5 4.5 0 0 0 12 7.5zm0 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg>';
+const EYEOFF='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3.3 2 22 20.7 20.7 22l-3.2-3.2A11 11 0 0 1 12 19c-5 0-9-4.5-10-7a14 14 0 0 1 4.1-5.2L2 3.3 3.3 2zm4.2 6.2A12 12 0 0 0 4.2 12C5.3 14.3 8.4 17 12 17c1.2 0 2.3-.3 3.4-.7l-2-2A2.5 2.5 0 0 1 9.7 10.6l-2.2-2.4zM12 5c5 0 9 4.5 10 7-.5 1.2-1.6 2.9-3.2 4.3l-1.4-1.4A11 11 0 0 0 19.8 12C18.7 9.7 15.6 7 12 7c-.7 0-1.4.1-2 .3L8.4 5.7C9.5 5.3 10.7 5 12 5z"/></svg>';
 function showApply(){const r=document.documentElement;r.classList.toggle('hide-py',!SHOW.py);r.classList.toggle('hide-en',!SHOW.en);
  document.querySelectorAll('.peek').forEach(x=>x.classList.remove('peek'));
- document.querySelectorAll('[data-show]').forEach(b=>{const on=!!SHOW[b.dataset.show];b.setAttribute('aria-checked',String(on))})}
-(function(){const v=document.querySelector('header .vsw');if(!v)return;const g=document.createElement('span');g.className='showsw';g.setAttribute('role','group');g.setAttribute('aria-label','Show pinyin and English');
- g.innerHTML='<span class="showlab">Show</span><button type="button" role="checkbox" data-show="py" aria-checked="true" title="Show or hide pinyin (tap blurred text to peek)"><i aria-hidden="true"></i>Pinyin</button><button type="button" role="checkbox" data-show="en" aria-checked="true" title="Show or hide the English meaning (tap blurred text to peek)"><i aria-hidden="true"></i>English</button>';
- v.appendChild(g);g.addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;SHOW[b.dataset.show]=SHOW[b.dataset.show]?0:1;try{localStorage.setItem('w15-show',JSON.stringify(SHOW))}catch(x){}showApply()});showApply()})();
+ document.querySelectorAll('#showfab [data-show]').forEach(b=>{const hid=!SHOW[b.dataset.show];b.setAttribute('aria-checked',String(hid));b.querySelector('.sf-ic').innerHTML=hid?EYEOFF:EYE})}
+function showToggle(k){SHOW[k]=SHOW[k]?0:1;try{localStorage.setItem('w15-show',JSON.stringify(SHOW))}catch(x){}showApply();
+ if(!SHOW[k]){const t=$('sftip');if(t){t.textContent=(k=='py'?'Pinyin':'English')+' hidden — tap any blurred line to peek';t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}}}
+(function(){const g=document.createElement('div');g.id='showfab';g.setAttribute('role','group');g.setAttribute('aria-label','Hide pinyin or English to practise memorising');
+ g.innerHTML='<span class="sf-lab">Hide</span><button type="button" role="switch" data-show="py" aria-checked="false" title="Hide pinyin (P)"><span class="sf-ic"></span><span class="sf-t">Pinyin</span></button><button type="button" role="switch" data-show="en" aria-checked="false" title="Hide English (E)"><span class="sf-ic"></span><span class="sf-t">English</span></button><span id="sftip" role="status"></span>';
+ document.body.appendChild(g);g.addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(b)showToggle(b.dataset.show)});
+ let lastV='';setInterval(()=>{const on=SF_VIEWS.includes(view)&&!document.documentElement.classList.contains('gated');if(on+view!==lastV){lastV=on+view;g.hidden=!on}},300);
+ document.addEventListener('keydown',e=>{if(!SF_VIEWS.includes(view)||e.ctrlKey||e.metaKey||e.altKey||(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')))return;
+  if(e.key=='p'||e.key=='P')showToggle('py');else if(e.key=='e'||e.key=='E')showToggle('en')});
+ showApply()})();
 document.addEventListener('click',e=>{const r=document.documentElement;if(!r.classList.contains('hide-py')&&!r.classList.contains('hide-en'))return;
  const x=e.target.closest&&e.target.closest('.sp,.py2,.se,.we');if(!x||x.classList.contains('peek'))return;
  const isPy=x.classList.contains('sp')||x.classList.contains('py2');if(isPy?SHOW.py:SHOW.en)return;
