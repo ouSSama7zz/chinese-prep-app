@@ -12,7 +12,8 @@ index.html   the whole app: HTML, CSS, JavaScript, fonts, icons, stroke data,
 audio/       40 MP3 files with all recordings (about 97 MB), loaded only when needed
 admin.html   admin dashboard (open /admin) — password protected
 api/         backend on Vercel: register.js, login.js, track.js, admin.js
-lib/db.js    shared backend code (database, validation, rate limits)
+lib/db.js    shared backend code (Supabase calls, validation, rate limits)
+supabase/    schema.sql — tables and functions to run once in Supabase
 README.md    this file
 vercel.json  Vercel settings (caching, security headers)
 ```
@@ -24,17 +25,21 @@ vercel.json  Vercel settings (caching, security headers)
 - If the server can't be reached, the student can still use the app; the sign-up is sent again on the next visit.
 - **Dashboard:** open `https://<your-site>/admin`, enter the admin password. Shows students, daily active students (30 days), most used sections and subjects, CSV export, and **Delete** to remove a student and their data on request.
 
-### One-time setup on Vercel (5 minutes)
+### One-time setup (about 5 minutes)
 
-1. Vercel → your project → **Storage** → **Create Database** → choose **Upstash for Redis** (free plan) → **Connect** it to this project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically.
-2. Project → **Settings → Environment Variables** → add `ADMIN_KEY` = a long password you choose (at least 12 characters). Don't share it or put it in the code.
-3. **Deployments** → latest → **Redeploy**.
+1. **Create the database:** Vercel → your project → **Storage** → **Create Database** → **Supabase** (free plan) → connect it to this project. Vercel adds `SUPABASE_URL` and the secret key automatically.
+   (Already have a Supabase project? Instead add `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in Vercel → Settings → Environment Variables. Never put the secret key in the code.)
+2. **Create the tables:** open the Supabase dashboard → **SQL Editor** → New query → paste all of `supabase/schema.sql` → **Run**.
+3. **Admin password:** Vercel → Settings → Environment Variables → add `ADMIN_KEY` = a long password you choose (12+ characters).
+4. **Deployments** → latest → **Redeploy**.
 
-Until step 1 is done, students can still use the app (sign-up is saved on the phone and sent later).
+Until steps 1–2 are done, students can still use the app (their sign-up waits on the phone and is sent later).
+
+How the data is protected: tables live in a private `app` schema; the server reaches them only through SQL functions that the public key cannot call; login tokens are stored only as hashes; no IP addresses are stored.
 
 ### Limits to know
 - Name + WeChat ID is identification, not real security: anyone can type any name.
-- Upstash free plan: 500,000 commands/month — enough for a few hundred students.
+- Supabase free plan: 500 MB database — years of usage for a class. Free projects pause after 7 days with no activity; open the dashboard to resume.
 - The sign-up only exists on the website. The Claude artifact version has no sign-up.
 
 ## Deploy on Vercel

@@ -1,18 +1,14 @@
-// POST /api/login  {wechat}  ->  {token, name}   (for students who already signed up, e.g. on a new phone)
-const crypto = require('crypto');
-const { pipe, cmd, hash, limited, ipKey, body, send, route } = require('../lib/db');
+// POST /api/login  {wechat}  ->  {token, name}   (students who already signed up, e.g. on a new phone)
+const { rpc, limited, newToken, tokenHash, ipKey, body, send, route, WECHAT_RE } = require('../lib/db');
 
 module.exports = route(['POST'], async (req, res) => {
   const b = await body(req);
   const wechat = String((b && b.wechat) || '').replace(/\s+/g, '');
-  if (!/^[A-Za-z0-9_\-.+]{3,40}$/.test(wechat)) return send(res, 400, { error: 'Please enter a valid WeChat ID.' });
-  if (await limited('rl:login:' + ipKey(req), 40, 3600)) return send(res, 429, { error: 'Too many tries from this network. Try again later.' });
+  if (!WECHAT_RE.test(wechat)) return send(res, 400, { error: 'Please enter a valid WeChat ID.' });
+  if (await limited('login:' + ipKey(req), 40, 3600)) return send(res, 429, { error: 'Too many tries from this network. Try again later.' });
 
-  const id = await cmd('GET', 'wx:' + wechat.toLowerCase());
-  const u = id ? hash(await cmd('HGETALL', 'user:' + id)) : {};
-  if (!u.name) return send(res, 404, { error: 'No account with this WeChat ID. Check it, or choose “Sign up”.' });
-
-  const token = crypto.randomBytes(24).toString('base64url');
-  await pipe([['SET', 'tok:' + token, id, 'EX', 60 * 60 * 24 * 365], ['HSET', 'user:' + id, 'lastSeen', Date.now()]]);
+  const token = newToken();
+  const u = await rpc('app_login', { p_wechat: wechat, p_token_hash: tokenHash(token) });
+  if (!u) return send(res, 404, { error: 'No account with this WeChat ID. Check it, or choose “Sign up”.' });
   send(res, 200, { token, name: u.name });
 });
