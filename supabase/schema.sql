@@ -57,6 +57,20 @@ create table if not exists app.progress (
 );
 alter table app.progress enable row level security;
 
+create table if not exists app.feedback (
+  id          bigint generated always as identity primary key,
+  student_id  bigint not null references app.students(id) on delete cascade,
+  subject     text not null,
+  ctx         text not null,                 -- which part, e.g. "L:lc:3" or "C:mock:full"
+  label       text not null,                 -- readable name of the part
+  rating      smallint not null check (rating between 1 and 5),
+  tags        text[] not null default '{}',
+  comment     text not null default '' check (char_length(comment) <= 500),
+  created_at  timestamptz not null default now()
+);
+create index if not exists feedback_created_idx on app.feedback (created_at);
+alter table app.feedback enable row level security;
+
 -- ---------- functions (called by the website's server only) ----------
 
 -- Count one hit for a key; returns true when the key is over its limit in the current window.
@@ -143,7 +157,12 @@ returns json language sql security definer set search_path = '' as $$
                  'opens', s.opens,
                  'top', (select ev2.subject || ':' || ev2.section from app.events ev2 where ev2.student_id = s.id
                          group by ev2.subject, ev2.section order by count(*) desc limit 1)
-               ) order by s.last_seen desc), '[]') from app.students s)
+               ) order by s.last_seen desc), '[]') from app.students s),
+    'feedback', (select coalesce(json_agg(x order by x.at desc), '[]') from (
+                 select f.id, s.name, f.subject, f.ctx, f.label, f.rating, f.tags, f.comment,
+                        (extract(epoch from f.created_at) * 1000)::bigint as at
+                 from app.feedback f join app.students s on s.id = f.student_id
+                 order by f.created_at desc limit 500) x)
   );
 $$;
 
@@ -178,6 +197,19 @@ begin
   return json_build_object('ok', true, 'data', r.data, 'savedAt', coalesce(r.saved_at, 0));
 end $$;
 
+-- A student's rating + comment for one part. Returns false when the token is invalid.
+create or replace function public.app_feedback(p_token_hash text, p_subject text, p_ctx text, p_label text,
+                                               p_rating int, p_tags text[], p_comment text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare v_id bigint;
+begin
+  select student_id into v_id from app.tokens where token_hash = p_token_hash and expires_at > now();
+  if v_id is null then return false; end if;
+  insert into app.feedback (student_id, subject, ctx, label, rating, tags, comment)
+  values (v_id, p_subject, p_ctx, p_label, p_rating, coalesce(p_tags, '{}'), coalesce(p_comment, ''));
+  return true;
+end $$;
+
 -- Only the server (secret / service_role key) may call these functions.
 do $$
 declare f text;
@@ -186,7 +218,8 @@ begin
     'public.app_rate_hit(text,int,int)', 'public.app_rate_count(text,int)',
     'public.app_register(text,text,text,text)', 'public.app_login(text,text)',
     'public.app_track(text,text,text,text)', 'public.app_admin_stats(int)', 'public.app_delete_student(bigint)',
-    'public.app_save_progress(text,jsonb,bigint)', 'public.app_load_progress(text)'
+    'public.app_save_progress(text,jsonb,bigint)', 'public.app_load_progress(text)',
+    'public.app_feedback(text,text,text,text,int,text[],text)'
   ] loop
     execute 'revoke all on function ' || f || ' from public';
     if exists (select 1 from pg_roles where rolname = 'anon') then
