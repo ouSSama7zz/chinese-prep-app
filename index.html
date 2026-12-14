@@ -504,7 +504,25 @@ html.hide-py .sp:not(.peek),html.hide-py .py2:not(.peek),html.hide-en .se:not(.p
  #nbfab{bottom:calc(70px + env(safe-area-inset-bottom))!important;width:50px;height:50px}
  #showfab{bottom:calc(70px + env(safe-area-inset-bottom))!important}
  #pbar{bottom:calc(58px + env(safe-area-inset-bottom))!important;padding-bottom:8px!important}
- body.pstep-on #showfab,body.pstep-on #nbfab{bottom:calc(190px + env(safe-area-inset-bottom))!important}
+  /* "Next part": one small button stacked on top of the notebook button */
+ body.pstep-on{padding-bottom:0}
+ body.pstep-on #main{padding-bottom:210px}
+ #pbar.one{left:auto;right:max(12px,env(safe-area-inset-right));bottom:calc(130px + env(safe-area-inset-bottom))!important;padding:0!important;background:none;border:0;box-shadow:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:905}
+ #pbar.one.warn{background:none}
+ .pb-one{position:relative}
+ #pbar.one[hidden]{display:none}
+ .pb-go{width:54px;height:54px;border-radius:50%;padding:3px;border:0;cursor:pointer;background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(0,0,0,.18) 0);box-shadow:0 6px 18px rgba(0,0,0,.28);font:inherit}
+ #pbar.one.ok .pb-go{background:var(--ok)}
+ .pb-in{width:100%;height:100%;border-radius:50%;background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+ #pbar.one.ok .pb-in{background:var(--ok)}
+ .pb-ic{font-weight:900;font-size:18px}
+ .pb-in small{font-size:10px;font-weight:800;margin-top:2px;letter-spacing:.02em}
+ #pbar.one .pbx{position:absolute;top:-9px;left:-9px;width:22px;height:22px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:11px;display:grid;place-items:center;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+ .pb-pop{width:min(300px,calc(100vw - 28px));background:var(--card);border:2px solid var(--bad);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:4px}
+ .pb-pop b{color:var(--bad);font-size:.9rem}.pb-pop span{font-size:.82rem;color:var(--mute)}
+ .pb-pop .pb-b{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+ /* writing boxes: keep a free strip on the right so the floating buttons never cover the box */
+ #bx{justify-content:flex-start!important}
  #nb{bottom:calc(58px + env(safe-area-inset-bottom))!important;height:calc(72dvh - 58px)!important}
  .gate-toast{bottom:calc(80px + env(safe-area-inset-bottom))}
 }
@@ -784,7 +802,7 @@ function makeWriters(box,word,size,opt){
   return HanziWriter.create(d,ch,{width:size,height:size,padding:Math.round(size*.07),showCharacter:false,showOutline:opt.outline,strokeColor:c.stroke,outlineColor:c.out,drawingColor:c.draw,highlightColor:c.hi,radicalColor:null,drawingWidth:Math.max(4,size/22),strokeAnimationSpeed:1,delayBetweenStrokes:200,charDataLoader:(x,ok)=>ok(S[x])});
  });
 }
-function boxSize(box,n){const cw=box.clientWidth||320;return Math.max(90,Math.min(n==1&&window.matchMedia&&matchMedia('(max-width:600px)').matches?320:230,Math.floor((cw-(n-1)*10)/n)))}
+function boxSize(box,n){const cw=box.clientWidth||320;if(window.matchMedia&&matchMedia('(max-width:600px)').matches){const L=box.getBoundingClientRect().left||16;const room=Math.floor(innerWidth-L-76);if(n==1)return Math.max(200,Math.min(320,room));return Math.max(90,Math.min(230,Math.floor((Math.min(cw,room+60)-(n-1)*10)/n)))}return Math.max(90,Math.min(230,Math.floor((cw-(n-1)*10)/n)))}
 async function animateAll(ws,t){for(const [wi,w] of ws.entries()){if(t!==tok)return;bxShow(wi);await new Promise(r=>w.animateCharacter({onComplete:r}))}}
 
 /* ---------- WRITE ---------- */
@@ -1842,6 +1860,12 @@ function pbar(){
  bar.hidden=false;
  const rec=pbRec(),sp=mins(stepSec(PSTEP.go,PSTEP.t)),ok=sp>=rec,L=planList(),idx=L.findIndex(x=>x.pk==PSTEP.pk);
  const doneAlready=stepDone(SUBJ,PSTEP);
+ if(window.matchMedia&&matchMedia('(max-width:600px)').matches){
+  /* phone: one small button above the notebook; the !! check opens as a small card above it */
+  bar.className='one'+(ok?' ok':'')+(pbConfirm?' warn':'');
+  bar.innerHTML=(pbConfirm?`<div class="pb-pop" role="alertdialog" aria-label="Next part"><b>!! You studied ${sp} of ${rec} min for this part.</b><span>Go to the next part anyway?</span><div class="pb-b"><button class="btn sm alt" data-pb="keep">Keep studying</button><button class="btn sm" data-pb="done">Yes, next →</button></div></div>`:'')+
+   `<div class="pb-one"><button type="button" class="pbx" data-pb="x" aria-label="Hide the next part button">✕</button><button type="button" class="pb-go" data-pb="done" style="--p:${rec?Math.min(100,Math.round(sp/rec*100)):100}" title="Done — next part (${rec?sp+' of '+rec+' min':'step '+(idx+1)+' of '+L.length})" aria-label="Done, go to the next part. Plan step ${idx+1} of ${L.length}${rec?`, you studied ${sp} of ${rec} minutes`:''}"><span class="pb-in"><span class="pb-ic" aria-hidden="true">${ok?'✓':'→'}</span><small>Next</small></span></button></div>`;
+  return}
  if(pbConfirm){bar.className='warn';bar.innerHTML=`<div class="pb-t"><b>!! You studied ${sp} of ${rec} min for this part.</b><span>Mark it as done and go to the next part anyway?</span></div><div class="pb-b"><button class="btn sm alt" data-pb="keep">Keep studying</button><button class="btn sm" data-pb="done">Yes — next part →</button></div>`;return}
  bar.className=ok?'ok':'';
  bar.innerHTML=`<div class="pb-t"><small>Plan step ${idx+1} of ${L.length}${doneAlready?' · ✓ marked done':''} · <button type="button" class="linkbtn" data-pb="plan">see plan</button></small><b>${esc(PSTEP.t)}</b><span>⏱ you: ${sp} min / recommended ${rec} min ${ok?'<i class="okk">✓ time complete</i>':`<i class="lft">${rec-sp} min left</i>`}</span></div>
@@ -1850,6 +1874,7 @@ function pbRec(){const raw=estMin(PSTEP.go,PSTEP.t);return raw?Math.max(5,Math.r
 setInterval(()=>{if(PSTEP&&!pbConfirm)pbar()},5000);
 document.addEventListener('click',()=>setTimeout(pbar,50));
 setTimeout(pbar,500);
+window.addEventListener('resize',()=>{clearTimeout(window.__pbrz);window.__pbrz=setTimeout(pbar,200)});
 
 /* ---------- show / hide pinyin and English on the study screens (floating switch, tap blurred text to peek) ---------- */
 let SHOW={py:1,en:1};try{SHOW=Object.assign(SHOW,JSON.parse(localStorage.getItem('w15-show'))||{})}catch(e){}
