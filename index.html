@@ -526,7 +526,7 @@ try{prog=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const EXMAX=15;const extra=h=>Math.min(EXMAX,(prog[h]&&prog[h].x)||0);const tgt=h=>TOTAL+extra(h);const reps=h=>Math.min(tgt(h),(prog[h]&&prog[h].r)||0);const isDone=h=>reps(h)>=tgt(h);
+const EXMAX=5;const extra=h=>((prog[h]&&prog[h].x)||0)>0?EXMAX:0;const tgt=h=>TOTAL+extra(h);const reps=h=>Math.min(tgt(h),(prog[h]&&prog[h].r)||0);const isDone=h=>reps(h)>=tgt(h);
 const pool=()=>queue?W.filter(w=>queue.includes(w.h)):W.filter(w=>!lesson||w.l==lesson);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function stage(r){
@@ -609,7 +609,7 @@ function renderWrite(anim){
  <section class="panel"><div class="top"><div><div class="en" style="font-size:24px;font-weight:800">${esc(w.e)}</div><div class="row" style="margin:6px 0"><button class="btn" id="say">Listen</button><button class="btn alt" id="slow">Slow</button><label class="auto"><input type="checkbox" id="auto"${autoSay?' checked':''}> Play the word on every try</label></div><div id="pyshow">${showPy?`<span class="py">${esc(w.p)}</span>`:`<button class="btn alt" id="peek" style="min-height:36px">Show pinyin</button>`}</div></div><span class="stage">${done?'Mastered · extra practice':st.n}</span></div>
  ${repsBar()}${lessonBanner()}<p class="tip">${done?'You finished all your tries. Keep writing from memory to stay sharp.':esc(st.t)+(showPy?' Copy the pinyin too.':' Recall the pinyin from the English meaning.')}</p>
  <div class="dots">${Array.from({length:T},(_,i)=>`<i class="${i<r?'f':i==r?'c':''}"></i>`).join('')}</div>
- <div style="font-weight:800">${done?`${T} of ${T} done`:`Write ${r+1} of ${T}`}${X?` <span class="xtra">15 + ${X} extra for mistakes</span>`:''}</div>
+ <div style="font-weight:800">${done?`${T} of ${T} done`:`Write ${r+1} of ${T}`}${X?` <span class="xtra">${TOTAL} + ${X} extra for your first mistake</span>`:''}</div>
  <p class="lab">1. Write the characters</p>
  <div class="boxes" id="bx"></div>
  <p class="lab">2. Type the pinyin</p>
@@ -618,7 +618,7 @@ function renderWrite(anim){
  <div class="row" style="justify-content:center">
  <button class="btn alt" id="watch">Watch the strokes</button><button class="btn alt" id="again">Clear and restart</button>
  <button class="btn alt" id="prev">Previous word</button><button class="btn" id="next">Next word</button></div>
- <p class="tip" style="text-align:center">A try counts when both the characters and the pinyin are right. Every wrong stroke adds one more try (up to 15 extra). Type tones as marks (hǎo) or numbers (hao3); a neutral tone needs no number. Arrow keys ← → change word.</p></section>${sentHTML(w)}</div>`;
+ <p class="tip" style="text-align:center">A try counts when both the characters and the pinyin are right. Your first mistake on a character adds 5 extra tries — only once; later mistakes add nothing. Type tones as marks (hǎo) or numbers (hao3); a neutral tone needs no number. Arrow keys ← → change word.</p></section>${sentHTML(w)}</div>`;
  $('wl').onclick=e=>{const b=e.target.closest('[data-h]');if(b){cur=b.dataset.h;render()}};
  $('say').onclick=()=>speak(w.h);$('slow').onclick=()=>speak(w.h,true);
  $('auto').onchange=e=>{autoSay=e.target.checked;try{localStorage.setItem('w15-auto',autoSay?'1':'0')}catch(x){}};
