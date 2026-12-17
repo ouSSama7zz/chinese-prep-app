@@ -10,7 +10,7 @@ JUFE: Jiangxi University of Finance and Economics
 git clone https://github.com/ouSSama7zz/chinese-prep-app.git
 cd chinese-prep-app
 # edit files in src/ (app code in src/app, words in src/data)
-python build/build.py        # rebuilds index.html and lib/help.js (needs Python 3, nothing to install)
+python build/build.py        # rebuilds index.html (needs Python 3, nothing to install)
 # open index.html in a browser to test
 git add -A && git commit -m "what changed" && git push   # Vercel updates the live site in ~1 minute
 ```

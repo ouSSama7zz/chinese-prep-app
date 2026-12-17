@@ -530,83 +530,6 @@ html.hide-py .sp:not(.peek),html.hide-py .py2:not(.peek),html.hide-en .se:not(.p
 @media (max-width:600px){.rnx{display:inline-block}}
 .q .prog{height:6px;padding:0;border:0;border-radius:4px;background:var(--tint);margin:6px 0 14px;overflow:hidden}.q .prog i{display:block;height:100%;background:var(--red)}
 
-/* ===== AI study assistant 小助 ===== */
-:root{--ai1:#faf6f4;--ai2:#f2c9b8;--ai3:#fff4ee;--ai4:#a3341b;--ai5:#ffe9df}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ai1:#171213;--ai2:#5a3a30;--ai3:#2a1a16;--ai4:#ffb59a;--ai5:#3a221b}}
-:root[data-theme=dark]{--ai1:#171213;--ai2:#5a3a30;--ai3:#2a1a16;--ai4:#ffb59a;--ai5:#3a221b}
-#aifab{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:84px;z-index:905;display:flex;align-items:center;gap:10px;height:56px;padding:0 18px 0 5px;border:0;border-radius:28px;cursor:pointer;color:#fff;font:inherit;text-align:left;
- background:linear-gradient(135deg,#e0262d 0%,#f0592b 55%,#f59e0b 100%);box-shadow:0 8px 22px rgba(200,22,29,.35),0 2px 6px rgba(0,0,0,.15);transition:transform .15s,box-shadow .15s}
-#aifab:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(200,22,29,.42),0 2px 6px rgba(0,0,0,.15)}
-#aifab:active{transform:scale(.96)}
-#aifab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.aif-av{position:relative;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
-.aif-ai{position:absolute;top:-3px;right:-5px;background:#fff;color:#d6301f;font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.03em;padding:2px 5px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.aif-tx{display:flex;flex-direction:column;line-height:1.15}.aif-tx b{font-size:.98rem}.aif-tx small{font-size:.72rem;opacity:.92;font-weight:600}
-#aifab.aif-ring::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:3px solid rgba(240,89,43,.55);animation:aipulse 1.6s ease-out 3;pointer-events:none}
-@keyframes aipulse{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
-body.pstep-on #aifab{bottom:96px}
-html.ai-open #aifab,html.nb-open #aifab,html.ms-open #aifab,html.gated #aifab{display:none}
-#aihi{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:150px;z-index:906;width:min(250px,calc(100vw - 100px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:11px 30px 11px 13px;box-shadow:0 10px 28px rgba(0,0,0,.18);cursor:pointer;display:flex;flex-direction:column;gap:3px;animation:aihi .35s ease-out}
-#aihi b{font-size:.92rem}#aihi span{font-size:.82rem;color:var(--mute);line-height:1.35}
-#aihi button{position:absolute;top:5px;right:5px;width:24px;height:24px;border:0;background:none;color:var(--mute);border-radius:50%;cursor:pointer}
-body.pstep-on #aihi{bottom:162px}
-html.ai-open #aihi,html.nb-open #aihi,html.ms-open #aihi{display:none}
-@keyframes aihi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#aifab.aif-ring::after,#aihi{animation:none}#aifab{transition:none}}
-
-#aipanel{position:fixed;inset:0;z-index:1200}
-#aipanel[hidden]{display:none}
-.ai-back{position:absolute;inset:0;background:rgba(20,10,10,.4);backdrop-filter:blur(2px)}
-.ai-card{position:absolute;right:18px;bottom:18px;top:18px;width:min(440px,calc(100vw - 36px));background:var(--bg);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.32);display:flex;flex-direction:column;overflow:hidden;animation:aiin .25s ease-out}
-@keyframes aiin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.ai-head{display:flex;align-items:center;gap:11px;padding:14px 12px 14px 16px;background:linear-gradient(135deg,#d91f26 0%,#ee5a2b 60%,#f39a12 100%);color:#fff}
-.ai-head>div{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
-.ai-head b{font-size:1.05rem}
-.ai-head small{opacity:.95;font-size:.78rem;display:flex;align-items:center;gap:5px}
-.ai-dot{width:8px;height:8px;border-radius:50%;background:#7CFC9A;box-shadow:0 0 0 2px rgba(255,255,255,.35);display:inline-block}
-.ai-av{width:40px;height:40px;border-radius:50%;background:#fff;color:#d91f26;display:grid;place-items:center;font-weight:900;font-size:20px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.ai-clear{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.65);color:#fff;border-radius:16px;padding:6px 11px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
-.ai-x{background:none;border:0;color:#fff;font-size:18px;width:38px;height:38px;border-radius:50%;cursor:pointer}
-.ai-x:hover,.ai-clear:hover{background:rgba(255,255,255,.28)}
-.ai-x:focus-visible,.ai-clear:focus-visible{outline:3px solid #fff;outline-offset:1px}
-.ai-msgs{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain;background:var(--ai1)}
-.ai-m{display:flex;align-items:flex-end;gap:7px}.ai-m.u{justify-content:flex-end}
-.ai-mini{width:26px;height:26px;border-radius:50%;flex:none;background:linear-gradient(135deg,#e0262d,#f59e0b);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center}
-.ai-b{max-width:84%;padding:10px 14px;border-radius:18px;font-size:15.5px;line-height:1.55;word-wrap:break-word;overflow-wrap:anywhere}
-.ai-m.a .ai-b{background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.ai-m.u .ai-b{background:linear-gradient(135deg,#d91f26,#e8452b);color:#fff;border-bottom-right-radius:6px}
-.ai-m.note .ai-b{border-style:dashed}
-.ai-b p{margin:0 0 7px}.ai-b p:last-child{margin:0}
-.ai-b ul{margin:4px 0;padding-left:20px}.ai-b li{margin:3px 0}
-.ai-typing{display:flex;gap:5px;align-items:center;min-height:24px}
-.ai-typing i{width:7px;height:7px;border-radius:50%;background:#ee5a2b;animation:aidot 1s infinite}
-.ai-typing i:nth-child(2){animation-delay:.15s}.ai-typing i:nth-child(3){animation-delay:.3s}
-@keyframes aidot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.ai-typing i{animation:none;opacity:.7}.ai-card{animation:none}}
-.ai-sugg{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 0 33px}
-.ai-sugg button{border:1.5px solid var(--ai2);background:var(--ai3);color:var(--ai4);border-radius:18px;padding:8px 13px;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;text-align:left}
-.ai-sugg button:hover{border-color:#ee5a2b;background:var(--ai5)}
-.ai-in{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line);background:var(--card)}
-.ai-in textarea{flex:1;resize:none;min-height:46px;max-height:120px;padding:12px 14px;border:1.5px solid var(--line);border-radius:23px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
-.ai-in textarea:focus{outline:none;border-color:#ee5a2b;box-shadow:0 0 0 3px rgba(238,90,43,.15)}
-.ai-in .btn{min-height:46px;border-radius:23px;padding:0 18px;background:linear-gradient(135deg,#d91f26,#ee5a2b);border:0}
-.ai-foot{font-size:.72rem;color:var(--mute);text-align:center;padding:0 12px 10px;background:var(--card)}
-html.ai-open{overflow:hidden}
-html.ai-open #nbfab,html.ai-open #showfab,html.ai-open #pbar{display:none!important}
-.ms-ai{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:0;background:linear-gradient(135deg,#e0262d,#f0592b 60%,#f59e0b);color:#fff;font:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(200,22,29,.25)}
-.ms-ai b{display:block;color:#fff}.ms-ai small{display:block;color:rgba(255,255,255,.92);font-size:.78rem}
-.ms-ai-ic{font-size:24px}
-@media (max-width:600px){
- #aifab{width:54px;height:54px;padding:0;justify-content:center;border-radius:50%;bottom:calc(130px + env(safe-area-inset-bottom))}
- #aifab .aif-tx{display:none}
- .aif-av{background:none}
- body.pstep-on #aifab{bottom:calc(194px + env(safe-area-inset-bottom))}
- #aihi{bottom:calc(196px + env(safe-area-inset-bottom))}
- body.pstep-on #aihi{bottom:calc(260px + env(safe-area-inset-bottom))}
- .ai-card{left:0;right:0;bottom:0;top:auto;width:auto;height:90dvh;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}
- .ai-head{padding:14px 10px 14px 14px}
-}
-
 /* ===== Library: sort by topic ===== */
 .libby{display:flex;align-items:center;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
 .libby>span{font-size:.85rem;color:var(--mute);font-weight:700;margin-right:2px}
@@ -672,7 +595,6 @@ html.ar-on .se{white-space:pre-line;line-height:1.6}
 /* ===== Fluent emoji (embedded SVG) ===== */
 .fe.emo{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.22em;flex:none}
 .tic .fe.emo{width:32px;height:32px;vertical-align:middle}
-.ms-ai-ic .fe.emo{width:28px;height:28px}
 .tchip .fe.emo{width:1.25em;height:1.25em}
 .wc2 .pic svg.fe{width:58px;height:58px;margin:3px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
 .mopt.pic svg.fe{filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}
@@ -1308,7 +1230,6 @@ function endMock(){
 }
 
 let PYM={};
-const HELP_GUIDE="APP GUIDE — \"中文 Exam prep\" (JUFE, Elementary Chinese, December 2026 exams)\n\nWHAT THE APP IS\n- A free revision app for our class's December exams. The official textbooks are the main reference: if something in the app looks different from the textbook, follow the textbook and the teacher.\n- Made by Harbil Abdelghafour, Oussama Ziane, Ayoub Akacha, Islame Chahboune and Hafasa Mounji. JUFE = Jiangxi University of Finance and Economics (江西财经大学).\n- Character meanings come from CC-CEDICT.\n\nEXAMS AND SUBJECTS (switch subject with the 4 buttons at the top: 听力 / 口语 / 阅读 / 综合)\n- 听力 Listening: Thursday 17 December. Book 初级听力 I, lessons 1–9.\n- 口语 Speaking: Interview on Monday 21 December, OR Presentation on Monday 28 December. Choose Interview or Presentation in the Speaking subject. Interview = 3 short questions + 2 long questions. Presentation = choose 1 of 10 topics and talk about it (the topics will be added when the teacher sends them).\n- 综合 Comprehensive (HSK 1 and HSK 2, 30 lessons): Tuesday 29 December.\n- 阅读 Reading (乐读 Book 1, lessons 1–9): Wednesday 30 December.\n- The Calendar section (More → Calendar) shows every exam date. Each subject button shows how many days are left.\n\nMAIN SECTIONS (on a phone: the tab bar at the bottom — Plan, Library, Write, Tracker, More; on a computer: the menu under the header)\n- Plan: a day-by-day study plan up to the exam. Each step has a recommended time, and the app shows the time you really spent (\"you: X min\"). Steps from past days that you did not finish get \"!! X min left\" and appear again in today's plan as catch-up. Tick a step's box when it is done. The \"My progress\" card shows your rate and whether you are on track.\n- Library: all words of each lesson with Hanzi, pinyin, English, audio (normal and slow) and notes on how the lesson is tested. Choose a lesson with the round lesson buttons (All, 1, 2, 3…). Search by Hanzi, pinyin or English. Each word has a Memorize button. \"Write ×10\" opens writing practice for that lesson; \"Lesson check\" starts the lesson test.\n- Sort by topic: at the top of the Library, \"Sort by: Lesson | Topic\". Topic groups the words by meaning — e.g. Fruit & vegetables, Directions & positions, Food & drinks, Clothes, Animals, People & family, Time & dates, Numbers, Places, Question words, Grammar words (27 topics). Tap a topic chip to see only that topic; the lesson buttons still work (e.g. Lesson 3 + Fruit). Each topic shows how many words you memorized (ring), \"▶ Listen to all\" (plays every word in the topic one by one — tap again to stop) and \"✍ Write these\" (writing practice with only that topic's words). Learning words in topic groups makes them easier to remember.\n- Write: Hanzi writing practice (see WRITING below).\n- Tracker: shows how many words you memorized and how many you finished writing, per lesson, with rings and bars. Filter and search, and tap the Memorize button to mark or unmark a word.\n- More (phone): Quizzes, Dialogues, Speak, Mock exam, Weak areas, Calendar, plus the Sound settings (Voice female/male, Speed normal/slow).\n- Quizzes: quick quizzes and the lesson checks.\n- Dialogues: listen to the lesson conversations (\"Listen first\" mode, answer the question, then read the text).\n- Speak: listen to the teacher-voice audio and repeat to practise pronunciation and tones.\n- Mock exam: practise the real exam format, part by part or as a full test, with a score at the end.\n- Weak areas: shows what to revise first, based on your quiz, lesson-check and mock results.\n\nPLAN AFTER THE EXAM\n- When a subject's exam is over (from the day after the exam), its study plan closes: the Plan shows \"The … exam is over\", your final numbers (plan steps done, words memorized, words written) and buttons to open the plan of your next exam. Library, Write, Quizzes and Tracker stay open for review. The Listening exam (17 Dec) is over, so the Listening plan is closed. Speaking closes after the day you chose (Interview 21 Dec or Presentation 28 Dec; if you didn't choose, after 28 Dec).\n\nARABIC MEANINGS (العربية)\n- Turn on Arabic to see every word meaning and every example sentence in English + Arabic (العربية). English always stays.\n- Where: the \"🌐 عربي\" button in the Library (next to Sort by), More → Meanings → \"English + العربية\" (phone), or \"Meanings: English + العربية\" in the header (computer). Tap again / choose \"English\" to turn it off. The app remembers your choice.\n- It works in all subjects: Library, Write, lesson checks, quizzes and example sentences. You can also search the Library in Arabic (e.g. تفاح finds 苹果).\n\nFOLLOWING THE PLAN — \"NEXT PART\" BUTTON\n- Open a step from the Plan. While you study it, a round \"→ Next\" button (phone) or a bar (computer) shows your time for that part with a ring.\n- Tap it when you finish: the part is marked done and the next part opens.\n- If you studied less than the recommended time, it asks \"!! You studied X of Y min… go to the next part anyway?\" — choose Keep studying or Yes.\n- The small ✕ hides the button.\n\nWRITING (Write section, and the writing in lesson checks and quizzes)\n- Choose how many times to write each word: ×5, ×10, ×15, ×20, ×30, or type your own number (1–50). ×10 is recommended.\n- The grey guide outline shows until the last 2 tries; the last 2 tries are from memory. Small numbers show the stroke order and fade when a stroke is done. \"Watch the strokes\" plays the stroke order animation.\n- Above each box you see the pinyin and meaning of that character.\n- Your first mistake on a word adds 5 extra tries, only once; later mistakes add nothing.\n- \"I already know this word\" skips a word you have mastered (it does not count toward the plan's writing time).\n- On a phone, words with 2+ characters are written one big box at a time: \"Character 1 of 2\". Tap a number to jump to a character; finishing one moves to the next automatically.\n- A try counts when both the characters and the pinyin are right.\n\nTYPING PINYIN\n- Type tone numbers or tone marks: \"ni3 hao3\" or \"nǐ hǎo\".\n- Put a space between syllables: \"ni3 hao3\" is correct, \"ni3hao3\" is not accepted (the app tells you to add the spaces; it is not counted as a mistake).\n- The tone changes of 一 and 不 are accepted.\n\nLESSON CHECK (Library → Lesson check, or from the Plan)\n- English → write the Hanzi + type the pinyin, with no hints. \"I don't know — show me\" shows the answer and counts the word as wrong.\n- Your answers are saved after every word. If you leave and come back, open the same lesson check and choose \"Continue from word X\" or \"Start again\".\n- Words you get right are marked memorized right away.\n- When you finish a lesson check, that lesson's check step in the Plan is ticked automatically. At the end you see your score and can write the missed words again or retake the check.\n\nNOTEBOOK\n- The round notebook button (bottom right) opens a notebook with one note for each part of the app.\n- Type pinyin with tone numbers and it becomes Hanzi: e.g. \"ni3 hao3\" → 你好. Pick a word from the suggestion bar, or press space to take the first one.\n- Save notes to the phone or computer as a .txt file, copy them, or share them.\n\nHIDE PINYIN / ENGLISH (to test your memory)\n- The \"Pinyin\" and \"English\" switch at the bottom left (Library, Dialogues, Speak, Tracker) hides or shows pinyin and English. Tap blurred text to peek at it. On a computer, the keys P and E do the same.\n\nACCOUNT, SAVING AND SYNC (website)\n- Sign up with your name and WeChat ID; next time, log in with your WeChat ID only.\n- Your progress (writing, memorized words, plan ticks, study time, lesson checks) is saved on the phone and synced to your account, so you can continue on another phone or computer after logging in. Logging out saves first.\n- Feedback: at the end of a lesson check, a mock or a writing lesson, \"How was this part?\" lets you rate it and leave a comment for the class committee.\n\nSOUND PROBLEMS\n- If audio does not play, tap Listen again, check the phone is not on silent, and keep the screen on. On iPhone, tap the page once first so sound is allowed. Change Voice or Speed in More → Sound.\n\nCONTACT\n- For problems with the app or the content, use the \"How was this part?\" feedback, or contact the class committee on WeChat.\n";
 
 /* ================= SUBJECT HUB ================= */
 const SUBJ_INFO={L:{n:'听力',e:'Listening',d:new Date(2026,11,17),f:null,lt:'初级听力 I · Lessons 1–9'},
@@ -2187,7 +2108,6 @@ function strokeDone(xi,k){const b=document.querySelectorAll('#bx .bx')[xi];if(!b
  function openMore(){
   const vb=document.querySelector('[data-voice][aria-pressed="true"]'),sb=document.querySelector('[data-speed][aria-pressed="true"]');
   sh.innerHTML=`<div class="ms-back" data-ms="close"></div><div class="ms-card"><div class="ms-grip"></div><h3>More</h3>
-  <button type="button" class="ms-ai" data-ms="ai"><span class="ms-ai-ic" aria-hidden="true">${emo('speech-balloon')}</span><span><b>Ask the assistant</b><small>How do I…? Ask anything about the app or your Chinese study</small></span></button>
   <div class="ms-grid">${MORE.filter(([v])=>{const b=document.querySelector(`nav [data-v="${v}"]`);return b&&!b.hidden}).map(([v,l,d])=>`<button type="button" data-ms="${v}" class="${view==v?'on':''}">${ico(v)}<b>${l}</b><small>${d}</small></button>`).join('')}</div>
   <h4>Sound</h4><div class="ms-set"><span>Voice</span><div class="ms-seg"><button data-ms="voice:f" aria-pressed="${vb&&vb.dataset.voice=='f'}">Female</button><button data-ms="voice:m" aria-pressed="${vb&&vb.dataset.voice=='m'}">Male</button></div></div>
   <div class="ms-set"><span>Speed</span><div class="ms-seg"><button data-ms="speed:0" aria-pressed="${sb&&sb.dataset.speed=='0'}">Normal</button><button data-ms="speed:1" aria-pressed="${sb&&sb.dataset.speed=='1'}">Slow</button></div></div>
@@ -2198,7 +2118,6 @@ function strokeDone(xi,k){const b=document.querySelectorAll('#bx .bx')[xi];if(!b
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;const v=b.dataset.tv;if(v=='more'){sh.hidden?openMore():closeMore();return}closeMore();go(v)});
  sh.addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(!b)return;const a=b.dataset.ms;
   if(a=='close'){closeMore();return}
-  if(a=='ai'){closeMore();aiOpen();return}
   if(a.startsWith('voice:')){const x=document.querySelector(`[data-voice="${a.slice(6)}"]`);if(x)x.click();openMore();return}
   if(a.startsWith('speed:')){const x=document.querySelector(`[data-speed="${a.slice(6)}"]`);if(x)x.click();openMore();return}
   closeMore();go(a)});
@@ -2233,101 +2152,6 @@ function lcAsk(l){const r=lcGet();if(!r||r.s!==SUBJ||r.l!=l||!r.res||!r.res.leng
 function lcPlanDone(l){try{const key=SUBJ+':lc:'+l,L=planList(),pk=planKeyOf(SUBJ),p=prog[pk]||{};let n=0;
  L.forEach(it=>{if(stepKeys(it.go,it.t).includes(key)&&!p[it.pk]){p[it.pk]=true;n++}});
  if(n){prog[pk]=p;save()}return n}catch(e){return 0}}
-
-/* ---------- AI study assistant: Claude in the artifact, /api/chat on the website, the app guide when no AI is reachable ---------- */
-const AI_RULES=`You are the friendly assistant inside "中文 Exam prep", a revision app for JUFE elementary Chinese students preparing for their December exams.
-How to answer:
-- Be polite, warm and encouraging, and get to the point. Use simple, clear English (students are not native English speakers). If the student writes in another language (French, Arabic, Chinese…), answer in that language.
-- Keep answers short: 1–5 sentences, or a short list of steps. Use "- " for list items and **bold** only for button or section names.
-- For questions about the app (where something is, how to do something, what a feature does), use ONLY the APP GUIDE below. Give the exact steps (which tab or button to tap). If the guide does not cover it, say politely that you are not sure, and suggest the "How was this part?" feedback or the class committee on WeChat. Never invent buttons or features.
-- You may also help with Chinese study at HSK 1–2 level: meanings, pinyin and tones, simple grammar, example sentences, how to study and remember. Always write pinyin with tone marks next to Chinese, and the English meaning.
-- For exam rules, dates or content, the official textbooks and the teacher are the main reference; say so when it matters.
-- Politely decline requests that are not about this app or learning Chinese, and steer back to study.
-- Never ask for personal information.`;
-const AI_HIST='cai-hist';
-let AIM=[],AIbusy=false,AIsample,AIsampleTried=false;
-try{AIM=JSON.parse(sessionStorage.getItem(AI_HIST)||'[]').slice(-20)}catch(e){AIM=[]}
-const aiSaveHist=()=>{try{sessionStorage.setItem(AI_HIST,JSON.stringify(AIM.slice(-20)))}catch(e){}};
-const AI_SUGG=['How do I follow my plan?','How do I type pinyin correctly?','How does the lesson check work?','How do I use the notebook?','How can I hide pinyin to test myself?','What does 不客气 mean?'];
-const VIEWN={plan:'Plan',lib:'Library',write:'Write',track:'Tracker',quiz:'Quizzes / lesson check',dlg:'Dialogues',speak:'Speak',mock:'Mock exam',weak:'Weak areas',cal:'Calendar'};
-function aiCtx(){const S=SUBJ_INFO[SUBJ];return `Right now the student is in: subject ${S.n} ${S.e} (exam ${S.d.toDateString()}), section ${VIEWN[view]||view}${lesson?', lesson '+lesson:''}. Today is ${new Date().toDateString()}.`}
-/* safe little formatter: escape first, then **bold**, "- " lists and line breaks */
-function aiFmt(t){const lines=esc(String(t||'')).replace(/\*\*([^*\n]{1,120})\*\*/g,'<b>$1</b>').split('\n');let h='',ul=false;
- for(const L of lines){const m=L.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)/);if(m){if(!ul){h+='<ul>';ul=true}h+='<li>'+m[1]+'</li>'}else{if(ul){h+='</ul>';ul=false}h+=L.trim()?'<p>'+L+'</p>':''}}
- return h+(ul?'</ul>':'')}
-/* no AI reachable: answer from the app guide (best-matching section lines) */
-const AI_STOP=new Set('a an the to of in on at for and or is are am be do does did how can i my me you your it this that what where when which why with from about use using get make not no yes please app'.split(' '));
-function aiLocal(q){
- const words=q.toLowerCase().replace(/[^a-z0-9一-鿿\s]/g,' ').split(/\s+/).filter(w=>w.length>1&&!AI_STOP.has(w)).map(w=>w.replace(/(ing|es|s)$/,''));
- if(!words.length)return null;
- let sec='',best=[];
- HELP_GUIDE.split('\n').forEach(L=>{if(!L.trim())return;if(!L.startsWith('- ')){sec=L.trim();return}
-  const ll=L.toLowerCase(),hl=sec.toLowerCase();let sc=0;words.forEach(w=>{if(ll.includes(w))sc+=2;if(hl.includes(w))sc+=2});if(sc)best.push({sc,L,sec})});
- best.sort((a,b)=>b.sc-a.sc);if(!best.length||best[0].sc<2)return null;
- const pick=best.filter(b=>b.sec===best[0].sec&&b.sc>=2).slice(0,4);
- return `From the app guide — **${pick[0].sec.replace(/\s*\(.*\)$/,'').toLowerCase().replace(/^./,c=>c.toUpperCase())}**:\n`+pick.map(b=>b.L).join('\n')}
-async function aiAsk(msgs){
- // 1) inside the Claude artifact: ask Claude directly
- if(false){ /* website: the assistant uses /api/chat */
-  if(!AIsampleTried){AIsampleTried=true;AIsample=null}
-  if(AIsample){const sys=AI_RULES+'\n\nAPP GUIDE:\n'+HELP_GUIDE+'\n\n'+aiCtx();
-   const input=msgs.map((m,i)=>({role:m.r=='u'?'user':'assistant',content:i==0&&m.r=='u'?sys+'\n\nStudent question: '+m.t:m.t}));
-   if(input[0].role!='user')input.shift();
-   try{const r=await AIsample(input,{modelTier:'quick',cache:false});return {t:r.text}}catch(e){if(e&&e.code=='not_granted')AIsample=null;return {err:e&&e.code=='rate_limited'?'busy':'fail'}}}
- }
- // 2) on the website: our server (needs a log-in)
- let tok=null;try{tok=localStorage.getItem('w15-tok')}catch(e){}
- if(tok&&/^https?:$/.test(location.protocol)){
-  try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),35000);
-   const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
-    body:JSON.stringify({token:tok,subject:SUBJ,view,lesson:lesson||0,messages:msgs.slice(-8).map(m=>({r:m.r,t:String(m.t).slice(0,1200)}))})});
-   clearTimeout(tm);const d=await r.json().catch(()=>({}));
-   if(r.ok&&d.text)return {t:d.text};
-   if(r.status==429)return {err:'limit',msg:d.error};if(r.status==401)return {err:'login'};return {err:'off'}}catch(e){return {err:'net'}}}
- return {err:'off'}}
-function aiRender(){const box=$('ai-msgs');if(!box)return;
- box.innerHTML=`<div class="ai-m a"><span class="ai-mini" aria-hidden="true">助</span><div class="ai-b"><p><b>你好 nǐ hǎo! ${emo('waving-hand')} I'm 小助 Xiǎo Zhù.</b></p><p>Ask me how to use any part of the app, or a question about your Chinese study. Here are some ideas:</p></div></div>`+
-  AIM.map(m=>`<div class="ai-m ${m.r=='u'?'u':'a'}${m.note?' note':''}">${m.r=='u'?'':'<span class="ai-mini" aria-hidden="true">助</span>'}<div class="ai-b">${m.r=='u'?'<p>'+esc(m.t)+'</p>':aiFmt(m.t)}</div></div>`).join('')+
-  (AIbusy?`<div class="ai-m a"><span class="ai-mini" aria-hidden="true">助</span><div class="ai-b ai-typing" aria-label="The assistant is typing"><i></i><i></i><i></i></div></div>`:'')+
-  (!AIM.length?`<div class="ai-sugg">${AI_SUGG.map(q=>`<button type="button" data-aiq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:'');
- box.scrollTop=box.scrollHeight}
-async function aiSend(q){q=String(q||'').trim().slice(0,1000);if(!q||AIbusy)return;
- AIM.push({r:'u',t:q});AIbusy=true;aiRender();
- const res=await aiAsk(AIM.filter(m=>!m.note));AIbusy=false;
- if(res.t){AIM.push({r:'a',t:res.t})}
- else{const loc=aiLocal(q),why={limit:res.msg||'You asked a lot of questions today. Please try again later.',login:'Please log in again to use the AI assistant.',busy:'The assistant is busy right now. Please try again in a minute.',net:'No connection to the assistant right now.',fail:'Something went wrong. Please try again.',off:''}[res.err]||'';
-  AIM.push({r:'a',note:true,t:(why?why+'\n':'')+(loc||"I couldn't find that in the app guide. Try asking with other words, or use the **How was this part?** feedback to ask the class committee.")})}
- aiSaveHist();aiRender()}
-function aiOpen(){let p=$('aipanel');
- if(!p){p=document.createElement('div');p.id='aipanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','App assistant');
-  p.innerHTML=`<div class="ai-back" data-ai="close"></div><div class="ai-card"><div class="ai-head"><span class="ai-av" aria-hidden="true">助</span><div><b>小助 Xiǎo Zhù</b><small><i class="ai-dot"></i>Your study assistant · ask me anything</small></div><button type="button" class="ai-clear" data-ai="clear" title="New chat">New chat</button><button type="button" class="ai-x" data-ai="close" aria-label="Close">✕</button></div>
-  <div class="ai-msgs" id="ai-msgs" aria-live="polite"></div>
-  <form class="ai-in" id="ai-form"><textarea id="ai-q" rows="1" maxlength="1000" placeholder="Ask 小助 a question…" aria-label="Your question"></textarea><button class="btn" type="submit" aria-label="Send">Send</button></form>
-  <div class="ai-foot">Answers can be wrong — the official textbooks and your teacher are the main reference.</div></div>`;
-  document.body.appendChild(p);
-  p.addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(a){if(a.dataset.ai=='close')aiClose();else{AIM=[];aiSaveHist();aiRender()}return}
-   const s=e.target.closest('[data-aiq]');if(s)aiSend(s.dataset.aiq)});
-  $('ai-form').onsubmit=e=>{e.preventDefault();const t=$('ai-q');const v=t.value;t.value='';t.style.height='';aiSend(v)};
-  $('ai-q').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();$('ai-form').requestSubmit()}});
-  $('ai-q').addEventListener('input',e=>{const t=e.target;t.style.height='';t.style.height=Math.min(120,t.scrollHeight)+'px'});
- }
- p.hidden=false;document.documentElement.classList.add('ai-open');aiRender();setTimeout(()=>{const t=$('ai-q');if(t&&!matchMedia('(max-width:600px)').matches)t.focus()},50)}
-function aiClose(){const p=$('aipanel');if(p)p.hidden=true;document.documentElement.classList.remove('ai-open');const b=$('aifab');if(b&&b.getClientRects().length)b.focus()}
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('aipanel')&&!$('aipanel').hidden)aiClose()});
-(function(){if($('aifab'))return;
- const b=document.createElement('button');b.type='button';b.id='aifab';b.setAttribute('aria-label','Ask 小助, the study assistant');
- b.innerHTML='<span class="aif-av" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><i class="aif-ai">AI</i></span><span class="aif-tx"><b>Ask 小助</b><small>Your study assistant</small></span>';
- b.onclick=()=>{hideHi();aiOpen()};document.body.appendChild(b);
- // a friendly hello next to the button, the first few visits only
- let n=0;try{n=+localStorage.getItem('cai-hi')||0}catch(e){}
- let hi=null;function hideHi(){if(hi){hi.remove();hi=null}}
- if(n<3)setTimeout(()=>{if(document.documentElement.classList.contains('gated')||!b.getClientRects().length)return;
-  try{localStorage.setItem('cai-hi',n+1)}catch(e){}
-  hi=document.createElement('div');hi.id='aihi';hi.setAttribute('role','status');
-  hi.innerHTML='<b>你好! '+emo('waving-hand')+' Need help?</b><span>Ask me how to use the app, or anything about your Chinese.</span><button type="button" aria-label="Close">✕</button>';
-  hi.onclick=e=>{if(e.target.closest('button')){hideHi();return}hideHi();aiOpen()};document.body.appendChild(hi);setTimeout(hideHi,9000)},2500);
- b.classList.add('aif-ring');setTimeout(()=>b.classList.remove('aif-ring'),6500);
-})();
 
 /* ---------- Library: sort by topic (fruit & vegetables, directions…) — topics are in src/data (field "k"), made by tools/data/categories.py ---------- */
 const TOPICS=[

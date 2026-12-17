@@ -1,4 +1,4 @@
-"""Step 1 of the build: src/app/* -> dist/artifact/index.html (the Claude-artifact version) and lib/help.js.
+"""Step 1 of the build: src/app/* -> dist/artifact/index.html (the Claude-artifact version).
 Run from anywhere:  python build/patch.py   (or just: python build/build.py)
 Every R(a, b) replaces an exact piece of src/app/base.html and checks how many times it was found,
 so a change in base.html that breaks a replacement stops the build with a clear error."""
@@ -145,7 +145,7 @@ R(" $('again').onclick=()=>startLC(l);", " addFb(SUBJ+':lc:'+l,SUBJ_INFO[SUBJ].e
 R('<button class="btn" data-lc="${lesson}">Take the Lesson ${lesson} check</button></div>`}', '<button class="btn" data-lc="${lesson}">Take the Lesson ${lesson} check</button></div>${fbCard(SUBJ+\':write:\'+lesson,SUBJ_INFO[SUBJ].e+\' · \'+LN(lesson)+\' writing\')}`}')
 # render + subject code
 R("function render(){tok++;chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')renderMock();else renderPlan();window.scrollTo(0,0)}",
-  "let PYM={};\nconst HELP_GUIDE=" + __import__('json').dumps(open(APP + 'help_guide.md', encoding='utf-8').read(),ensure_ascii=False).replace('<','\\u003c') + ";\n" + open(APP + 'subj.js', encoding='utf-8').read() +
+  "let PYM={};\n" + open(APP + 'subj.js', encoding='utf-8').read() +
   "\nfunction render(){tok++;chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')(SUBJ=='L'?renderMock:SUBJ=='S'?renderMockS:renderMockR)();else if(view=='speak'&&SUBJ=='S')renderSpeak();else if(view=='dlg')renderDlg();else if(view=='weak')renderWeak();else if(view=='cal')renderCal();else if(view=='track')renderTrack();else (examOver(SUBJ)?renderPlanClosed:SUBJ=='L'?renderPlan:renderPlanX)();window.scrollTo(0,0)}")
 R("then(([d,D])=>{S=d;LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;",
   "then(([d,D])=>{S=d;DATA.L=D;PYM=D.PYM||{};arData(D);LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;")
@@ -169,7 +169,3 @@ t = t[:_i] + _new + t[_j + 1:]
 assert 'light-dark(' not in t
 open(os.path.join(ROOT, 'dist', 'artifact', 'index.html'), 'w', encoding='utf-8').write(t)
 print('ok', len(t))
-
-# server copy of the guide for /api/chat (lib/help.js is generated — edit src/app/help_guide.md)
-import json as _j
-open(os.path.join(ROOT, 'lib', 'help.js'), 'w', encoding='utf-8').write('// Generated from src/app/help_guide.md by build/patch.py — edit help_guide.md, not this file.\nmodule.exports = ' + _j.dumps(open(APP + 'help_guide.md', encoding='utf-8').read(), ensure_ascii=False) + ';\n')

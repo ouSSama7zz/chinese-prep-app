@@ -861,7 +861,6 @@ function strokeDone(xi,k){const b=document.querySelectorAll('#bx .bx')[xi];if(!b
  function openMore(){
   const vb=document.querySelector('[data-voice][aria-pressed="true"]'),sb=document.querySelector('[data-speed][aria-pressed="true"]');
   sh.innerHTML=`<div class="ms-back" data-ms="close"></div><div class="ms-card"><div class="ms-grip"></div><h3>More</h3>
-  <button type="button" class="ms-ai" data-ms="ai"><span class="ms-ai-ic" aria-hidden="true">${emo('speech-balloon')}</span><span><b>Ask the assistant</b><small>How do I…? Ask anything about the app or your Chinese study</small></span></button>
   <div class="ms-grid">${MORE.filter(([v])=>{const b=document.querySelector(`nav [data-v="${v}"]`);return b&&!b.hidden}).map(([v,l,d])=>`<button type="button" data-ms="${v}" class="${view==v?'on':''}">${ico(v)}<b>${l}</b><small>${d}</small></button>`).join('')}</div>
   <h4>Sound</h4><div class="ms-set"><span>Voice</span><div class="ms-seg"><button data-ms="voice:f" aria-pressed="${vb&&vb.dataset.voice=='f'}">Female</button><button data-ms="voice:m" aria-pressed="${vb&&vb.dataset.voice=='m'}">Male</button></div></div>
   <div class="ms-set"><span>Speed</span><div class="ms-seg"><button data-ms="speed:0" aria-pressed="${sb&&sb.dataset.speed=='0'}">Normal</button><button data-ms="speed:1" aria-pressed="${sb&&sb.dataset.speed=='1'}">Slow</button></div></div>
@@ -872,7 +871,6 @@ function strokeDone(xi,k){const b=document.querySelectorAll('#bx .bx')[xi];if(!b
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;const v=b.dataset.tv;if(v=='more'){sh.hidden?openMore():closeMore();return}closeMore();go(v)});
  sh.addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(!b)return;const a=b.dataset.ms;
   if(a=='close'){closeMore();return}
-  if(a=='ai'){closeMore();aiOpen();return}
   if(a.startsWith('voice:')){const x=document.querySelector(`[data-voice="${a.slice(6)}"]`);if(x)x.click();openMore();return}
   if(a.startsWith('speed:')){const x=document.querySelector(`[data-speed="${a.slice(6)}"]`);if(x)x.click();openMore();return}
   closeMore();go(a)});
@@ -907,101 +905,6 @@ function lcAsk(l){const r=lcGet();if(!r||r.s!==SUBJ||r.l!=l||!r.res||!r.res.leng
 function lcPlanDone(l){try{const key=SUBJ+':lc:'+l,L=planList(),pk=planKeyOf(SUBJ),p=prog[pk]||{};let n=0;
  L.forEach(it=>{if(stepKeys(it.go,it.t).includes(key)&&!p[it.pk]){p[it.pk]=true;n++}});
  if(n){prog[pk]=p;save()}return n}catch(e){return 0}}
-
-/* ---------- AI study assistant: Claude in the artifact, /api/chat on the website, the app guide when no AI is reachable ---------- */
-const AI_RULES=`You are the friendly assistant inside "中文 Exam prep", a revision app for JUFE elementary Chinese students preparing for their December exams.
-How to answer:
-- Be polite, warm and encouraging, and get to the point. Use simple, clear English (students are not native English speakers). If the student writes in another language (French, Arabic, Chinese…), answer in that language.
-- Keep answers short: 1–5 sentences, or a short list of steps. Use "- " for list items and **bold** only for button or section names.
-- For questions about the app (where something is, how to do something, what a feature does), use ONLY the APP GUIDE below. Give the exact steps (which tab or button to tap). If the guide does not cover it, say politely that you are not sure, and suggest the "How was this part?" feedback or the class committee on WeChat. Never invent buttons or features.
-- You may also help with Chinese study at HSK 1–2 level: meanings, pinyin and tones, simple grammar, example sentences, how to study and remember. Always write pinyin with tone marks next to Chinese, and the English meaning.
-- For exam rules, dates or content, the official textbooks and the teacher are the main reference; say so when it matters.
-- Politely decline requests that are not about this app or learning Chinese, and steer back to study.
-- Never ask for personal information.`;
-const AI_HIST='cai-hist';
-let AIM=[],AIbusy=false,AIsample,AIsampleTried=false;
-try{AIM=JSON.parse(sessionStorage.getItem(AI_HIST)||'[]').slice(-20)}catch(e){AIM=[]}
-const aiSaveHist=()=>{try{sessionStorage.setItem(AI_HIST,JSON.stringify(AIM.slice(-20)))}catch(e){}};
-const AI_SUGG=['How do I follow my plan?','How do I type pinyin correctly?','How does the lesson check work?','How do I use the notebook?','How can I hide pinyin to test myself?','What does 不客气 mean?'];
-const VIEWN={plan:'Plan',lib:'Library',write:'Write',track:'Tracker',quiz:'Quizzes / lesson check',dlg:'Dialogues',speak:'Speak',mock:'Mock exam',weak:'Weak areas',cal:'Calendar'};
-function aiCtx(){const S=SUBJ_INFO[SUBJ];return `Right now the student is in: subject ${S.n} ${S.e} (exam ${S.d.toDateString()}), section ${VIEWN[view]||view}${lesson?', lesson '+lesson:''}. Today is ${new Date().toDateString()}.`}
-/* safe little formatter: escape first, then **bold**, "- " lists and line breaks */
-function aiFmt(t){const lines=esc(String(t||'')).replace(/\*\*([^*\n]{1,120})\*\*/g,'<b>$1</b>').split('\n');let h='',ul=false;
- for(const L of lines){const m=L.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)/);if(m){if(!ul){h+='<ul>';ul=true}h+='<li>'+m[1]+'</li>'}else{if(ul){h+='</ul>';ul=false}h+=L.trim()?'<p>'+L+'</p>':''}}
- return h+(ul?'</ul>':'')}
-/* no AI reachable: answer from the app guide (best-matching section lines) */
-const AI_STOP=new Set('a an the to of in on at for and or is are am be do does did how can i my me you your it this that what where when which why with from about use using get make not no yes please app'.split(' '));
-function aiLocal(q){
- const words=q.toLowerCase().replace(/[^a-z0-9一-鿿\s]/g,' ').split(/\s+/).filter(w=>w.length>1&&!AI_STOP.has(w)).map(w=>w.replace(/(ing|es|s)$/,''));
- if(!words.length)return null;
- let sec='',best=[];
- HELP_GUIDE.split('\n').forEach(L=>{if(!L.trim())return;if(!L.startsWith('- ')){sec=L.trim();return}
-  const ll=L.toLowerCase(),hl=sec.toLowerCase();let sc=0;words.forEach(w=>{if(ll.includes(w))sc+=2;if(hl.includes(w))sc+=2});if(sc)best.push({sc,L,sec})});
- best.sort((a,b)=>b.sc-a.sc);if(!best.length||best[0].sc<2)return null;
- const pick=best.filter(b=>b.sec===best[0].sec&&b.sc>=2).slice(0,4);
- return `From the app guide — **${pick[0].sec.replace(/\s*\(.*\)$/,'').toLowerCase().replace(/^./,c=>c.toUpperCase())}**:\n`+pick.map(b=>b.L).join('\n')}
-async function aiAsk(msgs){
- // 1) inside the Claude artifact: ask Claude directly
- if(window.claude&&window.claude.use){
-  if(!AIsampleTried){AIsampleTried=true;try{AIsample=await window.claude.use('sample')}catch(e){AIsample=null}}
-  if(AIsample){const sys=AI_RULES+'\n\nAPP GUIDE:\n'+HELP_GUIDE+'\n\n'+aiCtx();
-   const input=msgs.map((m,i)=>({role:m.r=='u'?'user':'assistant',content:i==0&&m.r=='u'?sys+'\n\nStudent question: '+m.t:m.t}));
-   if(input[0].role!='user')input.shift();
-   try{const r=await AIsample(input,{modelTier:'quick',cache:false});return {t:r.text}}catch(e){if(e&&e.code=='not_granted')AIsample=null;return {err:e&&e.code=='rate_limited'?'busy':'fail'}}}
- }
- // 2) on the website: our server (needs a log-in)
- let tok=null;try{tok=localStorage.getItem('w15-tok')}catch(e){}
- if(tok&&/^https?:$/.test(location.protocol)){
-  try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),35000);
-   const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
-    body:JSON.stringify({token:tok,subject:SUBJ,view,lesson:lesson||0,messages:msgs.slice(-8).map(m=>({r:m.r,t:String(m.t).slice(0,1200)}))})});
-   clearTimeout(tm);const d=await r.json().catch(()=>({}));
-   if(r.ok&&d.text)return {t:d.text};
-   if(r.status==429)return {err:'limit',msg:d.error};if(r.status==401)return {err:'login'};return {err:'off'}}catch(e){return {err:'net'}}}
- return {err:'off'}}
-function aiRender(){const box=$('ai-msgs');if(!box)return;
- box.innerHTML=`<div class="ai-m a"><span class="ai-mini" aria-hidden="true">助</span><div class="ai-b"><p><b>你好 nǐ hǎo! ${emo('waving-hand')} I'm 小助 Xiǎo Zhù.</b></p><p>Ask me how to use any part of the app, or a question about your Chinese study. Here are some ideas:</p></div></div>`+
-  AIM.map(m=>`<div class="ai-m ${m.r=='u'?'u':'a'}${m.note?' note':''}">${m.r=='u'?'':'<span class="ai-mini" aria-hidden="true">助</span>'}<div class="ai-b">${m.r=='u'?'<p>'+esc(m.t)+'</p>':aiFmt(m.t)}</div></div>`).join('')+
-  (AIbusy?`<div class="ai-m a"><span class="ai-mini" aria-hidden="true">助</span><div class="ai-b ai-typing" aria-label="The assistant is typing"><i></i><i></i><i></i></div></div>`:'')+
-  (!AIM.length?`<div class="ai-sugg">${AI_SUGG.map(q=>`<button type="button" data-aiq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:'');
- box.scrollTop=box.scrollHeight}
-async function aiSend(q){q=String(q||'').trim().slice(0,1000);if(!q||AIbusy)return;
- AIM.push({r:'u',t:q});AIbusy=true;aiRender();
- const res=await aiAsk(AIM.filter(m=>!m.note));AIbusy=false;
- if(res.t){AIM.push({r:'a',t:res.t})}
- else{const loc=aiLocal(q),why={limit:res.msg||'You asked a lot of questions today. Please try again later.',login:'Please log in again to use the AI assistant.',busy:'The assistant is busy right now. Please try again in a minute.',net:'No connection to the assistant right now.',fail:'Something went wrong. Please try again.',off:''}[res.err]||'';
-  AIM.push({r:'a',note:true,t:(why?why+'\n':'')+(loc||"I couldn't find that in the app guide. Try asking with other words, or use the **How was this part?** feedback to ask the class committee.")})}
- aiSaveHist();aiRender()}
-function aiOpen(){let p=$('aipanel');
- if(!p){p=document.createElement('div');p.id='aipanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','App assistant');
-  p.innerHTML=`<div class="ai-back" data-ai="close"></div><div class="ai-card"><div class="ai-head"><span class="ai-av" aria-hidden="true">助</span><div><b>小助 Xiǎo Zhù</b><small><i class="ai-dot"></i>Your study assistant · ask me anything</small></div><button type="button" class="ai-clear" data-ai="clear" title="New chat">New chat</button><button type="button" class="ai-x" data-ai="close" aria-label="Close">✕</button></div>
-  <div class="ai-msgs" id="ai-msgs" aria-live="polite"></div>
-  <form class="ai-in" id="ai-form"><textarea id="ai-q" rows="1" maxlength="1000" placeholder="Ask 小助 a question…" aria-label="Your question"></textarea><button class="btn" type="submit" aria-label="Send">Send</button></form>
-  <div class="ai-foot">Answers can be wrong — the official textbooks and your teacher are the main reference.</div></div>`;
-  document.body.appendChild(p);
-  p.addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(a){if(a.dataset.ai=='close')aiClose();else{AIM=[];aiSaveHist();aiRender()}return}
-   const s=e.target.closest('[data-aiq]');if(s)aiSend(s.dataset.aiq)});
-  $('ai-form').onsubmit=e=>{e.preventDefault();const t=$('ai-q');const v=t.value;t.value='';t.style.height='';aiSend(v)};
-  $('ai-q').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();$('ai-form').requestSubmit()}});
-  $('ai-q').addEventListener('input',e=>{const t=e.target;t.style.height='';t.style.height=Math.min(120,t.scrollHeight)+'px'});
- }
- p.hidden=false;document.documentElement.classList.add('ai-open');aiRender();setTimeout(()=>{const t=$('ai-q');if(t&&!matchMedia('(max-width:600px)').matches)t.focus()},50)}
-function aiClose(){const p=$('aipanel');if(p)p.hidden=true;document.documentElement.classList.remove('ai-open');const b=$('aifab');if(b&&b.getClientRects().length)b.focus()}
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('aipanel')&&!$('aipanel').hidden)aiClose()});
-(function(){if($('aifab'))return;
- const b=document.createElement('button');b.type='button';b.id='aifab';b.setAttribute('aria-label','Ask 小助, the study assistant');
- b.innerHTML='<span class="aif-av" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><i class="aif-ai">AI</i></span><span class="aif-tx"><b>Ask 小助</b><small>Your study assistant</small></span>';
- b.onclick=()=>{hideHi();aiOpen()};document.body.appendChild(b);
- // a friendly hello next to the button, the first few visits only
- let n=0;try{n=+localStorage.getItem('cai-hi')||0}catch(e){}
- let hi=null;function hideHi(){if(hi){hi.remove();hi=null}}
- if(n<3)setTimeout(()=>{if(document.documentElement.classList.contains('gated')||!b.getClientRects().length)return;
-  try{localStorage.setItem('cai-hi',n+1)}catch(e){}
-  hi=document.createElement('div');hi.id='aihi';hi.setAttribute('role','status');
-  hi.innerHTML='<b>你好! '+emo('waving-hand')+' Need help?</b><span>Ask me how to use the app, or anything about your Chinese.</span><button type="button" aria-label="Close">✕</button>';
-  hi.onclick=e=>{if(e.target.closest('button')){hideHi();return}hideHi();aiOpen()};document.body.appendChild(hi);setTimeout(hideHi,9000)},2500);
- b.classList.add('aif-ring');setTimeout(()=>b.classList.remove('aif-ring'),6500);
-})();
 
 /* ---------- Library: sort by topic (fruit & vegetables, directions…) — topics are in src/data (field "k"), made by tools/data/categories.py ---------- */
 const TOPICS=[

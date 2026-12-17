@@ -76,7 +76,6 @@ t = t.replace("Speech recognition is not available here, so you will mark yourse
               "Speech recognition is not available in this browser, so you will mark yourself after hearing the model answer — be strict.")
 R("let TT=null;(async()=>{try{TT=window.claude&&window.claude.use?await window.claude.use('tts'):null}catch(e){TT=null}})();", "let TT=null; /* Claude voice service not available outside Claude: text without a recording uses the device voice */")
 R("const dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),2500))]):null;", "const dl=null; /* website: no Claude save dialog */")
-R(" if(window.claude&&window.claude.use){\n  if(!AIsampleTried){AIsampleTried=true;try{AIsample=await window.claude.use('sample')}catch(e){AIsample=null}}", " if(false){ /* website: the assistant uses /api/chat */\n  if(!AIsampleTried){AIsampleTried=true;AIsample=null}")
 assert 'window.claude' not in t, 'claude runtime left'
 
 # 6) iPhone/Android audio unlock on first touch + PWA-ish meta
@@ -101,3 +100,4 @@ assert not ext, ext
 open(ROOT + 'index.html', 'w', encoding='utf-8').write(t)
 A = ROOT + 'audio/'
 print('index.html', round(os.path.getsize(ROOT + 'index.html') / 1e6, 2), 'MB; audio files in audio/:', len([f for f in os.listdir(A) if f.endswith('.mp3')]))
+
