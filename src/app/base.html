@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>听力 Exam prep — Lessons 1–9</title>
+<meta name="claude:search" content="A Chinese listening exam trainer for an elementary listening course, Lessons 1–9: a day-by-day revision plan, an illustrated word library with audio, notes and example sentences, write-each-word-15-times practice with stroke order and pinyin, lesson checks, and a 7-part mock listening exam with syllables, words, pictures, sentences, questions and dialogues in a female and male Mandarin voice. Red-and-white study app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141011);--ink:light-dark(#1d1a1b,#f4eeee);--mute:light-dark(#6b6264,#b3a8a9);--red:light-dark(#c8161d,#e3423b);--deep:light-dark(#8f0e13,#5a0c0f);--tint:light-dark(#fbeceb,#2a1a1b);--line:light-dark(#ecdcdb,#3a2a2b);--card:light-dark(#ffffff,#1d1617);--ok:light-dark(#127a3e,#45c27a);--okbg:light-dark(#e5f5ea,#173323);--bad:light-dark(#b3141b,#ff6b63);--badbg:light-dark(#fde6e5,#3a1716);--gold:#f2b705;--grid:light-dark(#e7b9b7,#5a3436);--ghost:light-dark(#e4dcdc,#3b3233)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:14px}
+h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:800}
+h1 .zh{margin-right:10px}
+.vsw{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:14px;font-weight:700}
+.vsw button{border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;min-height:36px;padding:0 14px;font-weight:700}
+.vsw{flex-wrap:wrap}.vsw button[aria-pressed=true]{background:#fff;color:var(--red);border-color:#fff}
+.sub{opacity:.9;font-size:15px}
+.meter{flex:1 1 220px;max-width:340px}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.28);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+nav{background:var(--deep);position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;gap:2px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#fff;opacity:.8;padding:12px 14px;min-height:46px;font-weight:700;border-bottom:3px solid transparent}
+nav button[aria-current=true]{opacity:1;border-bottom-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 0 4px}
+.chips span{font-size:14px;color:var(--mute);margin-right:4px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+</style>
+<header><div class="wrap">
+ <div><h1><span class="zh">听力</span>Exam prep</h1><div class="sub">初级听力 I · Lessons 1–9 · listening exam Thursday 17 December</div></div>
+ <div class="meter"><b id="mtxt">Loading…</b><div class="bar"><i id="mbar"></i></div><div class="vsw" role="group" aria-label="Voice">Voice <button data-voice="f" aria-pressed="false">Female</button><button data-voice="m" aria-pressed="false">Male</button><span style="margin-left:8px">Speed</span> <button data-speed="0" aria-pressed="false">Normal</button><button data-speed="1" aria-pressed="false">Slow</button></div></div>
+</div></header>
+<nav><div class="wrap">
+ <button data-v="plan" aria-current="true">Plan</button>
+ <button data-v="lib" aria-current="false">Library</button>
+ <button data-v="write" aria-current="false">Write ×15</button>
+ <button data-v="quiz" aria-current="false">Quizzes</button>
+ <button data-v="mock" aria-current="false">Mock exam</button>
+</div></nav>
+<div class="wrap"><div class="chips" id="chips"></div></div>
+
+<style>
+main{padding:4px 0 60px}
+.lay{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.lay{grid-template-columns:260px minmax(0,1fr)}}
+.words{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:6px;align-content:flex-start}.wb{flex:none}
+@media(min-width:860px){.words{flex-wrap:wrap;overflow-x:visible}}
+@media(min-width:860px){.words{max-height:calc(100vh - 170px);overflow-y:auto;position:sticky;top:60px}}
+.wb{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 10px;min-height:44px}
+.wb .zh{font-size:20px}
+.wb small{font-size:13px;color:var(--mute)}
+.wb.on{border-color:var(--red);outline:2px solid var(--red)}
+.wb.done{background:var(--okbg);border-color:var(--ok)}
+.wb.done small{color:var(--ok);font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between}
+.py{color:var(--red);font-weight:700;font-size:26px}
+.en{font-size:19px}
+.stage{display:inline-block;font-weight:800;font-size:14px;border-radius:6px;padding:2px 8px;background:var(--tint);color:var(--red)}
+.tip{color:var(--mute);font-size:15px;margin:4px 0 0}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.dots i.f{background:var(--red);border-color:var(--red)}
+.dots i.c{border-color:var(--red)}
+.boxes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:10px 0}
+.bx{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bx div{border:2px solid var(--red);border-radius:4px;background-repeat:no-repeat;background-size:100% 100%;touch-action:none}
+.bx small{font-size:13px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:0;background:var(--red);color:#fff;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700}
+.btn.alt{background:var(--tint);color:var(--ink)}
+.msg{min-height:28px;font-weight:700;text-align:center;margin:6px 0}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}
+.xtra{font-size:13px;font-weight:700;color:var(--bad);background:var(--badbg);border-radius:6px;padding:2px 8px;margin-left:6px}
+.nohint .bx small{display:none}
+.banner{background:var(--okbg);border:2px solid var(--ok);border-radius:12px;padding:12px;margin:10px 0;font-weight:700;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pyrow input.badin{border-color:var(--bad);background:var(--badbg)}
+.sents{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+@media(min-width:860px){.sents{grid-column:2}}
+.sents h3{margin:0 0 6px;font-size:20px}
+.sent{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0}
+.st{flex:1 1 260px}.sh{font-size:24px;line-height:1.3}.sh b{color:var(--red)}.sp{color:var(--red);font-weight:600}.se{color:var(--mute)}
+.auto{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute);min-height:44px}.auto input{width:20px;height:20px;accent-color:var(--red)}
+.lab{font-weight:800;margin:14px 0 0;color:var(--red)}
+.pyrow{display:flex;gap:8px;max-width:480px;margin:8px auto 0}
+.pyrow input{flex:1;min-height:48px;font:600 20px Figtree,sans-serif;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+.pyrow input:focus{border-color:var(--red);outline:none}
+.pyrow input.good{border-color:var(--ok);background:var(--okbg)}
+</style>
+<main class="wrap" id="main"><p>Loading the word library…</p></main>
+
+<style>
+.q{max-width:720px;margin:0 auto}
+.qh{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.prog{height:6px;background:var(--tint);border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--red)}
+.ask{font-size:18px;font-weight:600;text-align:center;margin:6px 0}
+.big{font-size:clamp(56px,12vw,88px);line-height:1.1;text-align:center}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:56px;padding:10px 14px;font-size:19px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--bad);background:var(--badbg)}
+.after{margin-top:14px;padding:14px;border-radius:12px;background:var(--tint)}
+.score{font-size:64px;font-weight:800;color:var(--red);line-height:1}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mute)}
+td.zh{font-size:24px}
+h2{font-size:clamp(22px,4vw,30px);line-height:1.1;margin:10px 0}
+</style>
+
+<style>
+.eyebrow{margin:0;font-size:14px;font-weight:700;color:var(--red)}
+.hero{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between;background:var(--tint);border-radius:16px;padding:20px;margin:16px 0}
+.hero h2{font-size:clamp(28px,5vw,44px);margin:4px 0}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px}
+.stats b{display:block;font-size:26px;color:var(--red);line-height:1.1}.stats span{font-size:13px;color:var(--mute)}
+.days{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.day h3{margin:0;font-size:19px}.day.today{border:2px solid var(--red)}.day.past{opacity:.7}
+.tag{background:var(--red);color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;vertical-align:middle}
+.step{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+.step input{width:22px;height:22px;flex:none;accent-color:var(--red)}.step span{flex:1}
+.step input:checked+span{text-decoration:line-through;color:var(--mute)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn.big2{min-height:52px;font-size:18px;padding:0 22px}
+.lgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.lcard{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px}
+.lcard .zh{font-size:17px}.lcard small{color:var(--mute);font-size:13px}
+.bar2{display:block;height:8px;border-radius:5px;background:var(--tint);overflow:hidden}.bar2>i{display:block;height:100%;background:var(--red)}
+.hrow{display:flex;gap:14px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}.hrow b{color:var(--red)}
+.libbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 10px}
+.libbar input{flex:1 1 260px;min-height:46px;font:16px Figtree,"Noto Sans SC",sans-serif;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+.lesson{margin:22px 0}
+.lhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;border-bottom:3px solid var(--red);padding-bottom:10px}
+.lhead h2{margin:0}.lhead .row{margin-left:auto}
+.lnum{width:52px;height:52px;border-radius:12px;background:var(--red);color:#fff;font:800 28px Figtree,sans-serif;display:grid;place-items:center;flex:none}
+.py2{color:var(--red);font-weight:600;margin:0}
+.notes{background:var(--tint);border-radius:12px;padding:10px 14px;margin:12px 0}
+.notes summary{font-weight:800;cursor:pointer;min-height:32px}
+.note{border-top:1px solid var(--line);padding:8px 0}.note p{margin:2px 0}
+.lesson h4{margin:16px 0 8px;font-size:17px}
+.wgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.wc2{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;cursor:pointer}
+.wc2.open{grid-column:1/-1;border:2px solid var(--red)}
+.wc2 .pic svg{width:64px;height:64px;display:block}
+.ph{display:grid;place-items:center;width:64px;height:64px;border-radius:10px;background:var(--tint);font-size:26px;color:var(--red)}
+.wh{font-size:24px;line-height:1.15}.we{font-size:14px;color:var(--mute);line-height:1.3}
+.wm{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.tag2{font-size:12px;border-radius:6px;padding:1px 6px;background:var(--tint);color:var(--mute)}
+.tag2.okt{background:var(--okbg);color:var(--ok);font-weight:700}
+.tag2.pic{color:#7a5a10}.tag2.name,.tag2.cls{color:#2a5aa0}
+.wa{display:flex;flex-direction:column;gap:6px}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--tint);color:var(--red);font-size:17px}
+.det{grid-column:1/-1}
+.pgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.pcard{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:start;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px}
+.pcard .row{grid-column:2}.pcard p{margin:2px 0}
+.pn{width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font:800 20px Figtree,sans-serif;display:grid;place-items:center}
+.exam h2{text-align:center;font-size:34px;margin:8px 0}
+.exam .eyebrow{text-align:center}
+.now{display:flex;gap:10px;align-items:center;justify-content:center;font-size:18px;margin:8px 0 14px;color:var(--red)}
+.pulse{width:14px;height:14px;border-radius:50%;background:var(--red);animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.25}}
+.mopts{display:grid;gap:10px}
+.mopts.t3,.mopts.t4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){.mopts.t3,.mopts.t4{grid-template-columns:repeat(4,minmax(0,1fr))}.mopts.t1{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mopt{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:60px;padding:10px 14px;font-size:18px}
+.mopt kbd{flex:none;width:30px;height:30px;border-radius:8px;background:var(--tint);display:grid;place-items:center;font:800 15px Figtree,sans-serif}
+.mopt.pic{flex-direction:column;align-items:center;padding:8px}.mopt.pic kbd{align-self:flex-start}
+.mopt.pic svg{width:100%;max-width:120px;height:auto;aspect-ratio:1}
+.mopt .syl{font:600 26px Figtree,sans-serif}.mopt .mh{font-size:22px;display:block}.mopt small{display:block;font-size:14px}
+.mopt.sel{border-color:var(--red);background:var(--tint)}
+.mopt.ok{border-color:var(--ok);background:var(--okbg)}.mopt.no{border-color:var(--bad);background:var(--badbg)}
+.pbars{display:grid;gap:8px;margin:12px 0}
+.pb{display:grid;grid-template-columns:60px minmax(0,1fr) 50px auto;gap:10px;align-items:center}
+.rv{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js"></script>
+<script src="icons.js"></script>
+<script>
+{
+let W=[],LIB=[],NOTES={},TITLES={},MOCK=null;
+const TOTAL=15,KEY='write15-v1';
+let S=null,prog={},lesson=0,view='plan',queue=null,cur=null,tok=0,qz=null;
+try{prog=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EXMAX=15;const extra=h=>Math.min(EXMAX,(prog[h]&&prog[h].x)||0);const tgt=h=>TOTAL+extra(h);const reps=h=>Math.min(tgt(h),(prog[h]&&prog[h].r)||0);const isDone=h=>reps(h)>=tgt(h);
+const pool=()=>queue?W.filter(w=>queue.includes(w.h)):W.filter(w=>!lesson||w.l==lesson);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function stage(r){
+ if(r<5)return{n:'Trace',o:true,h:1,t:'Trace over the grey outline, stroke by stroke. A wrong stroke flashes the right one.'};
+ if(r<10)return{n:'Guided',o:false,h:2,t:'No outline now. After 2 wrong tries the correct stroke is shown.'};
+ return{n:'From memory',o:false,h:3,t:'Write it like in the exam: from memory, no help until 3 wrong tries.'};
+}
+function color(v){const p=document.createElement('span');p.style.color=`var(${v})`;document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c}
+function gridBg(){const g=color('--grid');return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><g stroke='${g}' stroke-width='.6' stroke-dasharray='3 3' fill='none'><path d='M0 50H100M50 0V100M0 0L100 100M100 0L0 100'/></g></svg>`)}")`}
+function meter(){const n=W.filter(w=>isDone(w.h)).length;$('mtxt').textContent=`Mastered ${n} of ${W.length} words`;$('mbar').style.width=(n/W.length*100)+'%'}
+let TT=null;(async()=>{try{TT=window.claude&&window.claude.use?await window.claude.use('tts'):null}catch(e){TT=null}})();
+/* single characters a voice can misread: say a same-sound character or a short carrier phrase */
+const SAYMAP={'都':'兜','种':'肿','几':'挤','的':'我的','吗':'好吗','呢':'你呢','和':'河','分':'纷','条':'条子'};
+const canSpeak=true;let autoSay=true,lastSaid='';try{autoSay=localStorage.getItem('w15-auto')!=='0'}catch(e){}
+function devVoice(){try{return speechSynthesis.getVoices().find(v=>/^(zh|cmn)/i.test(v.lang)&&!/HK|TW|yue/i.test(v.lang))||null}catch(e){return null}}
+function speakDev(x,slow){const v=devVoice();if(!v)return false;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang=v.lang;u.voice=v;u.rate=slow?.55:.8;speechSynthesis.speak(u);return true}catch(e){return false}}
+let IDX={w:{f:{},m:{}},s:{f:{},m:{}}},SENT={};
+let VOICE='f',SLOW=false;try{SLOW=localStorage.getItem('w15-slow')==='1'}catch(e){}
+try{VOICE=localStorage.getItem('w15-voice')==='m'?'m':'f'}catch(e){}
+const AU={el:null,buf:{},url:{}};try{AU.el=new Audio();AU.el.preload='auto'}catch(e){}
+function loadB(kind,v){const k=kind+v;if(!AU.buf[k])AU.buf[k]=fetch((kind=='w'?'words_':'sent_')+v+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{AU.buf[k]=null;return null});return AU.buf[k]}
+
+async function play(kind,key,slow,quiet,voice){slow=slow||SLOW;let v=voice||VOICE,e=IDX[kind][v][key];if(!e){v=v=='f'?'m':'f';e=IDX[kind][v][key]}if(!e||!AU.el)return false;
+ const b=await loadB(kind,v);if(!b){if(!quiet)say('The audio did not load. Check your connection and reload.','no');return true}
+ const k=kind+v+key;if(!AU.url[k])AU.url[k]=URL.createObjectURL(new Blob([b.slice(e[0],e[0]+e[1])],{type:'audio/mpeg'}));
+ const a=AU.el;try{a.pause()}catch(x){}a.src=AU.url[k];const r=slow?0.7:1;a.defaultPlaybackRate=r;a.playbackRate=r;try{a.preservesPitch=true}catch(x){}
+ const p=a.play();if(p&&p.catch)p.catch(()=>{if(!quiet)say('Your browser blocked the sound. Tap Listen again.','no')});return true}
+function playSent(h,slow){play('s',h,slow)}
+function setVoice(v){VOICE=v;try{localStorage.setItem('w15-voice',v)}catch(e){}loadB('w',v);document.querySelectorAll('[data-voice]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.voice==v))}
+function mark(h,w){const i=h.indexOf(w);return i<0?esc(h):esc(h.slice(0,i))+'<b>'+esc(w)+'</b>'+esc(h.slice(i+w.length))}
+function sentHTML(w){return `<section class="sents"><h3>Use it: 3 everyday sentences</h3>${(SENT[w.h]||[]).map((s,i)=>`<div class="sent"><div class="st"><div class="zh sh">${mark(s[0],w.h)}</div><div class="sp">${esc(s[1])}</div><div class="se">${esc(s[2])}</div></div><div class="row"><button class="btn alt" data-sh="${esc(s[0])}">Listen</button><button class="btn alt" data-sh="${esc(s[0])}" data-slow="1">Slow</button></div></div>`).join('')}</section>`}
+async function speak(t,slow,quiet){if(await play('w',t,slow,quiet))return;if(quiet)return;
+ const x=SAYMAP[t]||t;
+ if(TT){try{await TT.speak(x,{language:'zh-CN',rate:slow?0.7:0.9});return}catch(e){if(e&&e.code==='not_granted')TT=null;if(e&&(e.code==='rate_limited'||e.code==='busy'))return}}
+ if(!speakDev(x,slow)){const m=document.getElementById('msg');if(m){m.className='msg no';m.textContent='No Chinese voice is available here. Try the Claude app or a browser with a Chinese voice.'}}}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+
+function chips(){
+ const ls=[0,1,2,3,4,5,6,7,8,9];$('chips').parentElement.hidden=(view=='plan'||view=='mock');
+ $('chips').innerHTML='<span>Lesson</span>'+ls.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${!queue&&lesson==l}">${l?l:'All'}</button>`).join('')+(queue?`<button class="chip" aria-pressed="true" data-l="q">My mistakes (${queue.length})</button>`:'');
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b||b.dataset.l=='q')return;queue=null;lesson=+b.dataset.l;cur=null;render()});
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;tok++;try{AU.el.pause()}catch(x){}view=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x==b));qz=null;mk=null;render()});
+
+function makeWriters(box,word,size,opt){
+ box.innerHTML='';const bg=gridBg();
+ const c={stroke:color('--ink'),out:color('--ghost'),draw:color('--red'),hi:color('--gold')};
+ return [...word].map(ch=>{
+  const wrap=document.createElement('div');wrap.className='bx';
+  const d=document.createElement('div');d.style.width=d.style.height=size+'px';d.style.backgroundImage=bg;
+  const sm=document.createElement('small');sm.textContent=S[ch].strokes.length+' strokes';
+  wrap.append(d,sm);box.appendChild(wrap);
+  return HanziWriter.create(d,ch,{width:size,height:size,padding:Math.round(size*.07),showCharacter:false,showOutline:opt.outline,strokeColor:c.stroke,outlineColor:c.out,drawingColor:c.draw,highlightColor:c.hi,radicalColor:null,drawingWidth:Math.max(4,size/22),strokeAnimationSpeed:1,delayBetweenStrokes:200,charDataLoader:(x,ok)=>ok(S[x])});
+ });
+}
+function boxSize(box,n){const cw=box.clientWidth||320;return Math.max(90,Math.min(230,Math.floor((cw-(n-1)*10)/n)))}
+async function animateAll(ws,t){for(const w of ws){if(t!==tok)return;await new Promise(r=>w.animateCharacter({onComplete:r}))}}
+
+/* ---------- WRITE ---------- */
+const MK={'ā':'a1','á':'a2','ǎ':'a3','à':'a4','ē':'e1','é':'e2','ě':'e3','è':'e4','ī':'i1','í':'i2','ǐ':'i3','ì':'i4','ō':'o1','ó':'o2','ǒ':'o3','ò':'o4','ū':'u1','ú':'u2','ǔ':'u3','ù':'u4','ǖ':'v1','ǘ':'v2','ǚ':'v3','ǜ':'v4','ü':'v'};
+function parsePy(s){s=s.toLowerCase().normalize('NFC').replace(/u:/g,'v');let L='',T=[];for(const c of s){if(MK[c]){L+=MK[c][0];if(MK[c][1])T.push(+MK[c][1])}else if(/[1-4]/.test(c))T.push(+c);else if(/[a-z]/.test(c))L+=c}return{L,T}}
+function checkPy(input,w){
+ const a=parsePy(w.p),u=parsePy(input);
+ if(!u.L)return'empty';
+ if(u.L!==a.L)return'letters';
+ const base=a.T.slice();[...w.h].forEach((c,i)=>{if(c=='一'&&i<base.length)base[i]=1;if(c=='不'&&i<base.length)base[i]=4});
+ const same=x=>x.length===u.T.length&&x.every((t,i)=>t===u.T[i]);
+ return same(a.T)||same(base)?'ok':'tones';
+}
+let rs=null;
+function renderWrite(anim){
+ const P=pool();
+ if(!cur||!P.find(w=>w.h==cur))cur=(P.find(w=>!isDone(w.h))||P[0]).h;
+ const w=W.find(x=>x.h==cur),r=reps(w.h),T=tgt(w.h),X=extra(w.h),done=r>=T,st=stage(done?10:r),showPy=st.n=='Trace';
+ $('main').innerHTML=`<div class="lay"><div class="words" id="wl">${P.map(x=>{const k=reps(x.h),T2=tgt(x.h);return `<button class="wb${x.h==cur?' on':''}${k>=T2?' done':''}" data-h="${esc(x.h)}"><span class="zh">${esc(x.h)}</span><small>${k>=T2?'✓ '+T2:k+'/'+T2}</small></button>`}).join('')}</div>
+ <section class="panel"><div class="top"><div><div class="en" style="font-size:24px;font-weight:800">${esc(w.e)}</div><div class="row" style="margin:6px 0"><button class="btn" id="say">Listen</button><button class="btn alt" id="slow">Slow</button><label class="auto"><input type="checkbox" id="auto"${autoSay?' checked':''}> Play the word on every try</label></div><div id="pyshow">${showPy?`<span class="py">${esc(w.p)}</span>`:`<button class="btn alt" id="peek" style="min-height:36px">Show pinyin</button>`}</div></div><span class="stage">${done?'Mastered · extra practice':st.n}</span></div>
+ ${lessonBanner()}<p class="tip">${done?'You finished all your tries. Keep writing from memory to stay sharp.':esc(st.t)+(showPy?' Copy the pinyin too.':' Recall the pinyin from the English meaning.')}</p>
+ <div class="dots">${Array.from({length:T},(_,i)=>`<i class="${i<r?'f':i==r?'c':''}"></i>`).join('')}</div>
+ <div style="font-weight:800">${done?`${T} of ${T} done`:`Write ${r+1} of ${T}`}${X?` <span class="xtra">15 + ${X} extra for mistakes</span>`:''}</div>
+ <p class="lab">1. Write the characters</p>
+ <div class="boxes" id="bx"></div>
+ <p class="lab">2. Type the pinyin</p>
+ <form class="pyrow" id="pf"><input id="pin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nǐ hǎo or ni3 hao3"><button class="btn" id="chk">Check</button></form>
+ <div class="msg" id="msg"></div>
+ <div class="row" style="justify-content:center">
+ <button class="btn alt" id="watch">Watch the strokes</button><button class="btn alt" id="again">Clear and restart</button>
+ <button class="btn alt" id="prev">Previous word</button><button class="btn" id="next">Next word</button></div>
+ <p class="tip" style="text-align:center">A try counts when both the characters and the pinyin are right. Every wrong stroke adds one more try (up to 15 extra). Type tones as marks (hǎo) or numbers (hao3); a neutral tone needs no number. Arrow keys ← → change word.</p></section>${sentHTML(w)}</div>`;
+ $('wl').onclick=e=>{const b=e.target.closest('[data-h]');if(b){cur=b.dataset.h;render()}};
+ $('say').onclick=()=>speak(w.h);$('slow').onclick=()=>speak(w.h,true);
+ $('auto').onchange=e=>{autoSay=e.target.checked;try{localStorage.setItem('w15-auto',autoSay?'1':'0')}catch(x){}};
+ if($('peek'))$('peek').onclick=()=>{$('pyshow').innerHTML=`<span class="py">${esc(w.p)}</span>`};
+ $('main').querySelector('.sents').onclick=e=>{const b=e.target.closest('[data-sh]');if(b)playSent(b.dataset.sh,!!b.dataset.slow)};
+ $('watch').onclick=()=>startRep(true);
+ $('again').onclick=()=>startRep(false);
+ $('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+ $('pin').oninput=()=>{if(rs&&!rs.p&&checkPy($('pin').value,w)=='ok')pyOk(w)};
+ $('pf').onsubmit=e=>{e.preventDefault();if(!rs||rs.p)return;const v=checkPy($('pin').value,w);if(v=='ok')return pyOk(w);if(v=='empty'){say('Type the pinyin first.','no');return}rs.miss++;say(v=='tones'?`Letters are right, tones are wrong. It is ${w.p}.`:`Not quite. It is ${w.p}.`,'no');$('pin').select()};
+ $('main').querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>startLC(+b.dataset.lc));
+ const on=document.querySelector('.wb.on');
+ if(on){const L=$('wl');if(matchMedia('(min-width:860px)').matches)on.scrollIntoView({block:'nearest'});else L.scrollLeft=on.offsetLeft-L.offsetLeft-L.clientWidth/2+on.offsetWidth/2}
+ startRep(anim===undefined?r==0:anim);
+}
+function say(t,c){const m=$('msg');m.className='msg'+(c?' '+c:'');m.textContent=t}
+function pyOk(w){rs.p=true;$('pin').classList.add('good');$('pin').readOnly=true;$('pyshow').innerHTML=`<span class="py">${esc(w.p)}</span>`;rs.h?finish(w):say('Pinyin correct. Now write the characters.','ok')}
+function finish(w){if(rs.h&&rs.p&&!rs.end){rs.end=1;repDone(w,rs.miss,rs.n,rs.mh)}}
+function step(d){const P=pool(),i=P.findIndex(w=>w.h==cur);cur=P[(i+d+P.length)%P.length].h;render()}
+async function startRep(anim){
+ const t=++tok,w=W.find(x=>x.h==cur),r=reps(w.h),st=stage(r>=tgt(w.h)?10:r),box=$('bx');
+ const n=[...w.h].length,ws=makeWriters(box,w.h,boxSize(box,n),{outline:st.o||anim});
+ const keepPy=rs&&rs.w===w.h&&rs.p;
+ rs={w:w.h,h:false,p:keepPy,miss:0,mh:0,n,end:0};
+ if(!keepPy){$('pin').value='';$('pin').readOnly=false;$('pin').classList.remove('good')}
+ say(anim?'Watch the stroke order first…':'');
+ if(autoSay)speak(w.h,false,true);
+ if(anim){await animateAll(ws,t);if(t!==tok)return;if(!st.o)ws.forEach(x=>x.hideOutline());say('Your turn.')}
+ let left=n;
+ ws.forEach(x=>x.quiz({showHintAfterMisses:st.h,highlightOnComplete:true,onMistake:()=>{if(t===tok){rs.miss++;rs.mh++}},onComplete:()=>{if(--left===0&&t===tok){rs.h=true;rs.p?finish(w):say('Characters done. Now type the pinyin.','ok')}}}));
+}
+function repDone(w,miss,n,mh){
+ const p=prog[w.h]||{r:0,m:0,x:0};const was=p.r||0,wasDone=isDone(w.h);
+ let added=0;if(!wasDone){p.r=was+1;const before=extra(w.h);p.x=(p.x||0)+mh;prog[w.h]=p;added=extra(w.h)-before}
+ p.m=(p.m||0)+miss;prog[w.h]=p;save();meter();
+ const T=tgt(w.h),nowDone=!wasDone&&isDone(w.h),good=miss<=n;
+ say((miss?`${miss} mistake${miss>1?'s':''}. `:'Perfect! ')+(added?`+${added} extra tr${added>1?'ies':'y'}. `:'')+(nowDone?`${T} of ${T} — word mastered!`:(good?'Next try…':'Watch it once more…')),good?'ok':'no');
+ const t=tok;
+ setTimeout(()=>{if(t!==tok)return;
+  if(nowDone){const P=pool(),nx=P.find(x=>!isDone(x.h));if(nx)cur=nx.h;render();return}
+  rs=null;tok++;chips();renderWrite(!good)},1300);
+}
+function lessonBanner(){if(queue||!lesson)return'';const P=W.filter(w=>w.l==lesson);if(!P.every(w=>isDone(w.h)))return'';
+ return `<div class="banner">Lesson ${lesson} finished! Check what you remember: <button class="btn" data-lc="${lesson}">Take the Lesson ${lesson} check</button></div>`}
+/* ---------- QUIZ ---------- */
+function newQuiz(){
+ const P=pool(),list=shuffle(P).slice(0,Math.min(12,P.length));
+ const types=['meaning','hanzi','pinyin','write'];
+ qz={list:list.map((w,i)=>({w,t:types[i%4]})),i:0,score:0,wrong:[]};qz.list=shuffle(qz.list);
+}
+function opts(w,key){const P=pool().length>=4?pool():W;const o=[w[key]];for(const x of shuffle(P)){if(o.length>=4)break;if(!o.includes(x[key]))o.push(x[key])}return shuffle(o)}
+function renderQuiz(){
+ if(!qz){$('main').innerHTML=`<div class="q panel"><h2>Quiz yourself</h2><p>12 mixed questions from ${queue?'your mistakes':lesson?'Lesson '+lesson:'Lessons 1–9'}: pick the meaning, pick the characters, pick the pinyin, and write words from memory. Words you miss go into a "My mistakes" list to write 15 times.</p><button class="btn" id="go">Start quiz</button></div>
+ <div class="q panel" style="margin-top:16px"><h2>Lesson check</h2><p>Every word in the lesson, one by one. You see only the English: write the characters and type the pinyin from memory, with no hints. A word counts as remembered if you write it with at most one wrong stroke per character and get the pinyin right on the first try.</p><div class="row">${[1,2,3,4,5,6,7,8,9].map(l=>`<button class="btn alt" data-lc="${l}">Lesson ${l}${lcBest(l)}</button>`).join('')}</div></div>`;
+ $('go').onclick=()=>{newQuiz();renderQuiz()};$('main').querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>startLC(+b.dataset.lc));return}
+ if(qz.lc)return renderLC();
+ if(qz.i>=qz.list.length)return endQuiz();
+ const {w,t}=qz.list[qz.i],n=qz.list.length;
+ let body='';
+ if(t=='meaning')body=`<p class="ask">What does this mean?</p><div class="big zh">${esc(w.h)}</div><div class="opts">${opts(w,'e').map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ if(t=='hanzi')body=`<p class="ask">Which characters mean “${esc(w.e)}”?</p><div class="opts">${opts(w,'h').map(o=>`<button class="opt zh" style="font-size:28px" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ if(t=='pinyin')body=`<p class="ask">How do you say this?</p><div class="big zh">${esc(w.h)}</div><div class="opts">${opts(w,'p').map(o=>`<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+ if(t=='write')body=`<p class="ask">Write from memory: <span class="py" style="font-size:22px">${esc(w.p)}</span> — ${esc(w.e)}</p><div class="boxes" id="bx"></div><div class="msg" id="msg"></div><div class="row" style="justify-content:center"><button class="btn alt" id="show">I don't know — show me</button></div>`;
+ $('main').innerHTML=`<div class="q panel"><div class="qh"><span>Question ${qz.i+1} of ${n}</span><span>Score ${qz.score}</span></div><div class="prog"><i style="width:${qz.i/n*100}%"></i></div>${body}<div id="aft"></div></div>`;
+ if(t=='write'){
+  const box=$('bx'),k=[...w.h].length,ws=makeWriters(box,w.h,boxSize(box,k),{outline:false});let left=k,miss=0,over=false;const tk=++tok;
+  const fin=ok=>{if(over)return;over=true;answer(w,ok)};
+  ws.forEach(x=>x.quiz({showHintAfterMisses:3,highlightOnComplete:true,onMistake:()=>miss++,onComplete:()=>{if(--left===0&&tk===tok)fin(miss<=k*2)}}));
+  $('show').onclick=async()=>{fin(false);ws.forEach(x=>x.cancelQuiz());const w2=makeWriters(box,w.h,boxSize(box,k),{outline:true});await animateAll(w2,tok)};
+ }else{
+  document.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||qz.done)return;qz.done=1;const key=t=='meaning'?'e':t=='hanzi'?'h':'p';const ok=b.dataset.a===w[key];
+   document.querySelectorAll('.opt').forEach(o=>{if(o.dataset.a===w[key])o.classList.add('ok')});if(!ok)b.classList.add('no');answer(w,ok)};
+ }
+}
+function answer(w,ok){
+ if(ok)qz.score++;else if(!qz.wrong.includes(w.h))qz.wrong.push(w.h);
+ $('aft').innerHTML=`<div class="after"><b style="color:var(${ok?'--ok':'--bad'})">${ok?'Correct.':'Not this time.'}</b> <span class="zh" style="font-size:24px">${esc(w.h)}</span> <span class="py" style="font-size:18px">${esc(w.p)}</span> — ${esc(w.e)}<div class="row" style="margin-top:10px"><button class="btn alt" id="qsay">Listen</button><button class="btn alt" id="qslow">Slow</button><button class="btn" id="qn">Next</button></div></div>`;
+ $('qsay').onclick=()=>speak(w.h);$('qslow').onclick=()=>speak(w.h,true);if(autoSay)speak(w.h);
+ $('qn').onclick=()=>{qz.i++;qz.done=0;renderQuiz()};$('qn').focus();
+}
+function endQuiz(){
+ const n=qz.list.length,wr=qz.wrong;
+ $('main').innerHTML=`<div class="q panel"><h2>Quiz finished</h2><div class="score">${qz.score}/${n}</div>
+ ${wr.length?`<p>Words to fix: <span class="zh" style="font-size:22px">${wr.map(esc).join('　')}</span></p><div class="row"><button class="btn" id="fix">Write these 15 times</button><button class="btn alt" id="re">New quiz</button></div>`:`<p>No mistakes. Try another lesson or a new quiz.</p><button class="btn" id="re">New quiz</button>`}</div>`;
+ $('re').onclick=()=>{newQuiz();renderQuiz()};
+ if($('fix'))$('fix').onclick=()=>{queue=wr.slice();wr.forEach(h=>{const p=prog[h];if(p&&isDone(h))p.r=Math.max(0,tgt(h)-5)});save();meter();cur=queue[0];view='write';qz=null;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x.dataset.v=='write'));render()};
+}
+
+/* ---------- LESSON CHECK ---------- */
+function lcBest(l){const b=(prog['#lc'+l]||{}).b;return b!=null?` · best ${b}/${W.filter(w=>w.l==l).length}`:''}
+function startLC(l){view='quiz';document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x.dataset.v=='quiz'));
+ qz={lc:l,list:shuffle(W.filter((w,i,a)=>w.l==l&&a.findIndex(x=>x.l==l&&x.e==w.e)==i)),i:0,res:[]};tok++;chips();renderLC()}
+function renderLC(){
+ const n=qz.list.length;if(qz.i>=n)return endLC();
+ const w=qz.list[qz.i],k=[...w.h].length;
+ $('main').innerHTML=`<div class="q panel nohint"><div class="qh"><span>Lesson ${qz.lc} check · word ${qz.i+1} of ${n}</span><span>Remembered ${qz.res.filter(r=>r.ok).length}</span></div><div class="prog"><i style="width:${qz.i/n*100}%"></i></div>
+ <p class="ask">Write this word in Chinese:</p><div class="en" style="font-size:30px;font-weight:800;text-align:center">${esc(w.e)}</div>
+ <p class="lab">1. Characters (${k} character${k>1?'s':''})</p><div class="boxes" id="bx"></div>
+ <p class="lab">2. Pinyin</p><form class="pyrow" id="pf"><input id="pin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="pinyin with tones"><button class="btn" id="chk">Check</button></form>
+ <div class="msg" id="msg"></div><div class="row" style="justify-content:center"><button class="btn alt" id="idk">I don't know — show me</button></div><div id="aft"></div></div>`;
+ const t=++tok,box=$('bx'),ws=makeWriters(box,w.h,boxSize(box,k),{outline:false});
+ const st={h:false,p:null,mh:0,gave:false,end:false};let left=k;
+ const fin=()=>{if(st.end||!(st.h&&st.p!==null))return;st.end=true;
+  const hok=!st.gave&&st.mh<=k,pok=st.p===true,ok=hok&&pok;qz.res.push({w,ok,hok,pok,mh:st.mh});
+  $('aft').innerHTML=`<div class="after"><b style="color:var(${ok?'--ok':'--bad'})">${ok?'Remembered.':'Not yet.'}</b> Characters ${hok?'✓':'✗'} · Pinyin ${pok?'✓':'✗'}<div style="margin-top:6px"><span class="zh" style="font-size:28px">${esc(w.h)}</span> <span class="py" style="font-size:20px">${esc(w.p)}</span> — ${esc(w.e)}</div><div class="row" style="margin-top:10px"><button class="btn alt" id="ls">Listen</button><button class="btn alt" id="ls2">Slow</button><button class="btn" id="nx">${qz.i+1<n?'Next word':'See result'}</button></div></div>`;
+  $('ls').onclick=()=>speak(w.h);$('ls2').onclick=()=>speak(w.h,true);speak(w.h,false,true);
+  $('nx').onclick=()=>{qz.i++;renderLC()};$('nx').focus()};
+ ws.forEach(x=>x.quiz({showHintAfterMisses:false,highlightOnComplete:true,onMistake:()=>{if(t===tok)st.mh++},onComplete:()=>{if(--left===0&&t===tok){st.h=true;st.p===null?say(`Characters done (${st.mh} wrong stroke${st.mh==1?'':'s'}). Now the pinyin.`,st.mh<=k?'ok':'no'):fin()}}}));
+ $('pf').onsubmit=e=>{e.preventDefault();if(st.p!==null||st.end)return;const v=checkPy($('pin').value,w);if(v=='empty'){say('Type the pinyin first.','no');return}
+  st.p=v=='ok';$('pin').readOnly=true;$('pin').classList.add(st.p?'good':'badin');if(!st.h)say(st.p?'Pinyin correct. Now finish the characters.':'Pinyin not right. Now finish the characters.',st.p?'ok':'no');fin()};
+ $('idk').onclick=async()=>{if(st.end)return;st.gave=true;st.h=true;if(st.p===null)st.p=false;ws.forEach(x=>{try{x.cancelQuiz()}catch(e){}});const w2=makeWriters(box,w.h,boxSize(box,k),{outline:true});fin();await animateAll(w2,tok)};
+}
+function endLC(){
+ const R=qz.res,n=R.length,ok=R.filter(r=>r.ok).length,l=qz.lc,miss=R.filter(r=>!r.ok).map(r=>r.w.h);
+ const key='#lc'+l,pb=prog[key]||{};pb.b=Math.max(pb.b||0,ok);pb.last=ok;prog[key]=pb;save();
+ $('main').innerHTML=`<div class="q panel"><h2>Lesson ${l} check</h2><div class="score">${ok}/${n}</div><p>${ok==n?'You remember every word in this lesson.':`${n-ok} word${n-ok>1?'s':''} to practise again.`}</p>
+ <div style="overflow-x:auto"><table><thead><tr><th>English</th><th>Hanzi</th><th>Pinyin</th><th>Characters</th><th>Pinyin</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.w.e)}</td><td class="zh">${esc(r.w.h)}</td><td class="py" style="font-size:17px">${esc(r.w.p)}</td><td style="color:var(${r.hok?'--ok':'--bad'})">${r.hok?'✓':'✗'}</td><td style="color:var(${r.pok?'--ok':'--bad'})">${r.pok?'✓':'✗'}</td></tr>`).join('')}</tbody></table></div>
+ <div class="row" style="margin-top:12px">${miss.length?'<button class="btn" id="fix">Write the missed words again</button>':''}<button class="btn alt" id="again">Retake Lesson ${l} check</button><button class="btn alt" id="back">All quizzes</button></div></div>`;
+ $('again').onclick=()=>startLC(l);$('back').onclick=()=>{qz=null;renderQuiz()};
+ if($('fix'))$('fix').onclick=()=>{queue=miss.slice();miss.forEach(h=>{const p=prog[h];if(p&&isDone(h))p.r=Math.max(0,tgt(h)-5)});save();meter();cur=queue[0];view='write';qz=null;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x.dataset.v=='write'));render()};
+}
+
+/* ---------- LIST ---------- */
+function renderList(){
+ const P=pool();
+ $('main').innerHTML=`<div class="panel"><h2>${queue?'My mistakes':lesson?'Lesson '+lesson:'Lessons 1–9'}: ${P.length} words</h2><div style="overflow-x:auto"><table><thead><tr><th>Hanzi</th><th>Pinyin</th><th>English</th><th>Written</th><th>Sound</th></tr></thead><tbody>${P.map(w=>`<tr><td class="zh">${esc(w.h)}</td><td class="py" style="font-size:17px">${esc(w.p)}</td><td>${esc(w.e)}</td><td>${reps(w.h)}/15</td><td><button class="btn alt" data-say="${esc(w.h)}" style="min-height:38px">Listen</button></td></tr>`).join('')}</tbody></table></div><p class="tip">Progress is saved in this browser only.</p><button class="btn alt" id="reset">Reset all progress</button> <span id="rc"></span></div>`;
+ $('main').querySelector('table').onclick=e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)};
+ $('reset').onclick=()=>{$('rc').innerHTML='Sure? <button class="btn" id="rcy">Yes, reset</button>';$('rcy').onclick=()=>{prog={};save();meter();render()}};
+}
+
+document.querySelector('.vsw').addEventListener('click',e=>{const b=e.target.closest('[data-voice]');if(!b)return;setVoice(b.dataset.voice);const w=W.find(x=>x.h==cur);if(view=='write'&&w)speak(w.h)});setVoice(VOICE);
+function setSpeed(s){SLOW=s;try{localStorage.setItem('w15-slow',s?'1':'0')}catch(e){}document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.speed=='1')==s))}
+document.querySelector('.vsw').addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(!b)return;setSpeed(b.dataset.speed=='1');const w=W.find(x=>x.h==cur);if(view=='write'&&w)speak(w.h)});setSpeed(SLOW);
+/* ---------- shared helpers for new views ---------- */
+const PIC=w=>w&&w.ic&&IC[w.ic]?svgPic(w.ic):'';
+const LBY=h=>LIB.find(x=>x.h==h);
+const CAT={core:'Word',name:'Name',cls:'Classroom',num:'Number',pic:'Picture word'};
+function optPic(o){if(o[0]=='clock')return svgPic(clockPic(o[1],o[2]));if(o[0]=='price')return svgPic(pricePic(o[1],o[2]));return svgPic(o[1])}
+/* play and resolve when the clip has finished (for exam playback) */
+function playEnd(kind,key,voice,slow){return new Promise(async res=>{let done=false;const fin=()=>{if(!done){done=true;clearTimeout(tm);res()}};const tm=setTimeout(fin,15000);
+ const ok=await play(kind,key,slow,true,voice);if(!ok){fin();return}const a=AU.el;a.onended=fin;a.onerror=fin;a.onpause=()=>{if(a.ended||a.currentTime>0)setTimeout(()=>{if(a.paused)fin()},50)}})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- PLAN ---------- */
+const EXAM=new Date(2026,11,17);
+const PLAN=[
+ {d:new Date(2026,11,14),t:"Mon 14 Dec",f:"Lessons 1–3 · greetings, countries, names (54 words)",items:[["lib:1", "Lesson 1: learn the words — tap each word, listen (normal + slow), read the meaning and the notes"], ["dlg:1", "Lesson 1: dialogues — \"Listen first\" mode, answer the question, then read the text"], ["write:1", "Lesson 1: write each word ×15 (Hanzi + pinyin)"], ["lc:1", "Lesson 1: lesson check (English → Hanzi + pinyin)"], ["lib:2", "Lesson 2: learn the words — tap each word, listen (normal + slow), read the meaning and the notes"], ["dlg:2", "Lesson 2: dialogues — \"Listen first\" mode, answer the question, then read the text"], ["write:2", "Lesson 2: write each word ×15 (Hanzi + pinyin)"], ["lc:2", "Lesson 2: lesson check (English → Hanzi + pinyin)"], ["lib:3", "Lesson 3: learn the words — tap each word, listen (normal + slow), read the meaning and the notes"], ["dlg:3", "Lesson 3: dialogues — \"Listen first\" mode, answer the question, then read the text"], ["write:3", "Lesson 3: write each word ×15 (Hanzi + pinyin)"], ["lc:3", "Lesson 3: lesson check (English → Hanzi + pinyin)"], ["part:1", "Mock Part 1: listen and choose the syllable"]]},
+ {d:new Date(2026,11,15),t:"Tue 15 Dec",f:"Lessons 4–6 · objects, numbers, shopping (55 words)",items:[["lib:4", "Lesson 4: learn the words — tap each word, listen (normal + slow), read the meaning and the notes"], ["dlg:4", "Lesson 4: dialogues — \"Listen first\" mode, answer the question, then read the text"], ["write:4", "Lesson 4: write each word ×15 (Hanzi + pinyin)"], ["lc:4", "Lesson 4: lesson check (English → Hanzi + pinyin)"], ["lib:5", "Lesson 5: learn the words — tap each word, listen (normal + slow), read the meaning and the notes"], ["dlg:5", "Lesson 5: dialogues — \"Listen first\" mode, answer the question, then read the text"], ["write:5", "Lesson 5: write each word ×15 (Hanzi + pinyin)"], ["lc:5", "Lesson 5: lesson check (English → Hanzi + pinyin)"], ["lib:6", "Lesson 6: learn the words — tap each word, listen (normal + slow), read the meaning and the notes"], ["dlg:6", "Lesson 6: dialogues — \"Listen first\" mode, answer the question, then read the text"], ["write:6", "Lesson 6: write each word ×15 (Hanzi + pinyin)"], ["lc:6", "Lesson 6: lesson check (English → Hanzi + pinyin)"], ["part:2", "Mock Part 2: listen and choose the word"], ["part:3", "Mock Part 3: words → picture"]]},
+ {d:new Date(2026,11,16),t:"Wed 16 Dec",f:"Lessons 7–9 · places, dates, time (99 words) + full mock",items:[["lib:7", "Lesson 7: learn the words — tap each word, listen (normal + slow), read the meaning and the notes"], ["dlg:7", "Lesson 7: dialogues — \"Listen first\" mode, answer the question, then read the text"], ["lc:7", "Lesson 7: lesson check (English → Hanzi + pinyin)"], ["lib:8", "Lesson 8: learn the words — tap each word, listen (normal + slow), read the meaning and the notes"], ["dlg:8", "Lesson 8: dialogues — \"Listen first\" mode, answer the question, then read the text"], ["lc:8", "Lesson 8: lesson check (English → Hanzi + pinyin)"], ["lib:9", "Lesson 9: learn the words — tap each word, listen (normal + slow), read the meaning and the notes"], ["dlg:9", "Lesson 9: dialogues — \"Listen first\" mode, answer the question, then read the text"], ["lc:9", "Lesson 9: lesson check (English → Hanzi + pinyin)"], ["review", "Write ×15 only the words you missed in the checks (My mistakes)"], ["part:4", "Mock Part 4: sentence → picture (times, prices, places)"], ["part:5", "Mock Part 5: which sentence did you hear?"], ["part:6", "Mock Part 6: question → best answer"], ["part:7", "Mock Part 7: dialogues"], ["full", "Full mock exam (exam mode) — then revise the weakest part"]]},
+ {d:new Date(2026,11,17),t:"Thu 17 Dec",f:"Exam day · short warm-up only",items:[["review", "10 min: look again at the words you missed (My mistakes)"], ["part:4b", "10 min warm-up: Part 4 (numbers, prices, times)"], ["part:1b", "5 min warm-up: Part 1 syllables"]]}];
+function today0(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function renderPlan(){
+ const t0=today0(),days=Math.round((EXAM-t0)/864e5),pd=prog['#plan2']||{},hist=(prog['#mock']||[]);
+ const total=PLAN.reduce((a,d)=>a+d.items.length,0),done=PLAN.reduce((a,d,i)=>a+d.items.filter((x,j)=>pd[i+'.'+j]).length,0);
+ const lessonsDone=[1,2,3,4,5,6,7,8,9].map(l=>{const P=W.filter(w=>w.l==l);return{l,n:P.length,d:P.filter(w=>isDone(w.h)).length,b:(prog['#lc'+l]||{}).b}});
+ $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">Listening exam · Lessons 1–9</p><h2>${days>0?`${days} day${days>1?'s':''} to the exam`:days==0?'Exam day — you are ready':'Exam finished'}</h2><p class="tip">Thursday 17 December. Start today with Lesson 1 and follow one day at a time — each step opens the right practice.</p></div>
+ <div class="stats"><div><b>${done}/${total}</b><span>plan steps</span></div><div><b>${W.filter(w=>isDone(w.h)).length}/${W.length}</b><span>words written ×15</span></div><div><b>${hist.length?Math.round(hist[hist.length-1].p)+'%':'—'}</b><span>last mock</span></div></div></section>
+ <div class="days">${PLAN.map((d,i)=>{const isT=+d.d==+t0,past=d.d<t0;return `<section class="day${isT?' today':''}${past?' past':''}"><h3>${d.t}${isT?' <span class="tag">Today</span>':''}</h3><p class="tip">${d.f}</p>${d.items.map((it,j)=>`<label class="step"><input type="checkbox" data-pk="${i}.${j}"${pd[i+'.'+j]?' checked':''}><span>${esc(it[1])}</span><button class="btn sm alt" data-go="${it[0]}">Open</button></label>`).join('')}</section>`}).join('')}</div>
+ <section class="panel" style="margin-top:18px"><h3 style="margin-top:0">Your lessons</h3><div class="lgrid">${lessonsDone.map(x=>`<button class="lcard" data-go="lib:${x.l}"><b>Lesson ${x.l}</b><span class="zh">${esc(TITLES[x.l][0])}</span><i class="bar2"><i style="width:${x.d/x.n*100}%"></i></i><small>${x.d}/${x.n} written · check ${x.b!=null?x.b+'/'+x.n:'not taken'}</small></button>`).join('')}</div></section>
+ ${hist.length?`<section class="panel" style="margin-top:18px"><h3 style="margin-top:0">Mock exam history</h3>${hist.slice(-6).reverse().map(h=>`<div class="hrow"><span>${esc(h.d)}</span><b>${Math.round(h.p)}%</b><span class="tip">${h.s}/${h.n} · ${esc(h.m)}</span></div>`).join('')}</section>`:''}`;
+ $('main').querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{const p=prog['#plan2']||{};p[c.dataset.pk]=c.checked;prog['#plan2']=p;save();renderPlan()});
+ $('main').querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.go)});
+}
+function setView(v){view=v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x.dataset.v==v))}
+function go(a){const [k,x]=a.split(':');qz=null;mk=null;
+ if(k=='lib'){setView('lib');lesson=+x;queue=null;render();return}
+ if(k=='write'){setView('write');lesson=+x;queue=null;cur=null;render();return}
+ if(k=='lc'){startLC(+x);return}
+ if(k=='dlg'){setView('dlg');lesson=+x;queue=null;render();return}
+ if(k=='lcall'){setView('quiz');lesson=0;render();return}
+ if(k=='part'){setView('mock');startMock('part',parseInt(x),false);return}
+ if(k=='full'||k=='full2'){setView('mock');startMock('full',0,true);return}
+ if(k=='review'){const m=(prog['#miss']||[]).filter(h=>W.find(w=>w.h==h));setView('write');if(m.length){queue=m;cur=m[0]}else{queue=null;lesson=0}render();return}
+}
+
+/* ---------- LIBRARY ---------- */
+let libQ='',libOpen=null;
+function renderLib(){
+ const ls=lesson?[lesson]:[1,2,3,4,5,6,7,8,9],q=libQ.trim().toLowerCase();
+ const match=w=>!q||w.h.includes(libQ.trim())||w.p.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q.normalize('NFD').replace(/[̀-ͯ]/g,''))||w.e.toLowerCase().includes(q);
+ const card=w=>{const k=W.find(x=>x.h==w.h),r=k?reps(w.h):null,T=k?tgt(w.h):null;return `<article class="wc2${libOpen==w.h?' open':''}" data-w="${esc(w.h)}"><div class="pic">${PIC(w)||`<span class="zh ph">${esc(w.h)}</span>`}</div><div class="wt"><div class="zh wh">${esc(w.h)}</div><div class="py2">${esc(w.p)}</div><div class="we">${esc(w.e)}</div><div class="wm"><span class="tag2 ${w.c}">${CAT[w.c]}${w.pos?' · '+esc(w.pos):''}</span>${k?`<span class="tag2 ${r>=T?'okt':''}">${r>=T?'✓ written':r+'/'+T}</span>`:''}</div></div><div class="wa"><button class="ib" data-say="${esc(w.h)}" aria-label="Listen to ${esc(w.h)}">▶</button>${k?`<button class="ib" data-wr="${esc(w.h)}" aria-label="Write ${esc(w.h)}">✎</button>`:''}</div>${libOpen==w.h?detail(w):''}</article>`};
+ const detail=w=>{const S2=SENT[w.h]||[];return `<div class="det">${w.also&&w.also.length?`<p class="tip">Also appears in Lesson ${w.also.join(', ')}.</p>`:''}${S2.length?S2.map(s=>`<div class="sent"><div class="st"><div class="zh sh">${mark(s[0],w.h)}</div><div class="sp">${esc(s[1])}</div><div class="se">${esc(s[2])}</div></div><div class="row"><button class="btn sm alt" data-sh="${esc(s[0])}">Listen</button><button class="btn sm alt" data-sh="${esc(s[0])}" data-slow="1">Slow</button></div></div>`).join(''):'<p class="tip">A picture word from the “I know it too” section: learn to recognise it when you hear it.</p>'}</div>`};
+ let html=`<div class="libbar"><input id="lq" type="search" placeholder="Search Hanzi, pinyin or English" value="${esc(libQ)}" aria-label="Search the library"><span class="tip">${LIB.filter(match).length} of ${LIB.length} entries</span></div>`;
+ for(const l of ls){
+  const P=LIB.filter(w=>w.l==l&&match(w));if(!P.length&&q)continue;const T=TITLES[l],N=NOTES[l]||[];
+  const grp=(c,title,sub)=>{const G=P.filter(w=>c.includes(w.c));return G.length?`<h4>${title} <span class="tip">${sub}</span></h4><div class="wgrid">${G.map(card).join('')}</div>`:''};
+  html+=`<section class="lesson"><div class="lhead"><span class="lnum">${l}</span><div><h2 class="zh">${esc(T[0])}</h2><p class="py2">${esc(T[1])} · ${esc(T[2])}</p></div><div class="row"><button class="btn sm" data-go="write:${l}">Write ×15</button><button class="btn sm alt" data-lc="${l}">Lesson check</button></div></div>
+  ${!q&&N.length?`<details class="notes"${lesson?' open':''}><summary>How this lesson is tested — grammar and listening traps</summary>${N.map(n=>`<div class="note"><b>${esc(n[0])}</b><p>${esc(n[1])}</p></div>`).join('')}</details>`:''}
+  ${grp(['core','num'],'New words','生词 · learn to hear, read and write')}${grp(['name','cls'],'Names and classroom phrases','专名 · 课堂用语')}${grp(['pic'],'Picture words','我也知道 · recognise these by sound')}</section>`}
+ html+=`<section class="panel" style="margin-top:18px"><p class="tip">Progress is saved in this browser only.</p><button class="btn alt" id="reset">Reset all progress</button> <span id="rc"></span></section>`;
+ $('main').innerHTML=html;
+ const lq=$('lq');lq.oninput=()=>{libQ=lq.value;const p=lq.selectionStart;renderLib();const n=$('lq');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
+ $('main').onclick=e=>{const s=e.target.closest('[data-say]');if(s){speak(s.dataset.say);return}
+  const sh=e.target.closest('[data-sh]');if(sh){playSent(sh.dataset.sh,!!sh.dataset.slow);return}
+  const wr=e.target.closest('[data-wr]');if(wr){setView('write');queue=null;cur=wr.dataset.wr;const w=W.find(x=>x.h==cur);lesson=w?w.l:0;render();return}
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const lc=e.target.closest('[data-lc]');if(lc){startLC(+lc.dataset.lc);return}
+  const c=e.target.closest('[data-w]');if(c&&!e.target.closest('.det')){libOpen=libOpen==c.dataset.w?null:c.dataset.w;const y=window.scrollY;renderLib();window.scrollTo(0,y);if(libOpen)speak(libOpen,false,true)}};
+ $('reset').onclick=()=>{$('rc').innerHTML='Sure? <button class="btn" id="rcy">Yes, reset</button>';$('rcy').onclick=()=>{prog={};save();meter();render()}};
+}
+
+/* ---------- MOCK EXAM ---------- */
+const PARTS=[null,
+ {n:'第一部分',t:'Listen and choose the syllable',zh:'听录音，选择你听到的音节',k:'T1'},
+ {n:'第二部分',t:'Listen and choose the correct word',zh:'听录音，选择正确的词语',k:'T2'},
+ {n:'第三部分',t:'Listen to the word and choose the picture',zh:'听词语，选择正确的图片',k:'T3'},
+ {n:'第四部分',t:'Listen to the sentence and choose the picture',zh:'听句子，选择正确的图片',k:'T4'},
+ {n:'第五部分',t:'Listen and identify the sentence you hear',zh:'听录音，判断你听到的是A还是B',k:'T5'},
+ {n:'第六部分',t:'Listen to the question and choose the best answer',zh:'听问题，选择最好的回答',k:'T6'},
+ {n:'第七部分',t:'Listen to the dialogue and answer the questions',zh:'听对话，回答问题',k:'T7'}];
+let mk=null,mkSet={twice:true,pin:true,slow:true};try{Object.assign(mkSet,JSON.parse(localStorage.getItem('w15-mk')||'{}'))}catch(e){}
+const T3GROUPS=[['apple','pear','watermelon','banana','mango','pineapple','strawberry','grapes','peach','orange','tomato','lychee','kiwi','papaya','pomegranate','cucumber'],
+ ['bread','milk','egg','dumpling','baozi','mantou','rice','zongzi','meat','biscuit','cake','choc','coffee','tea','cola','wine'],
+ ['shoes','tshirt','sweater','shirt','jacket','trousers','shorts','skirt','socks','cap','scarf','tie','towel'],
+ ['book','dict','car','pen','paper','newspaper','map','painting','card','cd','table','bed','plate','bowl','chopsticks'],
+ ['bank','market','mall','library','bookshop','gym','classroom','building','road','river'],
+ ['horse','tiger','goose','fish'],['fl_cn','fl_us','fl_uk','fl_jp','fl_de','fl_vn','fl_kr','fl_ca'],
+ ['wd1','wd2','wd3','wd4','wd5','wd6','wd7'],['teacher','student','mother','man','woman','friends'],['laptop','study','getup','eat','music','film','sun','night']];
+function t3items(n){const out=[],used=new Set();
+ const cand=shuffle(LIB.filter(w=>w.ic&&T3GROUPS.some(g=>g.includes(w.ic))&&LIB.filter(x=>x.ic==w.ic).length==1&&IDX.w.f[w.h]));
+ for(const w of cand){if(out.length>=n)break;if(used.has(w.ic))continue;used.add(w.ic);const g=T3GROUPS.find(g=>g.includes(w.ic));
+  const ds=shuffle(g.filter(i=>i!=w.ic&&LIB.some(x=>x.ic==i))).slice(0,3);if(ds.length<3)continue;
+  const opts=shuffle([w.ic,...ds]);out.push({type:3,audio:['w',w.h],opts:opts.map(i=>({pic:['pic',i]})),a:opts.indexOf(w.ic),tr:[w.h,w.p,w.e]})}
+ return out}
+function balancePos(items){const by={};items.forEach(it=>{if(it.opts&&it.a>=0){(by[it.opts.length]=by[it.opts.length]||[]).push(it)}});
+ for(const k in by){const L=by[k],K=+k;let seq=[];while(seq.length<L.length){let b=shuffle([...Array(K).keys()]);if(seq.length&&b[0]==seq[seq.length-1])b.push(b.shift());seq=seq.concat(b)}
+  L.forEach((it,i)=>{const t=seq[i];if(t===it.a)return;const o=it.opts;[o[it.a],o[t]]=[o[t],o[it.a]];it.a=t;if(o[0]&&o[0].lab)o.forEach((x,j)=>x.lab='ABCD'[j])})}
+ return items}
+function buildPart(p,n){const M=MOCK,V=i=>i%2?'m':'f';
+ if(p==1)return shuffle(M.T1).slice(0,n).map((x,i)=>{const o=shuffle(x[2]);return{type:1,audio:['w',x[0],V(i)],opts:o.map(s=>({t:s})),a:o.indexOf(x[1]),tr:[x[0],x[1],'']}});
+ if(p==2)return shuffle(M.T2).slice(0,n).map((x,i)=>{const o=shuffle(x[1]);const L=LBY(x[0]);return{type:2,audio:['w',x[0],V(i)],opts:o.map(s=>({h:s[0],p:s[1]})),a:o.findIndex(s=>s[0]==x[0]),tr:[x[0],o.find(s=>s[0]==x[0])[1],L?L.e:'']}});
+ if(p==3)return t3items(n);
+ if(p==4)return shuffle(M.T4).slice(0,n).map(x=>{const idx=shuffle(x[3].map((_,j)=>j));return{type:4,audio:['s',x[0]],opts:idx.map(j=>({pic:x[3][j]})),a:idx.indexOf(x[4]),tr:[x[0],x[1],x[2]]}});
+ if(p==5)return shuffle(M.T5).slice(0,n).map(x=>{const k=Math.random()<.5?0:1;return{type:5,audio:['s',x[k][0]],opts:x.map((s,j)=>({h:s[0],p:s[1],lab:'AB'[j]})),a:k,tr:[x[k][0],x[k][1],'']}});
+ if(p==6)return shuffle(M.T6).slice(0,n).map(x=>{const idx=shuffle([0,1,2]);return{type:6,audio:['s',x[0]],opts:idx.map(j=>({h:x[2][j][0],p:x[2][j][1],e:x[2][j][2]})),a:idx.indexOf(0),tr:[x[0],x[1],'']}});
+ if(p==7){const out=[];for(const d of shuffle(M.T7).slice(0,n)){d.q.forEach((q,qi)=>{const idx=shuffle([0,1,2]);out.push({type:7,dlg:d,first:qi==0,qn:qi+1,qt:d.q.length,audio:['s',q[0]],opts:idx.map(j=>({h:q[2][j][0],p:q[2][j][1]})),a:idx.indexOf(0),tr:[q[0],q[1],'']})})}return out}
+ return[]}
+function startMock(mode,part,exam){
+ let items=[];
+ if(mode=='full'){for(let p=1;p<=7;p++)items=items.concat(buildPart(p,p==7?3:6).map(x=>({...x,part:p})))}
+ else items=buildPart(part,part==7?4:10).map(x=>({...x,part}));
+ items=balancePos(items);
+ mk={mode,part,exam:!!exam||mode=='full',items,i:-1,ans:[],t0:Date.now(),intro:true,curPart:0,ready:false};const M0=mk;Promise.all([loadB('s','f'),loadB('s','m'),loadB('w','f'),loadB('w','m')]).then(r=>{M0.ready=r.every(Boolean)?true:'fail';if(mk===M0&&mk.intro)renderMockQ()});tok++;chips();renderMockQ()}
+function renderMock(){
+ if(mk)return renderMockQ();
+ const hist=prog['#mock']||[];
+ $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">Mock exam · 7 parts · Lessons 1–9</p><h2>Practise the listening exam</h2><p class="tip">Each recording plays twice, then you choose. Exam mode is timed like the real test (10 seconds to answer after each recording) and shows results only at the end. Practice mode shows the answer and transcript after every question.</p></div><div class="row"><button class="btn big2" id="full">Start full mock exam</button><span class="tip">7 parts · about 43 questions · about 15 minutes</span></div></section>
+ <div class="row" style="margin:14px 0"><label class="auto"><input type="checkbox" id="tw"${mkSet.twice?' checked':''}> Play each recording twice</label><label class="auto"><input type="checkbox" id="pin"${mkSet.pin?' checked':''}> Show pinyin under answer choices</label><label class="auto"><input type="checkbox" id="slw"${mkSet.slow?' checked':''}> Slow teacher voice</label></div>
+ <div class="pgrid">${PARTS.slice(1).map((p,i)=>`<article class="pcard"><span class="pn">${i+1}</span><div><b>${p.t}</b><p class="zh tip">${p.n}　${p.zh}</p></div><div class="row"><button class="btn sm" data-pp="${i+1}">Practice</button><button class="btn sm alt" data-pe="${i+1}">Exam mode</button></div></article>`).join('')}</div>
+ ${hist.length?`<section class="panel" style="margin-top:18px"><h3 style="margin-top:0">History</h3>${hist.slice(-8).reverse().map(h=>`<div class="hrow"><span>${esc(h.d)}</span><b>${Math.round(h.p)}%</b><span class="tip">${h.s}/${h.n} · ${esc(h.m)}</span></div>`).join('')}</section>`:''}`;
+ $('full').onclick=()=>startMock('full',0,true);
+ $('tw').onchange=e=>{mkSet.twice=e.target.checked;try{localStorage.setItem('w15-mk',JSON.stringify(mkSet))}catch(x){}};
+ $('pin').onchange=e=>{mkSet.pin=e.target.checked;try{localStorage.setItem('w15-mk',JSON.stringify(mkSet))}catch(x){}};
+ $('main').querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>startMock('part',+b.dataset.pp,false));
+ $('main').querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>startMock('part',+b.dataset.pe,true));
+}
+function optHTML(it,o,j){const L=o.lab||'ABCD'[j];
+ if(o.pic)return `<button class="mopt pic" data-j="${j}"><kbd>${L}</kbd>${optPic(o.pic)}</button>`;
+ if(o.t)return `<button class="mopt" data-j="${j}"><kbd>${L}</kbd><span class="syl">${esc(o.t)}</span></button>`;
+ return `<button class="mopt" data-j="${j}"><kbd>${L}</kbd><span><span class="zh mh">${esc(o.h)}</span>${o.p&&mkSet.pin?`<small class="py2">${esc(o.p)}</small>`:''}${o.e&&!mk.exam&&mk.shown?`<small>${esc(o.e)}</small>`:''}</span></button>`}
+async function playItem(it,t){const rr=mkSet.twice?2:1;
+ if(it.type==7&&it.first){for(let r=0;r<rr;r++){for(const ln of it.dlg.lines){if(t!==tok)return;setNow(ln[0]=='f'?'Woman':'Man');await playEnd('s',ln[1],ln[0],mkSet.slow);await wait(350)}if(r<rr-1)await wait(1200)}await wait(900)}
+ for(let r=0;r<rr;r++){if(t!==tok)return;setNow(r?'Again':'Listen');await playEnd(it.audio[0],it.audio[1],it.audio[2],mkSet.slow);if(r<rr-1)await wait(1100)}
+ if(t===tok)setNow('Choose your answer')}
+function setNow(s){const e=$('now');if(e)e.textContent=s}
+function renderMockQ(){
+ const n=mk.items.length;
+ if(mk.i>=n)return endMock();
+ if(mk.i<0||mk.intro){const it=mk.items[Math.max(0,mk.i)]||mk.items[0];const p=mk.i<0?it.part:mk.items[mk.i].part,P=PARTS[p];
+  $('main').innerHTML=`<div class="q panel exam"><p class="eyebrow">${mk.mode=='full'?'Full mock exam':'Part '+p+(mk.exam?' · exam mode':' · practice')}</p><h2 class="zh">${P.n}</h2><p class="ask">${P.t}</p><p class="zh tip" style="text-align:center">${P.zh}</p><p class="tip" style="text-align:center">${mkSet.twice?'Each recording is played twice':'Each recording is played once'}${mkSet.slow?', in the slow teacher voice.':'.'} ${p==7?'You hear the dialogue first, then each question.':''}</p><div class="row" style="justify-content:center"><button class="btn big2" id="go"${mk.ready===true?'':' disabled'}>${mk.ready===true?'Start '+P.n:mk.ready=='fail'?'Audio did not load — reload the page':'Loading the recordings…'}</button><button class="btn alt" id="quit">Leave</button></div></div>`;
+  $('go').onclick=()=>{if(mk.i<0)mk.i=0;mk.intro=false;renderMockQ()};$('quit').onclick=()=>{mk=null;tok++;render()};return}
+ const it=mk.items[mk.i],t=++tok;mk.shown=false;
+ const pIdx=mk.items.filter(x=>x.part==it.part).indexOf(it)+1,pN=mk.items.filter(x=>x.part==it.part).length;
+ $('main').innerHTML=`<div class="q panel exam"><div class="qh"><span>${PARTS[it.part].n} · ${it.type==7?`dialogue question ${it.qn}/${it.qt}`:`question ${pIdx} of ${pN}`}</span><span>${mk.i+1} / ${n}</span></div><div class="prog"><i style="width:${mk.i/n*100}%"></i></div>
+ <div class="now"><span class="pulse"></span><b id="now">Listen</b></div>
+ <div class="mopts t${it.type}">${it.opts.map((o,j)=>optHTML(it,o,j)).join('')}</div><div id="aft"></div>
+ <div class="row" style="justify-content:space-between;margin-top:14px"><div class="row">${mk.exam?'':'<button class="btn alt" id="rep">Play again</button>'}</div><div class="row"><button class="btn alt" id="skip">${mk.exam?'Next':'Skip'}</button><button class="btn alt" id="quit">Leave</button></div></div></div>`;
+ const pick=j=>{if(mk.ans[mk.i]!=null)return;mk.ans[mk.i]=j;const ok=j==it.a;
+  document.querySelectorAll('.mopt').forEach((b,k)=>{if(mk.exam){b.classList.toggle('sel',k==j)}else{if(k==it.a)b.classList.add('ok');if(k==j&&!ok)b.classList.add('no')}});
+  if(mk.exam){setTimeout(()=>{if(t===tok)next()},500);return}
+  mk.shown=true;const L=LBY(it.tr[0]);
+  $('aft').innerHTML=`<div class="after"><b style="color:var(${ok?'--ok':'--bad'})">${ok?'Correct.':'Not this time.'}</b> You heard: <span class="zh" style="font-size:22px">${esc(it.type==7?it.tr[0]:it.tr[0])}</span> <span class="py">${esc(it.tr[1])}</span> ${it.tr[2]?'— '+esc(it.tr[2]):''}
+   ${it.type==7?`<details style="margin-top:6px"><summary>Dialogue transcript</summary>${it.dlg.lines.map(l=>`<p class="zh" style="margin:4px 0">${l[0]=='f'?'女':'男'}：${esc(l[1])}<br><small class="py2">${esc(l[2])}</small></p>`).join('')}</details>`:''}
+   <div class="row" style="margin-top:8px"><button class="btn" id="nx">${mk.i+1<n?'Next question':'See results'}</button></div></div>`;
+  $('nx').onclick=next;$('nx').focus()};
+ const next=()=>{tok++;try{AU.el.pause()}catch(e){}mk.i++;if(mk.i<n&&mk.items[mk.i].part!=it.part){mk.intro=true}renderMockQ()};
+ document.querySelectorAll('.mopt').forEach(b=>b.onclick=()=>pick(+b.dataset.j));
+ $('skip').onclick=()=>{if(mk.ans[mk.i]==null)mk.ans[mk.i]=-1;next()};
+ $('quit').onclick=()=>{tok++;try{AU.el.pause()}catch(e){}mk=null;render()};
+ if($('rep'))$('rep').onclick=()=>{const t2=++tok;playItem({...it,first:false},t2)};
+ playItem(it,t).then(()=>{if(t!==tok||!mk||!mk.exam||mk.ans[mk.i]!=null)return;let s=it.type==7?15:10;const tick=()=>{if(t!==tok||!mk||mk.ans[mk.i]!=null)return;if(s<=0){mk.ans[mk.i]=-1;next();return}setNow('Choose your answer · '+s+' s');s--;setTimeout(tick,1000)};tick()});
+}
+function endMock(){
+ const n=mk.items.length,R=mk.items.map((it,i)=>({it,ok:mk.ans[i]==it.a,ans:mk.ans[i]})),s=R.filter(r=>r.ok).length,pc=s/n*100;
+ const hist=prog['#mock']||[];hist.push({d:new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}),s,n,p:pc,m:mk.mode=='full'?'Full mock':'Part '+mk.part+(mk.exam?' exam':' practice')});prog['#mock']=hist.slice(-30);
+ const missW=[...new Set(R.filter(r=>!r.ok).map(r=>r.it.tr[0]).filter(h=>W.find(w=>w.h==h)))];const old=prog['#miss']||[];prog['#miss']=[...new Set([...old,...missW])].slice(-60);save();
+ const byPart=[1,2,3,4,5,6,7].map(p=>{const X=R.filter(r=>r.it.part==p);return X.length?{p,n:X.length,s:X.filter(r=>r.ok).length}:null}).filter(Boolean);
+ $('main').innerHTML=`<div class="q panel"><p class="eyebrow">${mk.mode=='full'?'Full mock exam':'Part '+mk.part} · results</p><div class="score">${Math.round(pc)}%</div><p>${s} of ${n} correct. ${pc>=85?'Excellent — keep this level.':pc>=70?'Good. Review the mistakes below, then try again.':'Practise the weak parts below, then take the mock again.'}</p>
+ <div class="pbars">${byPart.map(b=>`<div class="pb"><span>Part ${b.p}</span><i class="bar2"><i style="width:${b.s/b.n*100}%;background:var(${b.s/b.n>=.8?'--ok':b.s/b.n>=.6?'--gold':'--bad'})"></i></i><b>${b.s}/${b.n}</b><button class="btn sm alt" data-pp="${b.p}">Practise</button></div>`).join('')}</div>
+ <h3>Review your mistakes</h3>${R.filter(r=>!r.ok).map(r=>`<div class="rv"><div><span class="tag2">${PARTS[r.it.part].n}</span> <span class="zh" style="font-size:20px">${esc(r.it.tr[0])}</span> <span class="py">${esc(r.it.tr[1])}</span> ${r.it.tr[2]?'<span class="tip">'+esc(r.it.tr[2])+'</span>':''}<div class="tip">${r.ans==-1||r.ans==null?'Skipped':'You chose '+'ABCD'[r.ans]}; answer ${'ABCD'[r.it.a]}</div></div><button class="btn sm alt" data-rp="${mk.items.indexOf(r.it)}">Listen</button></div>`).join('')||'<p>No mistakes. 很好！</p>'}
+ <div class="row" style="margin-top:14px">${missW.length?`<button class="btn" id="wr">Write the missed words ×15 (${missW.length})</button>`:''}<button class="btn alt" id="again">Try again</button><button class="btn alt" id="back">All parts</button></div></div>`;
+ const items=mk.items,mode=mk.mode,part=mk.part,ex=mk.exam;
+ $('main').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.rp];if(it.type==7){(async()=>{const t=++tok;for(const ln of it.dlg.lines){if(t!==tok)return;await playEnd('s',ln[1],ln[0]);await wait(300)}await playEnd('s',it.audio[1],it.audio[2])})()}else play(it.audio[0],it.audio[1],false,false,it.audio[2])});
+ $('main').querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>startMock('part',+b.dataset.pp,false));
+ $('again').onclick=()=>startMock(mode,part,ex);$('back').onclick=()=>{mk=null;render()};
+ if($('wr'))$('wr').onclick=()=>{mk=null;queue=missW.slice();cur=queue[0];setView('write');render()};
+}
+
+function render(){tok++;chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')renderMock();else renderPlan();window.scrollTo(0,0)}
+document.addEventListener('keydown',e=>{if(view!='write'||e.target.closest('input,textarea'))return;if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
+
+Promise.all([fetch('strokes.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([d,D])=>{S=d;LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;W=LIB.filter(w=>w.c!='pic').map(w=>({l:w.l,h:w.h,p:w.p,e:w.e}));loadB('w',VOICE);if(!window.HanziWriter)throw 1;meter();render()}).catch(()=>{$('main').innerHTML='<div class="panel"><b>The stroke data could not load.</b> Check your connection and reload the page.</div>'});
+}
+</script>
+</body>
+</html>

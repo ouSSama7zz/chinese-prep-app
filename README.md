@@ -4,12 +4,31 @@ Made by: Harbil Abdelghafour, Oussama Ziane, Ayoub Akacha, Islame Chahboune and 
 
 JUFE: Jiangxi University of Finance and Economics
 
+## Develop and update (with Claude Code or by hand)
+
+```
+git clone https://github.com/ouSSama7zz/chinese-prep-app.git
+cd chinese-prep-app
+# edit files in src/ (app code in src/app, words in src/data)
+python build/build.py        # rebuilds index.html and lib/help.js (needs Python 3, nothing to install)
+# open index.html in a browser to test
+git add -A && git commit -m "what changed" && git push   # Vercel updates the live site in ~1 minute
+```
+
+Read **CLAUDE.md** first: it explains the structure, the build rules and how to test. Claude Code reads it automatically.
+Never edit `index.html` by hand — it is generated from `src/`.
+
 ## What is in this folder
 
 ```
-index.html   the whole app: HTML, CSS, JavaScript, fonts, icons, stroke data,
-             all words, sentences, dialogues and question banks (3.7 MB)
-audio/       40 MP3 files with all recordings (about 97 MB), loaded only when needed
+index.html   GENERATED: the whole app (HTML, CSS, JS, fonts, icons, stroke data, words,
+             sentences, dialogues, question banks) built from src/ by build/build.py
+src/         the source you edit (src/app = code, src/data = words, src/vendor = fonts/libs)
+build/       build scripts (python build/build.py)
+tools/       scripts that originally created the data and audio (reference only)
+tests/       local test servers and example browser tests
+CLAUDE.md    guide for Claude Code / developers
+audio/       64 MP3 files with all recordings (about 97 MB), loaded only when needed
 admin.html   admin dashboard (open /admin) — password protected
 api/         backend on Vercel: register.js, login.js, track.js, progress.js, admin.js
 lib/db.js    shared backend code (Supabase calls, validation, rate limits)

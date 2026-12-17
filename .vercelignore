@@ -1,0 +1,8 @@
+# Only the website (index.html, admin.html, audio/, api/, lib/) is deployed.
+src/
+build/
+tools/
+tests/
+dist/
+CLAUDE.md
+*.py

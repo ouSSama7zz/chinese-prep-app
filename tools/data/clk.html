@@ -1,0 +1,2 @@
+<!DOCTYPE html><html><body style="margin:0;background:#fff"><div id=g></div><script src="icons.js"></script><script>
+const T=[[7,30],[8,15],[7,45],[9,45],[10,0],[3,30]];document.getElementById('g').innerHTML=T.map(([h,m])=>`<div style="display:inline-block;text-align:center;font:14px sans-serif;width:160px">${svgPic(clockPic(h,m)).replace('<svg','<svg width=150 height=150')}<br>${h}:${String(m).padStart(2,'0')}</div>`).join('')</script></body></html>

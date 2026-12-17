@@ -1,0 +1,1049 @@
+
+/* ================= SUBJECT HUB ================= */
+const SUBJ_INFO={L:{n:'听力',e:'Listening',d:new Date(2026,11,17),f:null,lt:'初级听力 I · Lessons 1–9'},
+ S:{n:'口语',e:'Speaking',d:new Date(2026,11,21),f:'data_S.json',lt:'HSK 1 conversation · Lessons 6–9'},
+ R:{n:'阅读',e:'Reading',d:new Date(2026,11,30),f:'data_R.json',lt:'乐读 Book 1 · Lessons 1–9'},
+ C:{n:'综合',e:'Comprehensive',d:new Date(2026,11,29),f:'data_C.json',lt:'HSK Standard Course 1–2 · 30 lessons'}};
+let SUBJ='L',DATA={},SB=null;
+const SOPT_INFO={int:{n:'面试',e:'Interview',d:new Date(2026,11,21),x:'3 short questions + 2 long questions'},pre:{n:'演讲',e:'Presentation',d:new Date(2026,11,28),x:'choose 1 of 10 topics and talk about it'}};
+let SOPT='';try{SOPT=localStorage.getItem('w15-sopt')||''}catch(e){}
+function sDate(){return SOPT?SOPT_INFO[SOPT].d:new Date(2026,11,21)}
+function setSopt(v){SOPT=v;try{localStorage.setItem('w15-sopt',v)}catch(e){}SUBJ_INFO.S.d=sDate();subjBar()}
+const LS=()=>Object.keys(TITLES).map(Number).sort((a,b)=>a-b);
+const CHL=l=>SUBJ=='C'?(l>15?'2·'+(l-15):'1·'+l):l;
+const LN=l=>SUBJ=='C'?(l>15?'HSK 2 L'+(l-15):'HSK 1 L'+l):'L'+l;
+const LCK=l=>(SUBJ=='L'?'#lc':'#lc'+SUBJ)+l;
+const MKEY=()=>SUBJ=='L'?'#mock':'#mock'+SUBJ;
+const daysTo=d=>d?Math.round((d-today0())/864e5):null;
+function subjBar(){SUBJ_INFO.S.d=sDate();
+ $('subj').innerHTML=Object.entries(SUBJ_INFO).map(([k,s])=>{const n=daysTo(s.d);return `<button data-s="${k}" aria-pressed="${SUBJ==k}"><span class="zh">${s.n}</span> <span class="en">${s.e}</span><small>${s.d?(n>0?n+' days':n==0?'today':'done'):'date TBA'}</small></button>`}).join('');
+ const I=SUBJ_INFO[SUBJ];document.querySelector('header h1').innerHTML=`<span class="zh">${I.n}</span>${I.e} exam prep`;
+ document.querySelector('header .sub').textContent=I.lt+(SUBJ=='S'?(SOPT?' · '+SOPT_INFO[SOPT].e:' · Interview 21 Dec or Presentation 28 Dec'):'')+(I.d?' · exam '+I.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}):' · exam date not set yet');
+ document.querySelectorAll('nav [data-only]').forEach(b=>b.hidden=!b.dataset.only.includes(SUBJ));const a=$('subj').querySelector('[aria-pressed="true"]');if(a)try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
+}
+async function setSubj(k){
+ if(k==SUBJ&&DATA[k])return;tok++;try{AU.el.pause()}catch(x){}
+ SUBJ=k;try{localStorage.setItem('w15-subj',k)}catch(e){}
+ qz=null;mk=null;SM=null;RM=null;queue=null;cur=null;lesson=0;if(view=='speak'&&k!='S')view='plan';
+ if(!DATA[k]){$('main').innerHTML='<p>Loading…</p>';try{DATA[k]=await fetch(SUBJ_INFO[k].f).then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){$('main').innerHTML='<div class="panel"><b>This subject could not load.</b> Check your connection and reload.</div>';return}}
+ const D=DATA[k];if(D){LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;SB=D.BANK||null;if(k=='L')MOCK=D.MOCK;W=LIB.filter(w=>w.c!='pic'&&w.c!='ex').map(w=>({l:w.l,h:w.h,p:w.p,e:w.e}));meter()}
+ subjBar();setView(view);render();
+}
+$('subj').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSubj(b.dataset.s)});
+
+/* ---------- pinyin helpers for speech scoring ---------- */
+const isH=c=>c>='一'&&c<='鿿';
+const sylOf=s=>[...s].filter(isH).map(c=>(PYM[c]||[c])[0]);
+function lcsMark(tg,got){const a=sylOf(tg),b=sylOf(got),A=[...tg].filter(isH);
+ const D=Array.from({length:a.length+1},()=>new Array(b.length+1).fill(0));
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)D[i][j]=a[i-1]==b[j-1]||(PYM[A[i-1]]||[]).includes(b[j-1])?D[i-1][j-1]+1:Math.max(D[i-1][j],D[i][j-1]);
+ const ok=new Array(a.length).fill(false);let i=a.length,j=b.length;
+ while(i&&j){if((a[i-1]==b[j-1]||(PYM[A[i-1]]||[]).includes(b[j-1]))&&D[i][j]==D[i-1][j-1]+1){ok[i-1]=true;i--;j--}else if(D[i-1][j]>=D[i][j-1])i--;else j--}
+ return {r:a.length?D[a.length][b.length]/a.length:0,ok,extra:Math.max(0,b.length-D[a.length][b.length])}}
+function markHTML(tg,ok){let k=0;return [...tg].map(c=>isH(c)?`<span class="${ok[k++]?'hit':'miss'}">${esc(c)}</span>`:esc(c)).join('')}
+const has=(got,kw)=>{const g=sylOf(got).join(' ');return kw.split(' ').filter(Boolean).filter(w=>(' '+g+' ').includes(' '+sylOf(w).join(' ')+' '))};
+
+/* ---------- dictation (speech → text) ---------- */
+let DICT=null;(async()=>{try{DICT=window.claude&&window.claude.use?await window.claude.use('dictation'):null}catch(e){DICT=null}document.querySelectorAll('.needmic').forEach(x=>x.hidden=!DICT)})();
+function recBtn(btn,out,cb,limit){
+ if(DICT&&DICT.active()){DICT.stop().catch(()=>{});return}
+ if(!DICT){cb(null,'none');return}
+ let txt='',done=false,tm=null;const fin=(t,r)=>{if(done)return;done=true;clearTimeout(tm);offs.forEach(f=>{try{f()}catch(e){}});btn.classList.remove('rec');btn.textContent=btn.dataset.lab||'🎙 Speak';cb(t,r)};
+ const offs=[DICT.onFinal(e=>{txt+=e.text;if(out)out.textContent=txt.trim()}),DICT.onPartial(e=>{if(out)out.textContent=(txt+e.text).trim()}),
+  DICT.onState(e=>{if(e.state=='listening'){btn.classList.add('rec');btn.textContent='■ Stop';if(limit)tm=setTimeout(()=>DICT.stop().catch(()=>{}),limit*1000)}if(e.state=='idle')fin(txt.trim(),e.reason)})];
+ btn.dataset.lab=btn.dataset.lab||btn.textContent;btn.textContent='…';
+ DICT.start({language:'zh-CN'}).catch(err=>{const c=err&&err.code;if(c=='not_granted'||c=='unavailable'){DICT=null;document.querySelectorAll('.needmic').forEach(x=>x.hidden=true)}fin(null,c||'error')});
+}
+const micNote=r=>r=='not_granted'?'Microphone not allowed — use self-check instead.':r=='rate_limited'?'Busy — try again in a moment.':r=='none'?'Speech recognition works in Chrome/Edge or the Claude desktop app. Use self-check here.':'';
+
+function preL(){return Promise.all((mkSet.slow?['ssf','ssm','wsf','wsm']:['sf','sm','wf','wm']).flatMap(x=>Array.from({length:(IDX.nL&&IDX.nL[x])||(IDX.n&&IDX.n[x])||0},(_,i)=>loadB(x.slice(0,-1),x.slice(-1),i))))}
+/* ---------- teacher playback: slow, pause, normal ---------- */
+async function teach(kind,key){const t=++tok;await playEnd(kind,key,VOICE,true);if(t!==tok)return;await wait(500);if(t!==tok)return;await playEnd(kind,key,VOICE,false)}
+
+/* ================= SPEAK (practice) ================= */
+function renderSpeak(){
+ const ls=lesson?[lesson]:LS(),T=SB.TEXTS,sp=prog['#sp']||{};
+ let h=`<section class="hero"><div><p class="eyebrow">Speaking practice · listen → repeat → check</p><h2>Say it like the teacher</h2><p>Tap <b>Teacher</b> to hear it slowly, then at normal speed. Then press <b>🎙 Speak</b> and say it. Green characters were heard correctly; red ones were missed — listen again and repeat.</p><p class="tip needmic" ${DICT?'':'hidden'}>The checker hears words, not perfect tones: always compare your voice with the teacher.</p><p class="tip">${DICT?'':'Speech recognition is not available in this view (it works in Chrome/Edge and the Claude desktop app). You can still practise with self-check.'}</p></div></section>`;
+ for(const l of ls){
+  const words=W.filter(w=>w.l==l);
+  h+=`<section class="lesson"><div class="lhead"><span class="lnum">${l}</span><div><h2 class="zh">${esc(TITLES[l][0])}</h2><p class="py2">${esc(TITLES[l][1])} · ${esc(TITLES[l][2])}</p></div></div>
+  <h4>Text — read each line aloud <span class="tip">课文 · shadowing</span></h4>${(T[l]||[]).map((x,i)=>spLine(x[1],x[2],x[3],'t'+l+'.'+i,sp)).join('')}
+  <h4>Words — say each word <span class="tip">生词</span></h4><div class="spw">${words.map(w=>spLine(w.h,w.p,w.e,'w'+w.h,sp,true)).join('')}</div></section>`}
+ $('main').innerHTML=h;
+ $('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;const row=b.closest('[data-k]');if(!row)return;const k=row.dataset.k,tg=row.dataset.t,kind=row.dataset.kind;
+  if(b.dataset.a=='teach')teach(kind,tg);
+  else if(b.dataset.a=='play')play(kind,tg,false);
+  else if(b.dataset.a=='slow')play(kind,tg,true);
+  else if(b.dataset.a=='rec'){const out=row.querySelector('.heard');recBtn(b,out,(got,r)=>{
+    if(got==null){row.querySelector('.res').innerHTML=`<span class="tip">${micNote(r)}</span> <button class="btn sm alt" data-a="self" data-v="2">I said it right</button><button class="btn sm alt" data-a="self" data-v="0">Not yet</button>`;return}
+    const m=lcsMark(tg,got),sc=m.r>=.9&&m.extra<=1?2:m.r>=.6?1:0;out.innerHTML=got?esc(got):'(nothing heard)';
+    row.querySelector('.tg').innerHTML=markHTML(tg,m.ok);
+    row.querySelector('.res').innerHTML=`<b class="${sc==2?'okt':sc?'mid':'badt'}">${sc==2?'✓ Clear — 很好！':sc?'Almost — repeat after the teacher':'Not clear yet — listen and try again'} (${Math.round(m.r*100)}%)</b>`;
+    const P=prog['#sp']||{};P[k]=Math.max(P[k]||0,sc);prog['#sp']=P;save();row.querySelector('.st2').textContent=['','●','●●'][P[k]]||'';
+   },12)}
+  else if(b.dataset.a=='self'){const P=prog['#sp']||{};P[k]=Math.max(P[k]||0,+b.dataset.v);prog['#sp']=P;save();row.querySelector('.res').innerHTML=+b.dataset.v?'<b class="okt">Saved ✓</b>':'<span class="tip">Listen to the teacher a few more times, then try again.</span>'}
+ };
+}
+function spLine(h,p,e,k,sp,word){const kind=word?'w':'s';return `<div class="spl${word?' w':''}" data-k="${esc(k)}" data-t="${esc(h)}" data-kind="${kind}"><div class="stx"><div class="zh tg">${esc(h)}</div><div class="sp">${esc(p)}</div><div class="se">${esc(e)}</div><div class="heard zh"></div><div class="res"></div></div><div class="row"><button class="btn sm" data-a="teach">Teacher</button><button class="btn sm alt" data-a="play" aria-label="Play">▶</button><button class="btn sm alt" data-a="slow">Slow</button><button class="btn sm rb" data-a="rec">🎙 Speak</button><span class="st2" title="best score">${['','●','●●'][sp[k]||0]||''}</span></div></div>`}
+
+/* ================= SPEAKING MOCK ================= */
+const SPARTS=[null,{n:'朗读词语',e:'Read the words aloud',k:8,t:5,pts:2},{n:'朗读句子',e:'Read the sentences aloud',k:4,t:15,pts:2},{n:'听后回答',e:'Listen to the question and answer it',k:4,t:20,pts:2},
+ {n:'看图说话',e:'Look at the picture and say one sentence',k:3,t:20,pts:2},{n:'完成对话',e:'Reply to your partner (role play)',k:3,t:20,pts:2},{n:'成段表达',e:'Talk about a topic for about one minute',k:1,t:75,pts:6},
+ {n:'简短回答',e:'Interview · short question — answer in one full sentence',k:3,t:20,pts:2},{n:'详细回答',e:'Interview · long question — answer in 4–5 sentences',k:2,t:90,pts:6},{n:'主题演讲',e:'Presentation — talk about your topic (about 1–2 minutes)',k:1,t:150,pts:6}];
+const BIGP=p=>p==6||p==8||p==9;
+let SM=null;
+function spItems(part,topic){const B=SB,lines=Object.values(B.TEXTS).flat(),it=[];
+ const shortIt=q=>({part:7,audio:q[0],qshow:[q[0],q[1]],model:[q[2],q[3],q[4]],kw:q[5],kind:'s'});
+ const longIt=q=>({part:8,audio:q[0],qshow:[q[0],q[1]],qe:q[2],hint:q[3],lines:q[4],model:q[4][0],kw:q[5],kind:'s'});
+ if(part=='int'){shuffle(B.SHORT).slice(0,3).forEach(q=>it.push(shortIt(q)));shuffle(B.LONG).slice(0,2).forEach(q=>it.push(longIt(q)));return it}
+ if(part==7){shuffle(B.SHORT).slice(0,6).forEach(q=>it.push(shortIt(q)));return it}
+ if(part==8){shuffle(B.LONG).slice(0,3).forEach(q=>it.push(longIt(q)));return it}
+ if(part==9){const T=B.PRES[topic||0];it.push({part:9,topic:T,model:[T[4][0][0],T[4][0][1],T[4][0][2]],lines:T[4],kind:'s'});return it}
+ const pick=(a,n)=>shuffle(a).slice(0,n);
+ if(!part||part==1)pick(W.filter(w=>!/[A-Za-z]/.test(w.h)),8).forEach(w=>it.push({part:1,show:w.h,tg:w.h,model:[w.h,w.p,w.e],kind:'w',kw:w.h}));
+ if(!part||part==2)pick(lines.filter(x=>x[1].length>=6),4).forEach(x=>it.push({part:2,show:x[1],tg:x[1],model:[x[1],x[2],x[3]],kind:'s'}));
+ if(!part||part==3)pick(B.QA,4).forEach(q=>it.push({part:3,audio:q[0],qshow:[q[0],q[1]],model:[q[2],q[3],q[4]],kw:q[5],kind:'s'}));
+ if(!part||part==4)pick(B.PIC,3).forEach(q=>it.push({part:4,pic:q[0],model:[q[1],q[2],q[3]],kw:q[4],kind:'s'}));
+ if(!part||part==5)pick(B.DIA,3).forEach(q=>it.push({part:5,audio:q[0],qshow:[q[0],q[1]],model:[q[2],q[3],q[4]],kw:q[5],kind:'s'}));
+ if(!part||part==6)pick(B.TALK,1).forEach(q=>it.push({part:6,topic:q,model:null,kind:'s'}));
+ return it}
+function startSM(part,exam,topic){SM={part,exam,topic,items:spItems(part,topic),i:0,sc:[],got:[]};renderSMQ()}
+function picHTML(p){if(Array.isArray(p)){if(p[0]=='clock')return svgPic(clockPic(p[1],p[2]));if(p[0]=='cal')return svgPic(calPage(p[1]+'月',String(p[2]),p[2]+' '+['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]]))}return svgPic(p)}
+function renderMockS(){
+ if(SM)return renderSMQ();const hist=prog[MKEY()]||[],pb=prog['#pres']||{},B=SB;
+ const sav=()=>{try{localStorage.setItem('w15-mk',JSON.stringify(mkSet))}catch(x){}};
+ const generic=`<div class="pgrid">${SPARTS.slice(1,7).map((p,i)=>`<article class="pcard"><span class="pn">${i+1}</span><div><b class="zh">${p.n}</b><p>${p.e}</p><p class="tip">${p.k} item${p.k>1?'s':''} · ${p.t}s to answer · ${p.pts} pts each</p></div><div class="row"><button class="btn sm" data-sp="${i+1}">Practise</button></div></article>`).join('')}</div>`;
+ const slw=`<label class="auto"><input type="checkbox" id="slw"${mkSet.slow?' checked':''}> Slow teacher voice for the questions</label>`;
+ const mic=DICT?'Your speech is checked automatically, and you can hear the model answer.':'Speech recognition is not available here, so you will mark yourself after hearing the model answer — be strict.';
+ let h='';
+ if(!SOPT){
+  h=`<section class="hero"><div><p class="eyebrow">Speaking exam · choose your option</p><h2>Interview or presentation?</h2><p>Your teacher lets each student choose one option. Pick yours and the mock exam, plan and countdown will follow it. You can change it any time.</p></div></section>
+  <div class="optgrid">${['int','pre'].map(k=>{const o=SOPT_INFO[k],n=daysTo(o.d);return `<article class="optcard"><p class="eyebrow">${o.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${n>0?n+' days':n==0?'today':'done'}</p><h3><span class="zh">${o.n}</span> ${o.e}</h3><p>${k=='int'?'The teacher asks you <b>3 short questions</b> (answer in one sentence) and <b>2 long questions</b> (answer in 4–5 sentences).':'The teacher gives <b>10 topics</b>. You choose one and give a short talk about it (about 1–2 minutes).'}</p><button class="btn" data-opt="${k}">I choose the ${o.e.toLowerCase()}</button></article>`}).join('')}</div>
+  <details class="panel"><summary><b>General speaking practice</b> — 6 parts for both options</summary>${generic}</details>`;
+ } else if(SOPT=='int'){
+  const o=SOPT_INFO.int,n=daysTo(o.d);
+  h=`<section class="hero"><div><p class="eyebrow">Your option: <span class="zh">面试</span> Interview · ${o.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${n>0?n+' days left':n==0?'today':'done'}</p><h2>Interview mock exam</h2>
+  <p><b>3 short questions</b> (one full sentence each, 20 s) + <b>2 long questions</b> (4–5 sentences, 90 s). The question is played; you answer out loud. Short answers score 0–2, long answers 0–6: <b>18 points</b>. ${mic}</p>
+  <div class="row"><button class="btn" id="intx">Start interview mock (exam mode)</button><button class="btn alt" data-sp="7">Practise short questions</button><button class="btn alt" data-sp="8">Practise long questions</button></div>${slw}
+  <p class="tip">Long questions in your bank: ${B.LONG.map(q=>`<span class="zh">${esc(q[0])}</span>`).join(' · ')}</p>
+  <button class="linkbtn" id="chg">Change my exam option</button></div></section>
+  <details class="panel"><summary><b>More practice</b> — the 6 general speaking parts</summary>${generic}</details>`;
+ } else {
+  const o=SOPT_INFO.pre,n=daysTo(o.d);
+  h=`<section class="hero"><div><p class="eyebrow">Your option: <span class="zh">演讲</span> Presentation · ${o.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${n>0?n+' days left':n==0?'today':'done'}</p><h2>Presentation mock exam</h2>
+  <p>Choose a topic: you get 60 s to prepare (an outline helps you), then up to 2½ minutes to talk. Scored 0–6 on length, words from your lessons, and covering the topic. ${mic}</p>
+  ${B.PRES.length?'':`<div class="panel warn"><b>The 10 presentation topics are coming soon.</b> They will be added here as soon as the teacher gives them. Until then, practise <b>Part 6 · 成段表达</b> (one-minute talk) below — it trains the same skill.</div>`}
+  <button class="linkbtn" id="chg">Change my exam option</button></div></section>
+  ${B.PRES.length?'':`<div class="row" style="margin:12px 0"><button class="btn" data-sp="6">Practise a one-minute talk (Part 6)</button></div>`}<div class="topics">${B.PRES.map((t,i)=>`<button class="topic" data-tp="${i}"><span class="tn">${i+1}</span><span><b class="zh">${esc(t[0])}</b><small>${esc(t[2])}</small></span>${pb[i]!=null?`<i>best ${pb[i]}/6</i>`:''}</button>`).join('')}</div>
+  <details class="panel"><summary><b>More practice</b> — the 6 general speaking parts</summary>${generic}</details>`;
+ }
+ $('main').innerHTML=h+histHTML(hist);
+ $('main').querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{setSopt(b.dataset.opt);renderMockS();window.scrollTo(0,0)});
+ if($('chg'))$('chg').onclick=()=>{setSopt('');renderMockS();window.scrollTo(0,0)};
+ if($('intx'))$('intx').onclick=()=>startSM('int',true);
+ if($('slw'))$('slw').onchange=e=>{mkSet.slow=e.target.checked;sav()};
+ $('main').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>startSM(9,false,+b.dataset.tp));
+ $('main').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>startSM(+b.dataset.sp,false));
+}
+function histHTML(hist){return hist.length?`<section class="panel"><h3>Your results</h3>${hist.slice().reverse().slice(0,8).map(x=>`<div class="hrow"><span>${esc(x.d)}</span><span>${esc(x.m)}</span><b>${Math.round(x.p)}%</b></div>`).join('')}</section>`:''}
+async function renderSMQ(){
+ const it=SM.items[SM.i],P=SPARTS[it.part],n=SM.items.length,t=++tok;
+ let prompt='';
+ if(it.part<=2)prompt=`<div class="zh big2">${esc(it.show)}</div>`;
+ if(it.part==3||it.part==5||it.part==7||it.part==8)prompt=`<p class="tip">${it.part==8?'Listen to the question. Answer in 4–5 full sentences.':it.part==5?'Your partner says this. Reply.':'Listen to the question. Answer in a full sentence.'}</p><div class="zh big3" id="qtx">${SM.exam?'🔊 …':esc(it.qshow[0])}</div>${SM.exam?'':`<div class="sp">${esc(it.qshow[1])}</div>`}${it.part==8&&!SM.exam?`<p class="tip">${esc(it.qe)} · Ideas: <span class="zh">${esc(it.hint)}</span></p>`:''}<button class="btn sm alt" id="rpl">▶ Play again</button>`;
+ if(it.part==4)prompt=`<div class="bigpic">${picHTML(it.pic)}</div><p class="tip">Say one full sentence about the picture.</p>`;
+ if(it.part==9){const T=it.topic;prompt=`<div class="zh big3">${esc(T[0])}</div><p>${esc(T[2])}</p><p class="tip">Outline — say 1–2 sentences for each point:</p><ol class="outl">${T[3].map(x=>`<li class="zh">${esc(x)}</li>`).join('')}</ol><p class="tip">Start with <span class="zh">大家好！</span> and finish with <span class="zh">谢谢大家！</span></p><div class="row"><button class="btn sm alt" id="prep">Start 60 s preparation</button><span id="ptm" class="tmr"></span></div>`}
+ if(it.part==6){const T=it.topic;prompt=`<div class="zh big3">${esc(T[0])}</div><p>${esc(T[1])}</p><p class="tip">Ideas: <span class="zh">${esc(T[2])}</span> — say 4–6 sentences.</p>`}
+ $('main').innerHTML=`<div class="q panel"><div class="qtop"><span class="tag2">Part ${it.part} · <span class="zh">${P.n}</span></span><span>${SM.i+1} / ${n}</span></div><p class="eyebrow">${esc(P.e)}</p>${prompt}
+ <div class="recbox"><button class="btn rb big" id="rec">🎙 Answer</button><span id="tmr" class="tmr"></span><div class="heard zh" id="heard"></div></div><div id="fb"></div>
+ <div class="row" style="margin-top:12px"><button class="btn alt" id="skip">${DICT?'Skip':'I answered — show the model'}</button><button class="btn alt" id="quit">Quit</button></div></div>`;
+ $('quit').onclick=()=>{SM=null;tok++;renderMockS()};
+ const doneItem=(sc,got)=>{SM.sc[SM.i]=sc;SM.got[SM.i]=got;if(SM.exam){next()}else showFb(it,sc,got)};
+ const next=()=>{tok++;try{DICT&&DICT.active()&&DICT.stop()}catch(e){}SM.i++;if(SM.i>=n)endSM();else renderSMQ()};
+ const selfMark=()=>{$('rec').hidden=true;$('skip').hidden=true;$('fb').innerHTML=modelHTML(it)+`<p><b>Mark yourself:</b></p><div class="row">${[0,1,2].map(v=>`<button class="btn sm alt" data-m="${v}">${v} — ${['missed it','partly right','fully right, clear'][v]}</button>`).join('')}${BIGP(it.part)?'<p class="tip">For long answers your mark is ×3 (0, 3 or 6).</p>':''}</div>`;
+  $('fb').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const v=+b.dataset.m*(BIGP(it.part)?3:1);SM.sc[SM.i]=v;SM.got[SM.i]=null;next()});playModel(it)};
+ $('skip').onclick=()=>{if(DICT){SM.sc[SM.i]=0;SM.got[SM.i]='';if(SM.exam)next();else showFb(it,0,'')}else selfMark()};
+ if(it.audio){const pl=async()=>{const tt=++tok;await playEnd('s',it.audio,'f',mkSet.slow);if(SM.exam&&tt===tok){await wait(700);if(tt===tok)await playEnd('s',it.audio,'f',mkSet.slow)}};if($('rpl'))$('rpl').onclick=pl;await wait(300);if(t!==tok)return;await pl()}
+ let left=P.t,iv=null;const tick=()=>{if($('tmr'))$('tmr').textContent=left+'s'};
+ if($('prep'))$('prep').onclick=()=>{let pl=60;const pt=$('ptm');$('prep').disabled=true;const ti=setInterval(()=>{if(!$('ptm')){clearInterval(ti);return}pl--;pt.textContent='Prepare: '+pl+'s';if(pl<=0){clearInterval(ti);pt.textContent='Time to speak — press Answer';}},1000)};
+ $('rec').onclick=()=>{const b=$('rec');recBtn(b,$('heard'),(got,r)=>{clearInterval(iv);if(got==null){$('heard').innerHTML=`<span class="tip">${micNote(r)}</span>`;selfMark();return}doneItem(scoreS(it,got),got)},P.t);
+  if(DICT){left=P.t;tick();clearInterval(iv);iv=setInterval(()=>{left--;tick();if(left<=0)clearInterval(iv)},1000)}};
+}
+function playModel(it){if(it.part==8||it.part==9){(async()=>{const tt=++tok;for(const x of it.lines){if(tt!==tok)return;await playEnd('s',x[0],VOICE);await wait(250)}})();return}if(it.part==6){(async()=>{const tt=++tok;for(const x of it.topic[3]){if(tt!==tok)return;await playEnd('s',x[0],VOICE);await wait(250)}})()}else play(it.kind,it.model[0],false)}
+function modelHTML(it){if(it.part==8||it.part==9)return `<div class="model"><b>${it.part==9?'Model presentation':'Model answer'}</b>${it.lines.map(x=>`<div class="zh">${esc(x[0])}</div><div class="sp">${esc(x[1])}</div><div class="se">${esc(x[2])}</div>`).join('')}<button class="btn sm alt" data-pm="1">▶ Listen</button></div>`;if(it.part==6)return `<div class="model"><b>Model talk</b>${it.topic[3].map(x=>`<div class="zh">${esc(x[0])}</div><div class="sp">${esc(x[1])}</div><div class="se">${esc(x[2])}</div>`).join('')}<button class="btn sm alt" data-pm="1">▶ Listen</button></div>`;
+ return `<div class="model"><b>${it.part<=2?'Teacher reading':'Model answer'}</b><div class="zh big3">${esc(it.model[0])}</div><div class="sp">${esc(it.model[1])}</div><div class="se">${esc(it.model[2])}</div><button class="btn sm alt" data-pm="1">▶ Listen</button> <button class="btn sm alt" data-pm="2">Slow</button></div>`}
+function scoreS(it,got){
+ if(!got)return 0;const hz=[...got].filter(isH).length;
+ if(it.part<=2){const m=lcsMark(it.tg,got);return m.r>=.9&&m.extra<=2?2:m.r>=.6?1:0}
+ if(it.part==6||it.part==8||it.part==9){const all=(it.part==6?it.topic[3]:it.lines).map(x=>x[0]).join('');const big=it.part==9;const L=hz>=(big?60:30)?2:hz>=(big?30:15)?1:0;const used=W.filter(w=>w.h.length>1&&got.includes(w.h)).length+W.filter(w=>w.h.length==1&&got.includes(w.h)).length/3;const V=used>=6?2:used>=3?1:0;const m=lcsMark(all,got);const C=m.r>=.3?2:m.r>=.15?1:0;return L+V+C}
+ const k=it.kw.split(' ').filter(Boolean),hit=has(got,it.kw).length,m=lcsMark(it.model[0],got);
+ if(hit==k.length&&hz>=3)return 2;if(hit*2>=k.length||m.r>=.5)return 1;return 0}
+function showFb(it,sc,got){const mx=BIGP(it.part)?6:2;$('rec').hidden=true;$('skip').hidden=true;
+ const tgt=it.part<=2?it.tg:it.model[0];const m=got?lcsMark(tgt,got):null;
+ $('fb').innerHTML=`<p class="score2 ${sc==mx?'okt':sc?'mid':'badt'}">${sc} / ${mx}</p>${got&&it.part<=2?`<div class="zh big3">${markHTML(tgt,m.ok)}</div><p class="tip">Red = not heard clearly.</p>`:''}${modelHTML(it)}<button class="btn" id="nx">Next</button>`;
+ $('fb').querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>b.dataset.pm=='2'?play(it.kind,it.model[0],true):playModel(it));
+ $('nx').onclick=()=>{tok++;SM.i++;if(SM.i>=SM.items.length)endSM();else renderSMQ()}}
+function endSM(){
+ const R=SM.items.map((it,i)=>({it,s:SM.sc[i]||0,mx:BIGP(it.part)?6:2,got:SM.got[i]})),S=R.reduce((a,r)=>a+r.s,0),M=R.reduce((a,r)=>a+r.mx,0),pc=S/M*100;
+ const byPart=[1,2,3,4,5,6,7,8,9].map(p=>{const X=R.filter(r=>r.it.part==p);return X.length?{p,n:X.reduce((a,r)=>a+r.mx,0),s:X.reduce((a,r)=>a+r.s,0)}:null}).filter(Boolean);
+ const hist=prog[MKEY()]||[];hist.push({d:new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}),s:S,n:M,p:pc,m:SM.part=='int'?'Interview mock':SM.part==9?'Presentation: '+SM.items[0].topic[0]:SM.part?'Part '+SM.part:'Full mock',pt:byPart});if(SM.part==9){const P9=prog['#pres']||{};P9[SM.topic||0]=Math.max(P9[SM.topic||0]||0,S);prog['#pres']=P9}prog[MKEY()]=hist.slice(-30);
+ const missW=[...new Set(R.filter(r=>r.s<r.mx&&r.it.part==1).map(r=>r.it.tg))];const old=prog['#miss']||[];prog['#miss']=[...new Set([...old,...missW])].slice(-60);save();
+ const weak=byPart.slice().sort((a,b)=>a.s/a.n-b.s/b.n).filter(b=>b.s/b.n<.8);
+ $('main').innerHTML=`<div class="q panel"><p class="eyebrow">${SM.part=='int'?'Interview mock':SM.part==9?'Presentation mock':SM.part?'Part '+SM.part:'Full speaking mock'} · results</p><div class="score">${S} / ${M}</div><p>${Math.round(pc)}% — ${pc>=85?'Excellent. Keep it fresh with one practice a day.':pc>=65?'Good base. Fix the weak parts below.':'Needs work: start with the weakest part below.'}</p>
+ <div class="pbars">${byPart.map(b=>`<div class="pb"><span title="${SPARTS[b.p].e}">Part ${b.p}</span><i class="bar2"><i style="width:${b.s/b.n*100}%;background:var(${b.s/b.n>=.8?'--ok':b.s/b.n>=.6?'--gold':'--bad'})"></i></i><b>${b.s}/${b.n}</b><button class="btn sm alt" data-pp="${b.p}">Practise</button></div>`).join('')}</div>
+ ${weak.length?`<div class="panel warn"><b>Revise first:</b> ${weak.map(b=>`Part ${b.p} (${SPARTS[b.p].e}, ${Math.round(b.s/b.n*100)}%)`).join(' → ')}</div>`:''}
+ <h3>Your answers</h3>${R.map((r,i)=>`<div class="rv"><div><span class="tag2">P${r.it.part}</span> <span class="zh">${esc(r.it.part==6||r.it.part==9?r.it.topic[0]:r.it.part==8?r.it.qshow[0]:r.it.model[0])}</span> <b class="${r.s==r.mx?'okt':r.s?'mid':'badt'}">${r.s}/${r.mx}</b>${r.got!=null?`<div class="tip">Heard: <span class="zh">${esc(r.got||'—')}</span></div>`:''}</div><button class="btn sm alt" data-ri="${i}">▶ Model</button></div>`).join('')}
+ <div class="row" style="margin-top:14px">${missW.length?`<button class="btn" id="wr">Write the missed words ×15 (${missW.length})</button>`:''}<button class="btn alt" id="again">Try again</button><button class="btn alt" id="back">All parts</button><button class="btn alt" id="spk">Practise speaking</button></div></div>`;
+ addFb('S:mock:'+(SM.part||'full'),SM.part=='int'?'Speaking interview mock':SM.part==9?'Speaking presentation mock':SM.part?'Speaking mock part '+SM.part:'Speaking full mock');
+ const its=SM.items,part=SM.part,ex=SM.exam,tp=SM.topic;SM=null;
+ $('main').querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>playModel(its[+b.dataset.ri]));
+ $('main').querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>startSM(+b.dataset.pp,false));
+ $('again').onclick=()=>startSM(part,ex,tp);$('back').onclick=()=>renderMockS();$('spk').onclick=()=>{setView('speak');render()};
+ if($('wr'))$('wr').onclick=()=>{queue=missW.filter(h=>W.find(w=>w.h==h));cur=queue[0];setView('write');render()};
+}
+
+/* ================= READING MOCK (multiple choice bank) ================= */
+let RM=null;
+function balanceMC(items){const out=items.map(q=>{const o=q.o.map((x,j)=>[x,j]);return{...q,_o:shuffle(o)}});const by={};out.forEach(q=>(by[q._o.length]=by[q._o.length]||[]).push(q));
+ for(const k in by){const L=by[k],K=+k;let seq=[];while(seq.length<L.length){let b=shuffle([...Array(K).keys()]);if(seq.length&&b[0]==seq[seq.length-1])b.push(b.shift());seq=seq.concat(b)}
+  L.forEach((q,i)=>{let ci=q._o.findIndex(x=>x[1]==q.a);const t=seq[i];[q._o[ci],q._o[t]]=[q._o[t],q._o[ci]];q.o=q._o.map(x=>x[0]);q.a=t;delete q._o})}
+ return out}
+function startRM(part,exam){const B=SB.MC,P=SB.PARTS;let it=[];
+ const parts=part?[part]:P.map((p,i)=>i+1);
+ for(const p of parts){const pool=B.filter(q=>q.p==p);it=it.concat(shuffle(pool).slice(0,part?Math.min(12,pool.length):P[p-1].k))}
+ RM={part,exam,items:balanceMC(it),i:0,ans:[]};renderRMQ()}
+function renderMockR(){
+ if(RM)return renderRMQ();const hist=prog[MKEY()]||[],P=SB.PARTS;
+ $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">Reading mock exam · ${P.length} parts</p><h2>Practise the reading exam</h2><p>${esc(SB.INTRO)}</p><div class="row"><button class="btn" data-rf="1">Full mock (${P.reduce((a,p)=>a+p.k,0)} questions)</button></div>${SB.MC.some(q=>q.au)?`<label class="auto"><input type="checkbox" id="slw"${mkSet.slow?' checked':''}> Slow teacher voice for listening questions</label>`:''}</div></section>
+ <div class="pgrid">${P.map((p,i)=>`<article class="pcard"><span class="pn">${i+1}</span><div><b class="zh">${esc(p.n)}</b><p>${esc(p.e)}</p><p class="tip">${SB.MC.filter(q=>q.p==i+1).length} questions in the bank · ${p.k} in the full mock</p></div><div class="row"><button class="btn sm" data-rp="${i+1}">Practise</button></div></article>`).join('')}</div>${histHTML(hist)}`;
+ if($('slw'))$('slw').onchange=e=>{mkSet.slow=e.target.checked;try{localStorage.setItem('w15-mk',JSON.stringify(mkSet))}catch(x){}};
+ $('main').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>startRM(+b.dataset.rp,false));$('main').querySelector('[data-rf]').onclick=()=>startRM(0,true);
+}
+function renderRMQ(){const it=RM.items[RM.i],n=RM.items.length,P=SB.PARTS[it.p-1];const t=++tok;
+ $('main').innerHTML=`<div class="q panel"><div class="qtop"><span class="tag2">Part ${it.p} · <span class="zh">${esc(P.n)}</span></span><span>${RM.i+1} / ${n}</span></div><p class="eyebrow">${esc(P.e)}</p>
+ ${it.au?`<div class="row"><button class="btn" id="pl">▶ Play again</button><button class="btn alt" id="pls">${mkSet.slow?'Normal speed':'Slow'}</button></div>`:''}
+ <div class="rq">${it.q}</div><div class="opts">${it.o.map((o,j)=>`<button class="opt" data-o="${j}"><b>${'ABCD'[j]}</b> <span class="${/[\u4e00-\u9fff]/.test(o)?'zh':''}">${esc(o)}</span></button>`).join('')}</div><div id="fb"></div>
+ <div class="row" style="margin-top:12px"><button class="btn alt" id="quit">Quit</button></div></div>`;
+ $('quit').onclick=()=>{RM=null;tok++;renderMockR()};
+ const playAu=async(slow,times)=>{const tt=++tok;for(let r=0;r<times;r++){for(const a of it.au){if(tt!==tok)return;await playEnd(a[0],a[1],a[2],slow);await wait(350)}if(r<times-1)await wait(900)}};
+ if(it.au){$('pl').onclick=()=>playAu(mkSet.slow,1);$('pls').onclick=()=>playAu(!mkSet.slow,1);setTimeout(()=>{if(RM&&RM.items[RM.i]===it)playAu(mkSet.slow,RM.exam?2:1)},250)}
+ $('main').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(RM.ans[RM.i]!=null)return;const j=+b.dataset.o;RM.ans[RM.i]=j;
+  if(RM.exam){tok++;RM.i++;RM.i>=n?endRM():renderRMQ();return}
+  $('main').querySelectorAll('[data-o]').forEach(x=>{const k=+x.dataset.o;if(k==it.a)x.classList.add('ok');else if(k==j)x.classList.add('no')});
+  $('fb').innerHTML=`<p class="${j==it.a?'okt':'badt'}"><b>${j==it.a?'✓ Correct':'✗ Answer: '+'ABCD'[it.a]}</b></p>${it.tx?`<p class="zh">${esc(it.tx)}</p>`:''}${it.x&&it.x!==it.tx?`<p class="tip">${esc(it.x)}</p>`:''}${it.w?`<button class="btn sm alt" data-say="${esc(it.w)}">▶ ${esc(it.w)}</button> `:''}<button class="btn" id="nx">Next</button>`;
+  const sb=$('fb').querySelector('[data-say]');if(sb)sb.onclick=()=>play('w',sb.dataset.say,false);$('nx').onclick=()=>{tok++;RM.i++;RM.i>=n?endRM():renderRMQ()}});
+}
+function endRM(){const R=RM.items.map((it,i)=>({it,ok:RM.ans[i]==it.a,ans:RM.ans[i]})),s=R.filter(r=>r.ok).length,n=R.length,pc=s/n*100,P=SB.PARTS;
+ const byPart=P.map((p,i)=>{const X=R.filter(r=>r.it.p==i+1);return X.length?{p:i+1,n:X.length,s:X.filter(r=>r.ok).length}:null}).filter(Boolean);
+ const hist=prog[MKEY()]||[];hist.push({d:new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}),s,n,p:pc,m:RM.part?'Part '+RM.part:'Full mock',pt:byPart});prog[MKEY()]=hist.slice(-30);
+ const missW=[...new Set(R.filter(r=>!r.ok&&r.it.w).map(r=>r.it.w).filter(h=>W.find(w=>w.h==h)))];const old=prog['#miss']||[];prog['#miss']=[...new Set([...old,...missW])].slice(-60);save();
+ const weak=byPart.slice().sort((a,b)=>a.s/a.n-b.s/b.n).filter(b=>b.s/b.n<.8);
+ $('main').innerHTML=`<div class="q panel"><p class="eyebrow">${RM.part?'Part '+RM.part:'Full reading mock'} · results</p><div class="score">${Math.round(pc)}%</div><p>${s} of ${n} correct.</p>
+ <div class="pbars">${byPart.map(b=>`<div class="pb"><span title="${esc(P[b.p-1].e)}">Part ${b.p}</span><i class="bar2"><i style="width:${b.s/b.n*100}%;background:var(${b.s/b.n>=.8?'--ok':b.s/b.n>=.6?'--gold':'--bad'})"></i></i><b>${b.s}/${b.n}</b><button class="btn sm alt" data-pp="${b.p}">Practise</button></div>`).join('')}</div>
+ ${weak.length?`<div class="panel warn"><b>Revise first:</b> ${weak.map(b=>`Part ${b.p} — ${esc(P[b.p-1].e)} (${Math.round(b.s/b.n*100)}%)`).join(' → ')}</div>`:''}
+ <h3>Review your mistakes</h3>${R.filter(r=>!r.ok).map(r=>`<div class="rv"><div><div class="rq sm">${r.it.q}</div><div class="tip">${r.ans==null?'Skipped':'You chose '+esc(r.it.o[r.ans])} · answer <b class="zh">${esc(r.it.o[r.it.a])}</b>${r.it.x?' — '+esc(r.it.x):''}</div>${r.it.au?`<button class="btn sm alt" data-rau="${R.indexOf(r)}">▶ Listen</button>`:''}</div></div>`).join('')||'<p>No mistakes. 很好！</p>'}
+ <div class="row" style="margin-top:14px">${missW.length?`<button class="btn" id="wr">Write the missed characters ×15 (${missW.length})</button>`:''}<button class="btn alt" id="again">Try again</button><button class="btn alt" id="back">All parts</button></div></div>`;
+ addFb(SUBJ+':mock:'+(RM.part?'p'+RM.part:'full'),SUBJ_INFO[SUBJ].e+(RM.part?' mock part '+RM.part:' full mock'));
+ const part=RM.part,ex=RM.exam;RM=null;
+ $('main').querySelectorAll('[data-rau]').forEach(b=>b.onclick=async()=>{const it=R[+b.dataset.rau].it,tt=++tok;for(const a of it.au){if(tt!==tok)return;await playEnd(a[0],a[1],a[2]);await wait(300)}});
+ $('main').querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>startRM(+b.dataset.pp,false));$('again').onclick=()=>startRM(part,ex);$('back').onclick=()=>renderMockR();
+ if($('wr'))$('wr').onclick=()=>{queue=missW;cur=queue[0];setView('write');render()};
+}
+
+/* ================= PLAN for Speaking / Reading ================= */
+function planX(){const I=SUBJ_INFO[SUBJ],ls=LS(),end=I.d;let start=new Date(2026,11,18);const t0=today0();if(t0>start)start=t0;
+ const days=[];for(let d=new Date(start);d<end;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))days.push(d);
+ if(!days.length)return [];
+ const nMock=Math.min(3,Math.max(1,Math.floor(days.length/4))),nL=Math.max(1,days.length-nMock),per=ls.length/nL;
+ const out=days.map(d=>({d,items:[]}));
+ const sk=SUBJ=='S',RP={1:2,2:1,3:3,4:3,5:3,6:4,7:4,8:6,9:7},T=[];
+ ls.forEach(l=>{const n=W.filter(w=>w.l==l).length,hasD=DATA[SUBJ].DLG&&DATA[SUBJ].DLG[l];
+  if(SUBJ=='C'){T.push({t:`${LN(l)}: learn the ${n} words (listen + 3 sentences), then write them ×15`,go:'lib:'+l});T.push({t:`${LN(l)}: textbook dialogues (listen first) + lesson check`,go:hasD?'dlg:'+l:'lc:'+l});return}
+  T.push({t:`${LN(l)}: learn the ${n} words — open each card, listen to the teacher voice, read the 3 sentences`,go:'lib:'+l});
+  T.push({t:`${LN(l)}: write every word ×15`,go:'write:'+l});
+  if(hasD)T.push({t:`${LN(l)}: dialogues — listen first, then role-play`,go:'dlg:'+l});
+  T.push(sk?{t:`${LN(l)}: shadow the text and words line by line (Speak)`,go:'speak:'+l}:{t:`${LN(l)}: practise mock part ${RP[l]} (${SB.PARTS[RP[l]-1].n})`,go:'mockp:'+RP[l]});
+  T.push({t:`${LN(l)}: lesson check (no hints)`,go:'lc:'+l})});
+ T.forEach((x,j)=>out[Math.min(nL-1,Math.floor(j*nL/T.length))].items.push(x));
+ const md=out.slice(nL);
+ const fl=SUBJ=='S'?(SOPT=='pre'?'Presentation mock on your topic':'Full interview mock'):'Full mock exam #1';
+ if(md[0])md[0].items.push({t:fl,go:'full'},{t:'Check Weak areas and revise the lowest part',go:'weak'});
+ if(md[1])md[1].items.push({t:'Practise your two weakest parts',go:'mock'},{t:'Write your missed words ×15',go:'review'});
+ const last=md[md.length-1]||out[out.length-1];last.items.push({t:SUBJ=='S'?(SOPT=='pre'?'Final presentation mock — say the model talk twice, then your own':'Final interview mock — aim for 15/18+'):'Final full mock — aim for 85%+',go:'full'});
+ if(sk&&!SOPT)last.items.unshift({t:'Choose your exam option: interview (21 Dec) or presentation (28 Dec)',go:'mock'});
+ return out.filter(x=>x.items.length)}
+function renderPlanX(){
+ const I=SUBJ_INFO[SUBJ],P=planX(),pk='#plan'+SUBJ,pd=prog[pk]||{},hist=prog[MKEY()]||[],days=daysTo(I.d);
+ const lessons=LS().map(l=>{const Q=W.filter(w=>w.l==l);return{l,n:Q.length,d:Q.filter(w=>isDone(w.h)).length,b:(prog[LCK(l)]||{}).b}});
+ const t0=+today0(),PS=planStats(P.map(day=>({d:day.d,items:day.items})));
+ $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">${I.e} exam · ${esc(I.lt)}</p><h2>${days>0?days+' days to the exam':days==0?'Exam today — 加油！':'Exam finished'}</h2><p>${SUBJ=='C'?'The plan starts after your listening exam (18 Dec). 30 lessons in 9 days — two steps per lesson, then mock exams. Many HSK 1 words are already in your other subjects, so it goes faster than it looks.':SUBJ=='S'?'The plan starts after your listening exam (18 Dec). Each lesson: learn → write ×15 → shadow the text → lesson check. The last days are for mock exams.':'The plan starts after your listening exam (18 Dec). Each lesson: learn the characters → write ×15 → lesson check; then mock exams in the last days.'} ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>${estNote()}</div></section>
+ ${progCard(PS)}
+ <div class="days">${P.map((day,i)=>{const isT=+day.d==t0,past=+day.d<t0;return `<section class="day${isT?' today':''}${past?' past':''}"><h3>${day.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}${isT?' <span class="tag">Today</span>':''}${dayHead(PS,i)}</h3>${catchUp(PS,i)}${day.items.map((x,j)=>`<label class="step"><input type="checkbox" data-pk="${i}.${j}" ${pd[i+'.'+j]?'checked':''}><span>${esc(x.t)}${stepTime(PS,i,j)}</span><button class="btn sm alt" data-go="${x.go}">Open</button></label>`).join('')}</section>`}).join('')}</div>
+ <section class="panel" style="margin-top:18px"><h3 style="margin-top:0">Your lessons</h3><div class="lgrid">${lessons.map(x=>`<button class="lcard" data-go="lib:${x.l}"><b>${SUBJ=='C'?LN(x.l):'Lesson '+x.l}</b><span class="zh">${esc(TITLES[x.l][0])}</span><i class="bar2"><i style="width:${x.n?x.d/x.n*100:0}%"></i></i><small>${x.d}/${x.n} written · check ${x.b!=null?x.b+'/'+x.n:'not taken'}</small></button>`).join('')}</div></section>`;
+ $('main').querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{const p=prog[pk]||{};p[c.dataset.pk]=c.checked;prog[pk]=p;save()});
+ $('main').querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{e.preventDefault();goX(b.dataset.go)});
+}
+function goX(a){const [k,x]=a.split(':');
+ if(k=='speak'){setView('speak');lesson=+x||0;render();return}
+ if(k=='dlg'){setView('dlg');lesson=+x||0;render();return}
+ if(k=='lc'){startLC(+x);return}
+ if(k=='weak'){setView('weak');render();return}
+ if(k=='mock'){setView('mock');SM=null;RM=null;render();return}
+ if(k=='mockp'||k=='full'){setView('mock');if(SUBJ=='S'){if(k=='full'&&SOPT=='int')startSM('int',true);else if(k=='full')render();else startSM(+x,false)}else if(SUBJ=='R')startRM(k=='full'?0:+x,k=='full');else go('full');return}
+ go(a)}
+
+/* ================= WEAK AREAS (all subjects) ================= */
+function renderWeak(){
+ const rows=[];
+ for(const [k,I] of Object.entries(SUBJ_INFO)){if(!DATA[k])continue;const D=DATA[k],TT=D.TITLES,WW=D.LIB.filter(w=>w.c!='pic'&&w.c!='ex');
+  for(const l of Object.keys(TT)){const n=WW.filter((w,i,a)=>w.l==l&&a.findIndex(x=>x.l==l&&x.e==w.e)==i).length,key=(k=='L'?'#lc':'#lc'+k)+l,b=prog[key];
+   const wr=WW.filter(w=>w.l==l),done=wr.filter(w=>isDone(w.h)).length;
+   rows.push({k,what:`${k=='C'?(l>15?'HSK 2 L'+(l-15):'HSK 1 L'+l):'L'+l} lesson check`,v:b?b.last/n:null,sub:b?`last ${b.last}/${n}, best ${b.b}/${n}`:'not taken yet',go:k+'|lc:'+l});
+   const st=wr.filter(w=>prog[w.h]&&prog[w.h].r).length;rows.push({k,what:`${k=='C'?(l>15?'HSK 2 L'+(l-15):'HSK 1 L'+l):'L'+l} writing ×15`,v:st?done/wr.length:null,sub:`${done}/${wr.length} words written ×15`,go:k+'|write:'+l})}
+  const H=(prog[k=='L'?'#mock':'#mock'+k]||[]).filter(h=>h.pt).slice(-3),acc={};
+  H.forEach(h=>h.pt.forEach(p=>{acc[p.p]=acc[p.p]||{s:0,n:0};acc[p.p].s+=p.s;acc[p.p].n+=p.n}));
+  for(const [p,a] of Object.entries(acc))rows.push({k,what:`Mock part ${p}`,v:a.s/a.n,sub:`${a.s}/${a.n} in your last mocks`,go:k+'|part:'+p})}
+ const tried=rows.filter(r=>r.v!=null).sort((a,b)=>a.v-b.v),untested=rows.filter(r=>r.v==null);
+ const miss=(prog['#miss']||[]).slice(-30).reverse();
+ $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">Weak areas · all subjects</p><h2>Revise these first</h2><p>Ranked from your lowest scores in lesson checks, writing and mock-exam parts. Open a subject once to include it here.</p></div></section>
+ <section class="panel"><h3>Lowest scores</h3>${tried.slice(0,12).map(r=>`<div class="wkr"><div><span class="tag2">${SUBJ_INFO[r.k].e}</span> <b>${esc(r.what)}</b><div class="tip">${esc(r.sub)}</div></div><i class="bar2"><i style="width:${r.v*100}%;background:var(${r.v>=.8?'--ok':r.v>=.6?'--gold':'--bad'})"></i></i><b>${Math.round(r.v*100)}%</b><button class="btn sm alt" data-wk="${r.go}">Revise</button></div>`).join('')||'<p class="tip">No scores yet — take a lesson check or a mock.</p>'}</section>
+ ${untested.length?`<section class="panel"><h3>Not tested yet</h3><div class="row">${untested.slice(0,24).map(r=>`<button class="btn sm alt" data-wk="${r.go}">${SUBJ_INFO[r.k].e}: ${esc(r.what)}</button>`).join('')}</div></section>`:''}
+ ${miss.length?`<section class="panel"><h3>Words you missed recently</h3><div class="row zh">${miss.map(h=>`<span class="tag2 zh">${esc(h)}</span>`).join(' ')}</div><button class="btn" id="rvw" style="margin-top:10px">Write them ×15</button></section>`:''}`;
+ $('main').querySelectorAll('[data-wk]').forEach(b=>b.onclick=async()=>{const [k,a]=b.dataset.wk.split('|');await setSubj(k);const [x,y]=a.split(':');
+  if(x=='part'){setView('mock');if(k=='L')go('part:'+y);else if(k=='S')startSM(+y,false);else startRM(+y,false)}else goX(a)});
+ if($('rvw'))$('rvw').onclick=()=>go('review');
+}
+
+/* ================= COMPREHENSIVE (placeholder until the lesson range is known) ================= */
+function renderComp(){
+ $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">Comprehensive Chinese · HSK Standard Course 1–2</p><h2>Coming next</h2><p>Your exam date is not set yet. This part will get the same tools — word library with audio and 3 sentences per word, writing ×15, lesson checks, a scored mock exam and a day-by-day plan — once the lesson range is confirmed.</p><p class="tip">Until then, the words of HSK 1 overlap a lot with your Listening and Speaking lessons: practising those now also prepares this exam.</p></div></section>`}
+
+/* ================= DIALOGUES ================= */
+let DLM='read';
+function renderDlg(){
+ const DD=(DATA[SUBJ]&&DATA[SUBJ].DLG)||{},ls=(lesson?[lesson]:LS()).filter(l=>DD[l]&&DD[l].length),dq=prog['#dq']||{};
+ const modes=[['read','Read','text, pinyin and English shown'],['listen','Listen first','text hidden — listen, answer, then check'],['role','Role-play','you speak one part']];
+ let h=`<section class="hero"><div><p class="eyebrow">Dialogues · 对话 · ${SUBJ_INFO[SUBJ].e}</p><h2>Hear the words in real conversations</h2><p>Textbook dialogues where your files have them, plus everyday practice dialogues that use each lesson's words. Tap a line to hear it. Use <b>Listen first</b> to train your ears, and <b>Role-play</b> to speak one part yourself.</p>
+ <div class="row" role="group" aria-label="Mode">${modes.map(m=>`<button class="btn sm ${DLM==m[0]?'':'alt'}" data-dm="${m[0]}" aria-pressed="${DLM==m[0]}" title="${m[2]}">${m[1]}</button>`).join('')}</div><p class="tip">${modes.find(m=>m[0]==DLM)[2]}</p></div></section>`;
+ for(const l of ls){h+=`<section class="lesson"><div class="lhead"><span class="lnum">${l}</span><div><h2 class="zh">${esc(TITLES[l][0])}</h2><p class="py2">${esc(TITLES[l][1])} · ${esc(TITLES[l][2])}</p></div></div>`;
+  DD[l].forEach((d,i)=>{const id=l+'.'+i,rs=Object.entries(d.roles);
+   h+=`<article class="dlg${DLM=='listen'?' hid':''}" data-d="${id}"><div class="dtop"><div><b>${esc(d.t)}</b> <span class="tag2">${esc(d.src)}</span>${dq[SUBJ+id]!=null?` <span class="tip">quiz ${dq[SUBJ+id]}/${d.q.length}</span>`:''}</div><div class="row">
+   <button class="btn sm" data-da="all">▶ Play all</button><button class="btn sm alt" data-da="slow">Slow</button>${DLM=='listen'?'<button class="btn sm alt" data-da="show">Show text</button>':''}
+   ${DLM=='role'?rs.length>1?rs.map(([k,r])=>`<button class="btn sm rb" data-da="be" data-r="${k}">Be ${k} · <span class="zh">${esc(r[0])}</span></button>`).join(''):'<button class="btn sm rb" data-da="be" data-r="A">Read it aloud</button>':''}</div></div>
+   <div class="dlines">${d.lines.map((x,j)=>`<div class="dl r${x[0]}" data-j="${j}"><span class="who zh">${esc(d.roles[x[0]][0])}</span><div class="dtx"><div class="zh">${esc(x[1])}</div><div class="sp">${esc(x[2])}</div><div class="se">${esc(x[3])}</div><div class="heard zh"></div><div class="res"></div></div><button class="btn sm alt" data-da="line" aria-label="Play this line">▶</button></div>`).join('')}</div>
+   ${d.q.length?`<div class="dq"><p class="eyebrow">Check: answer from what you heard</p>${d.q.map((q,k)=>{const o=shuffle(q[3].map((x,n)=>[x,n]));return `<div class="dqq" data-k="${k}"><div><span class="zh">${esc(q[0])}</span> <button class="btn sm alt" data-da="q" aria-label="Play question">▶</button></div><div class="sp">${esc(q[1])}</div><div class="se">${esc(q[2])}</div><div class="row">${o.map(([x,n])=>`<button class="opt sm" data-n="${n}"><span class="zh">${esc(x[0])}</span> <small>${esc(x[1])}</small></button>`).join('')}</div></div>`}).join('')}</div>`:''}</article>`});
+  h+='</section>'}
+ if(!ls.length)h+='<p class="panel">No dialogues for this lesson yet.</p>';
+ $('main').innerHTML=h;
+ $('main').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{DLM=b.dataset.dm;tok++;renderDlg()});
+ $('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;const art=b.closest('[data-d]');if(!art)return;const [l,i]=art.dataset.d.split('.'),d=DD[l][+i],a=b.dataset.da;
+  if(a=='all'||a=='slow')dlgPlay(art,d,a=='slow');
+  else if(a=='line'){const j=+b.closest('[data-j]').dataset.j,x=d.lines[j];tok++;hl(art,j);playEnd('s',x[1],d.roles[x[0]][1],SLOW).then(()=>hl(art,-1))}
+  else if(a=='show')art.classList.remove('hid');
+  else if(a=='q'){const q=d.q[+b.closest('[data-k]').dataset.k];play('s',q[0],false,false,'f')}
+  else if(a=='be')rolePlay(art,d,b.dataset.r);
+  else if(b.dataset.n!=null){const box=b.closest('.dqq');if(box.dataset.done)return;box.dataset.done=1;const ok=b.dataset.n=='0';b.classList.add(ok?'ok':'no');if(!ok)box.querySelector('[data-n="0"]').classList.add('ok');
+   const all=[...art.querySelectorAll('.dqq')];if(all.every(x=>x.dataset.done)){const sc=all.filter(x=>x.querySelector('.ok[data-n="0"]')&&!x.querySelector('.no')).length;const P=prog['#dq']||{};P[SUBJ+art.dataset.d]=sc;prog['#dq']=P;save();art.classList.remove('hid')}}
+ };
+}
+function shuffleIn(a,seed){let s=0;for(const c of String(seed))s=(s*31+c.charCodeAt(0))>>>0;for(let i=a.length-1;i>0;i--){s=(s*1103515245+12345)>>>0;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}}
+function hl(art,j){art.querySelectorAll('.dl').forEach((x,k)=>x.classList.toggle('now',k==j))}
+async function dlgPlay(art,d,slow){const t=++tok;for(let j=0;j<d.lines.length;j++){if(t!==tok)return;hl(art,j);const x=d.lines[j];await playEnd('s',x[1],d.roles[x[0]][1],slow||SLOW);if(t!==tok)return;await wait(slow?650:400)}hl(art,-1)}
+async function rolePlay(art,d,me){const t=++tok;art.classList.remove('hid');art.classList.add('roleon');
+ for(let j=0;j<d.lines.length;j++){if(t!==tok)return;const x=d.lines[j],row=art.querySelectorAll('.dl')[j];hl(art,j);
+  if(x[0]!=me){await playEnd('s',x[1],d.roles[x[0]][1],SLOW);await wait(350);continue}
+  row.classList.add('mine');const res=row.querySelector('.res'),out=row.querySelector('.heard');
+  await new Promise(go=>{res.innerHTML=`<span class="tip">Your line — say it.</span> <button class="btn sm rb">🎙 Speak</button> <button class="btn sm alt" data-skip>${DICT?'Skip':'I said it ▶'}</button>`;
+   const rb=res.querySelector('.rb'),sk=res.querySelector('[data-skip]');
+   if(!DICT)rb.hidden=true;
+   rb.onclick=()=>recBtn(rb,out,(got,r)=>{if(got==null){res.querySelector('.tip').textContent=micNote(r);rb.hidden=true;return}const m=lcsMark(x[1],got);row.querySelector('.dtx .zh').innerHTML=markHTML(x[1],m.ok);
+    res.innerHTML=`<b class="${m.r>=.9?'okt':m.r>=.6?'mid':'badt'}">${m.r>=.9?'✓ 很好！':m.r>=.6?'Almost':'Not clear yet'} (${Math.round(m.r*100)}%)</b>`;setTimeout(go,900)},15);
+   sk.onclick=()=>{res.innerHTML='';go()};
+  });
+  if(t!==tok)return;await wait(250)}
+ hl(art,-1);art.classList.remove('roleon');art.querySelectorAll('.mine').forEach(x=>x.classList.remove('mine'));
+}
+
+/* ---------- exam calendar ---------- */
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function calEvents(){
+ const ev=[{k:'L',d:SUBJ_INFO.L.d,n:'听力',e:'Listening',x:'初级听力 I · Lessons 1–9'},
+  {k:'S',d:SOPT_INFO.int.d,n:'口语 · 面试',e:'Speaking — Interview',x:'3 short + 2 long questions',o:'int'},
+  {k:'S',d:SOPT_INFO.pre.d,n:'口语 · 演讲',e:'Speaking — Presentation',x:'choose 1 of the teacher’s 10 topics',o:'pre'},
+  {k:'C',d:SUBJ_INFO.C.d,n:'综合',e:'Comprehensive',x:'HSK 1 & HSK 2 · 30 lessons'},
+  {k:'R',d:SUBJ_INFO.R.d,n:'阅读',e:'Reading',x:'乐读 Book 1 · Lessons 1–9'}];
+ return ev.filter(v=>!v.o||!SOPT||v.o==SOPT).sort((a,b)=>a.d-b.d)}
+function renderCal(){
+ const E=calEvents(),t0=today0(),nx=E.find(v=>daysTo(v.d)>=0);
+ const ds=d=>`${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}`;
+ const left=n=>n>1?n+' days left':n==1?'tomorrow':n==0?'today':'done';
+ // month grid, weeks start on Monday
+ const y=2026,m=11,first=new Date(y,m,1),pad=(first.getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
+ let cells='';for(let i=0;i<pad;i++)cells+='<div class="cd empty"></div>';
+ for(let d=1;d<=nd;d++){const D=new Date(y,m,d),ev=E.filter(v=>v.d.getTime()==D.getTime()),past=D<t0,today=D.getTime()==t0.getTime();
+  cells+=`<div class="cd${past?' past':''}${today?' today':''}${ev.length?' has':''}"><b>${d}</b>${today?'<i class="tdy">today</i>':''}${ev.map(v=>`<button class="ev ev${v.k}" data-cal="${v.k}" title="${esc(v.e)} exam"><span class="zh">${v.n.split(' · ')[0]}</span><span class="en">${v.e.split(' — ')[0]}</span></button>`).join('')}</div>`}
+ const rows=E.map(v=>{const n=daysTo(v.d);return `<div class="cal-row${n<0?' past':''}"><div class="cal-date ev${v.k}"><b>${v.d.getDate()}</b><small>${WD[v.d.getDay()]}</small></div><div class="cal-main"><b><span class="zh">${v.n}</span> ${esc(v.e)}</b><div class="tip">${esc(v.x)}</div></div><div class="cal-side"><span class="cal-left${n>=0&&n<=3?' soon':''}">${left(n)}</span><button class="btn sm alt" data-cal="${v.k}">Open</button></div></div>`}).join('');
+ $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">Calendar · 考试日历</p><h2>${nx?`Next exam: ${esc(nx.e)} — ${ds(nx.d)}`:'All exams are done'}</h2><p>${nx?`${left(daysTo(nx.d))[0].toUpperCase()+left(daysTo(nx.d)).slice(1)}. Tap an exam to open its revision plan.`:'Well done.'}</p></div></section>
+ <section class="panel"><h3>December 2026</h3><div class="cal"><div class="cw">Mon</div><div class="cw">Tue</div><div class="cw">Wed</div><div class="cw">Thu</div><div class="cw">Fri</div><div class="cw">Sat</div><div class="cw">Sun</div>${cells}</div>
+ <div class="cal-key">${['L','S','C','R'].map(k=>`<span><i class="dot ev${k}"></i>${SUBJ_INFO[k].e}</span>`).join('')}</div></section>
+ <section class="panel"><h3>All exam dates</h3>${rows}
+ ${SOPT?`<p class="tip">Speaking: you chose the <b>${SOPT_INFO[SOPT].e}</b> (${ds(SOPT_INFO[SOPT].d)}). <button class="btn sm alt" id="calopt">Change option</button></p>`:`<p class="tip">Speaking has two options — Interview on ${ds(SOPT_INFO.int.d)} or Presentation on ${ds(SOPT_INFO.pre.d)}. Choose yours in Speaking → Mock exam and the calendar will show only your date.</p>`}</section>`;
+ $('main').querySelectorAll('[data-cal]').forEach(b=>b.onclick=async()=>{await setSubj(b.dataset.cal);setView('plan');render()});
+ if($('calopt'))$('calopt').onclick=async()=>{await setSubj('S');setView('mock');render()};
+}
+
+/* ---------- how many times to write each character ---------- */
+const REPS_OPT=[5,10,15,20,30];
+function repsBar(){
+ return `<div class="reps" role="group" aria-label="Times to write each character"><span>Write each character</span>${REPS_OPT.map(n=>`<button class="chip${n==10?' rec':''}" data-reps="${n}" aria-pressed="${TOTAL==n}">×${n}${n==10?' <em>Recommended</em>':''}</button>`).join('')}<label class="reps-own">or<input id="repsn" type="number" inputmode="numeric" min="1" max="50" value="${REPS_OPT.includes(TOTAL)?'':TOTAL}" placeholder="…" aria-label="Your own number (1–50)">times</label><p class="reps-tip">${TOTAL==10?'10 times is the recommended amount: enough to remember the character without taking too long.':'Recommended: <b>10 times</b> per character. You chose '+TOTAL+'.'}</p></div>`}
+function setReps(n){n=Math.round(+n);if(!(n>=1&&n<=50))return;TOTAL=n;try{localStorage.setItem('w15-reps',String(n))}catch(e){}repsLabels();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-reps]');if(b)setReps(b.dataset.reps)});
+document.addEventListener('change',e=>{if(e.target&&e.target.id=='repsn')setReps(e.target.value)});
+// every "×15" label in the app follows the chosen number
+function fixX(root){if(TOTAL==15)return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];while(n=tw.nextNode())if(n.nodeValue.indexOf('×15')>=0&&!(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.reps')))L.push(n);L.forEach(x=>x.nodeValue=x.nodeValue.replace(/×15(?!\d)/g,'×'+TOTAL))}
+function repsLabels(){const b=document.querySelector('nav [data-v=write]');if(b)b.textContent='Write ×'+TOTAL;fixX(document.body)}
+try{new MutationObserver(ms=>{if(TOTAL==15)return;for(const m of ms)for(const x of m.addedNodes)if(x.nodeType==1)fixX(x);else if(x.nodeType==3&&x.nodeValue.indexOf('×15')>=0)x.nodeValue=x.nodeValue.replace(/×15(?!\d)/g,'×'+TOTAL)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(repsLabels,0);
+
+
+/* ---------- recommended study time per plan step ---------- */
+const isHz=c=>c>='\u4e00'&&c<='\u9fff';
+function lessonWords(l){return W.filter(w=>w.l==l)}
+function lessonChars(l){return lessonWords(l).filter(w=>!isKnown(w.h)).reduce((a,w)=>a+[...w.h].filter(isHz).length,0)}
+// minutes, from the real workload: words in the lesson, characters × chosen writing count (~8 s per character per try)
+function estMin(go,t){const [k,x]=String(go).split(':'),l=parseInt(x,10)||0,n=l?lessonWords(l).length:0;t=String(t||'');
+ const wr=l?Math.round(lessonChars(l)*TOTAL*8/60):0;
+ switch(k){
+  case 'lib':return Math.max(10,Math.round(n*1.2))+(/write/i.test(t)?wr:0);
+  case 'write':return wr?Math.max(5,wr):0; // 0 = every word already known
+  case 'dlg':return /check/i.test(t)?25:15;
+  case 'lc':return Math.max(8,Math.round(n*0.35));
+  case 'speak':return 20;
+  case 'part':case 'mockp':return 15;
+  case 'full':case 'full2':return SUBJ=='L'?40:SUBJ=='S'?(SOPT=='pre'?25:20):60;
+  case 'weak':return 15;
+  case 'mock':return /choose/i.test(t)?2:30;
+  case 'review':return 20;
+ }return 15}
+function fmtMin(m){m=Math.max(5,Math.round(m/5)*5);const h=Math.floor(m/60),r=m%60;return h?h+' h'+(r?' '+r+' min':''):m+' min'}
+const estTag=(go,t)=>`<small class="est">⏱ about ${fmtMin(estMin(go,t))}</small>`;
+const dayTag=a=>`<span class="daytot">⏱ about ${fmtMin(a.reduce((s,x)=>s+x,0))}</span>`;
+const estNote=()=>`<p class="estnote">⏱ Each step shows the recommended time to finish it, and each day shows its total. Writing times are for ×${TOTAL} per character${TOTAL==10?' (recommended)':''}.</p>`;
+
+/* ---------- rate this part: stars + problem tags + comment (sent to the team's dashboard) ---------- */
+const FB_TAGS=[['audio','Audio / pronunciation'],['content','Wrong pinyin or meaning'],['confusing','Confusing'],['bug','Something broke'],['hard','Too hard'],['easy','Too easy']];
+function fbDone(){try{return JSON.parse(localStorage.getItem('w15-fb'))||{}}catch(e){return{}}}
+function fbCard(ctx,label){
+ if(typeof window.__fb!='function')return''; // only on the website, where answers can be sent
+ const d=fbDone()[ctx];
+ if(d)return `<section class="fbk sent" data-fbctx="${esc(ctx)}" data-fblabel="${esc(label)}"><p>Thanks — you rated this part ${'★'.repeat(d)}${'☆'.repeat(5-d)}. <button class="linkbtn" data-fbagain>Send another note</button></p></section>`;
+ return `<section class="fbk" data-fbctx="${esc(ctx)}" data-fblabel="${esc(label)}" data-r="0">
+ <h3>How was this part?</h3><p class="tip">Rate it and tell us any problem before you go on. The team reads every note and uses it to fix the app.</p>
+ <div class="stars" role="radiogroup" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" role="radio" aria-checked="false" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}<span class="starlab"></span></div>
+ <div class="fbtags">${FB_TAGS.map(([k,t])=>`<button type="button" class="chip" data-fbtag="${k}" aria-pressed="false">${t}</button>`).join('')}</div>
+ <textarea maxlength="500" rows="3" placeholder="What was the problem? What should we improve? (optional)" aria-label="Your comment"></textarea>
+ <div class="row"><button type="button" class="btn" data-fbsend>Send</button><span class="fbmsg" role="status"></span></div></section>`}
+function addFb(ctx,label){const h=fbCard(ctx,label);if(!h)return;const rows=$('main').querySelectorAll('.q.panel > .row');const row=rows[rows.length-1];
+ if(row)row.insertAdjacentHTML('beforebegin',h);else $('main').insertAdjacentHTML('beforeend',h)}
+const STARLAB=['','Poor','Needs work','OK','Good','Excellent'];
+document.addEventListener('click',e=>{
+ const box=e.target.closest&&e.target.closest('.fbk');if(!box)return;
+ const st=e.target.closest('[data-star]');
+ if(st){const n=+st.dataset.star;box.dataset.r=n;box.querySelectorAll('[data-star]').forEach(b=>{const on=+b.dataset.star<=n;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(+b.dataset.star==n))});box.querySelector('.starlab').textContent=STARLAB[n];return}
+ const tg=e.target.closest('[data-fbtag]');if(tg){tg.setAttribute('aria-pressed',String(tg.getAttribute('aria-pressed')!='true'));return}
+ if(e.target.closest('[data-fbagain]')){const d=fbDone();delete d[box.dataset.fbctx];try{localStorage.setItem('w15-fb',JSON.stringify(d))}catch(x){}box.outerHTML=fbCard(box.dataset.fbctx,box.dataset.fblabel);return}
+ const sb=e.target.closest('[data-fbsend]');if(!sb)return;
+ const r=+box.dataset.r,msg=box.querySelector('.fbmsg');if(!r){msg.textContent='Choose 1–5 stars first.';return}
+ const data={ctx:box.dataset.fbctx,label:box.dataset.fblabel,subject:SUBJ,rating:r,tags:[...box.querySelectorAll('[data-fbtag][aria-pressed=true]')].map(b=>b.dataset.fbtag),comment:box.querySelector('textarea').value.trim()};
+ sb.disabled=true;msg.textContent='Sending…';
+ window.__fb(data).then(ok=>{const d=fbDone();d[data.ctx]=r;try{localStorage.setItem('w15-fb',JSON.stringify(d))}catch(x){}
+  box.className='fbk sent';box.innerHTML=`<p>${ok?'Thank you! Your note was sent to the team':'Saved — it will be sent when you are back online'} ${'★'.repeat(r)}${'☆'.repeat(5-r)}</p>`});
+});
+
+/* ---------- notebook: one note per part, pinyin → Hanzi, save as .txt ---------- */
+const NB_VIEW={plan:'Plan',lib:'Library',write:'Writing',quiz:'Quizzes',speak:'Speak',dlg:'Dialogues',mock:'Mock exam',weak:'Weak areas',cal:'Calendar'};
+const NB_TM={'ā':'a1','á':'a2','ǎ':'a3','à':'a4','ē':'e1','é':'e2','ě':'e3','è':'e4','ī':'i1','í':'i2','ǐ':'i3','ì':'i4','ō':'o1','ó':'o2','ǒ':'o3','ò':'o4','ū':'u1','ú':'u2','ǔ':'u3','ù':'u4','ǖ':'v1','ǘ':'v2','ǚ':'v3','ǜ':'v4','ü':'v0'};
+const NB_TOK=/[A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüÜ'1-5]+$/, NB_HAS_TONE=/[1-5āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
+let NBD=null,NBSYL=null,nbLoading=null,nbCtx='',nbLabel='',nbAuto=true,NBAPP=null,NBAPPn=-1,nbTimer=null;
+try{nbAuto=localStorage.getItem('w15-nbauto')!=='0'}catch(e){}
+function nbAll(){try{return JSON.parse(localStorage.getItem('w15-notes'))||{}}catch(e){return{}}}
+function nbPut(ctx,label,text){const a=nbAll();if(text.trim())a[ctx]={l:label,t:text,u:Date.now()};else delete a[ctx];try{localStorage.setItem('w15-notes',JSON.stringify(a))}catch(e){}}
+function nbHere(){const lv=['lib','write','quiz','dlg','speak'].includes(view)&&lesson;
+ return{c:SUBJ+':'+view+(lv?':'+lesson:''),l:SUBJ_INFO[SUBJ].e+' · '+(NB_VIEW[view]||view)+(lv?' · '+(SUBJ=='C'?LN(lesson):'Lesson '+lesson):'')}}
+function nbLoad(){if(NBD)return Promise.resolve(true);if(nbLoading)return nbLoading;
+ nbLoading=fetch('nbdict.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{NBSYL=new Set(d._syl.split(' '));delete d._syl;NBD=d;return true}).catch(()=>{nbLoading=null;return false});return nbLoading}
+// split pinyin into syllables: longest first, backtrack, at most one tone mark per syllable
+function nbSeg(s,p){const go=i=>{if(i==s.length)return[];for(let L=Math.min(6,s.length-i);L>=1;L--){const b=s.slice(i,i+L);if(!NBSYL.has(b))continue;let m=0;for(let j=i;j<i+L;j++)if(p[j].t)m++;if(m>1)continue;const r=go(i+L);if(r)return[[i,i+L],...r]}return null};return go(0)}
+// "nǐhǎo" / "ni3hao3" / "ni3 hao" → [{b:'ni',t:3,s,e},{b:'hao',t:3,s,e}]  (t=0: no tone given; s/e = positions in the token)
+function nbParse(tok){
+ const chunks=[];let cur=[];
+ for(let i=0;i<tok.length;i++){const ch=tok[i],lo=ch.toLowerCase();
+  if(/[1-5]/.test(ch)){if(!cur.length)return null;chunks.push({p:cur,d:+ch,end:i+1});cur=[];continue}
+  if(ch=="'"){if(cur.length){chunks.push({p:cur,d:0,end:i});cur=[]}continue}
+  if(NB_TM[lo]){cur.push({c:NB_TM[lo][0],t:+NB_TM[lo][1],i});continue}
+  if(/[a-z]/.test(lo)){cur.push({c:lo,t:0,i});continue}
+  return null}
+ if(cur.length)chunks.push({p:cur,d:0,end:tok.length});
+ const out=[];
+ for(const ch of chunks){const s=ch.p.map(x=>x.c).join(''),seg=nbSeg(s,ch.p);if(!seg)return null;
+  seg.forEach((g,k)=>{let t=0;for(let j=g[0];j<g[1];j++)if(ch.p[j].t)t=ch.p[j].t;const last=k==seg.length-1;if(!t&&last&&ch.d)t=ch.d;
+   out.push({b:s.slice(g[0],g[1]),t,s:ch.p[g[0]].i,e:last?ch.end:ch.p[g[1]-1].i+1})})}
+ return out.length?out:null}
+// the app's own lesson words come first (they use the textbook's pinyin)
+function nbAppWords(){const ks=Object.keys(DATA).filter(k=>DATA[k]&&DATA[k].LIB);if(NBAPP&&NBAPPn==ks.length)return NBAPP;NBAPP={};NBAPPn=ks.length;
+ for(const k of ks)for(const w of DATA[k].LIB){const h=String(w.h||'');if(!h||![...h].every(isHz))continue;
+  const sy=nbParse(String(w.p||'').trim().replace(/[\s·\-]+/g,"'").replace(/[^A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'1-5]/g,''));
+  if(!sy||sy.length!=[...h].length)continue;const key=sy.map(x=>x.b).join('');const L=NBAPP[key]||(NBAPP[key]=[]);if(!L.some(x=>x.h==h))L.push({h,t:sy.map(x=>x.t||5).join('')})}
+ return NBAPP}
+function nbCands(sy){const key=sy.map(x=>x.b).join(''),out=[],seen=new Set();
+ const ok=t=>sy.every((x,i)=>!x.t||+t[i]==x.t);
+ for(const w of nbAppWords()[key]||[])if(ok(w.t)&&!seen.has(w.h)){seen.add(w.h);out.push(w.h)}
+ const v=NBD&&NBD[key];if(v)for(const e of v.split(',')){const m=/^([一-鿿]+)(\d+)$/.exec(e);if(m&&m[2].length==sy.length&&ok(m[2])&&!seen.has(m[1])){seen.add(m[1]);out.push(m[1])}}
+ return out}
+// pinyin just before the cursor → the longest start of it that has words
+function nbLookup(text,caret){
+ const m=NB_TOK.exec(text.slice(0,caret));if(!m||!NBD)return null;let tok=m[0],start=m.index;
+ while(tok[0]=="'"){tok=tok.slice(1);start++}
+ if(!tok||!NB_HAS_TONE.test(tok))return null;
+ const sy=nbParse(tok);if(!sy)return null;
+ for(let j=sy.length;j>=1;j--){const part=sy.slice(0,j);if(!part.some(x=>x.t))continue;const c=nbCands(part);
+  if(c.length)return{from:start+part[0].s,to:start+part[j-1].e,py:tok.slice(part[0].s,part[j-1].e),c}}
+ return null}
+function nbReplace(ta,from,to,h,keepAfter){const v=ta.value;ta.value=v.slice(0,from)+h+v.slice(to);const p=from+h.length;ta.setSelectionRange(p,p);nbChanged()}
+function nbCandBar(){const ta=$('nbta'),bar=$('nbcand');if(!ta||!bar)return;
+ const r=ta.selectionStart==ta.selectionEnd?nbLookup(ta.value,ta.selectionStart):null;
+ if(!r){bar.innerHTML=`<span class="nbhint">${NBD?'Type pinyin with tones — <b>nǐ hǎo</b> or <b>ni3 hao3</b> — then tap a word'+(nbAuto?' or press space':''):'Loading the pinyin dictionary…'}</span>`;bar.dataset.from='';return}
+ bar.dataset.from=r.from;bar.dataset.to=r.to;
+ bar.innerHTML=`<span class="nbpy">${esc(r.py)}</span>`+r.c.slice(0,30).map((h,i)=>`<button type="button" data-nbh="${esc(h)}"${i==0?' class="first"':''}>${esc(h)}</button>`).join('')}
+function nbAutoSpace(ta){ // space after toned pinyin → first word(s), the space is removed
+ const c=ta.selectionStart;if(c<2||ta.value[c-1]!=' ')return false;
+ let text=ta.value.slice(0,c-1),pos=c-1,did=false,guard=0,out='';
+ let r=nbLookup(text,pos);if(!r)return false;
+ const m=NB_TOK.exec(text);const tokStart=m.index+(m[0].match(/^'*/)[0].length);
+ // convert the whole pinyin run, piece by piece
+ let rest=text.slice(tokStart);
+ while(rest&&guard++<20){const rr=nbLookup(rest,rest.length);if(!rr)break;
+  // rr.from is relative to rest; only take pieces that start at the beginning
+  if(rr.from!==0){const sy=nbParse(rest);if(!sy)break;let ok=false;for(let j=sy.length;j>=1;j--){const part=sy.slice(0,j);if(!part.some(x=>x.t))continue;const cc=nbCands(part);if(cc.length){out+=cc[0];rest=rest.slice(part[j-1].e);ok=true;break}}if(!ok)break;continue}
+  out+=rr.c[0];rest=rest.slice(rr.to)}
+ if(!out)return false;
+ ta.value=ta.value.slice(0,tokStart)+out+rest+ta.value.slice(c);const p=tokStart+out.length+rest.length;ta.setSelectionRange(p,p);return true}
+function nbChanged(){clearTimeout(nbTimer);const s=$('nbsaved');if(s)s.textContent='…';nbTimer=setTimeout(()=>{const ta=$('nbta');if(!ta)return;nbPut(nbCtx,nbLabel,ta.value);if(s)s.textContent='Saved ✓';nbFab()},400)}
+function nbFab(){const f=$('nbfab');if(!f)return;const n=Object.keys(nbAll()).length;f.querySelector('.nbcount').textContent=n||'';f.querySelector('.nbcount').hidden=!n}
+function nbOptions(){const a=nbAll(),here=nbHere(),seen=new Set([nbCtx]);
+ const opts=[[nbCtx,nbLabel+(nbCtx==here.c?' (this part)':'')]];if(here.c!=nbCtx){opts.push([here.c,here.l+' (this part)']);seen.add(here.c)}
+ Object.entries(a).sort((x,y)=>y[1].u-x[1].u).forEach(([k,v])=>{if(!seen.has(k)){seen.add(k);opts.push([k,v.l])}});
+ $('nbsel').innerHTML=opts.map(([k,l])=>`<option value="${esc(k)}"${k==nbCtx?' selected':''}>${esc(l)}</option>`).join('')}
+function nbSwitch(ctx,label){const ta=$('nbta');if(ta&&nbCtx)nbPut(nbCtx,nbLabel,ta.value);nbCtx=ctx;nbLabel=label||(nbAll()[ctx]||{}).l||ctx;ta.value=(nbAll()[ctx]||{}).t||'';$('nbsaved').textContent='';nbOptions();nbCandBar()}
+function nbText(all){const a=nbAll(),cur=$('nbta')?$('nbta').value:'';if(nbCtx){nbPut(nbCtx,nbLabel,cur);a[nbCtx]={l:nbLabel,t:cur,u:Date.now()}}
+ const L=(all?Object.values(a).sort((x,y)=>x.l.localeCompare(y.l)):[a[nbCtx]]).filter(x=>x&&x.t.trim());
+ return '中文 Exam prep — my notes\n'+new Date().toLocaleString()+'\n\n'+L.map(x=>'■ '+x.l+'\n'+x.t.trim()).join('\n\n')+'\n'}
+function nbMsg(t){const s=$('nbsaved');if(s)s.textContent=t}
+async function nbCopy(all){const txt=nbText(all);try{await navigator.clipboard.writeText(txt);nbMsg('Copied ✓ — paste it anywhere');return}catch(e){}
+ const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');nbMsg('Copied ✓ — paste it anywhere')}catch(e){nbMsg('Copy failed — select the text and copy it')}t.remove()}
+async function nbSave(all){
+ const a=nbAll();if(!all)a[nbCtx]={t:$('nbta').value};if(!Object.values(a).some(x=>x&&x.t&&x.t.trim()))return nbMsg('Nothing to save yet');
+ const txt=nbText(all),d=new Date().toISOString().slice(0,10),name=(all?'chinese-notes-'+d:'notes-'+nbLabel.replace(/[^A-Za-z0-9 ]+/g,' ').trim().replace(/\s+/g,'-').toLowerCase()+'-'+d)+'.txt';
+ // inside Claude: the platform's save dialog
+ try{const dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),2500))]):null;
+  if(dl){try{await dl.save({filename:name,data:txt});nbMsg('Saved ✓')}catch(e){nbMsg(e&&e.code=='declined'?'Not saved':'Saving is not available here — use Copy')}return}}catch(e){}
+ if(/MicroMessenger/i.test(navigator.userAgent)){await nbCopy(all);nbMsg('WeChat can’t save files: copied instead. To save a file, open the site in your browser (••• → Open in browser).');return}
+ const file=new Blob([txt],{type:'text/plain;charset=utf-8'});
+ if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare){try{const f=new File([file],name,{type:'text/plain'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My Chinese notes'});nbMsg('Saved ✓');return}}catch(e){if(e&&e.name=='AbortError')return}}
+ const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},1000);nbMsg('Saved to your downloads ✓')}
+function nbOpen(){
+ let p=$('nb');
+ if(!p){p=document.createElement('section');p.id='nb';p.setAttribute('role','dialog');p.setAttribute('aria-label','Notebook');
+  p.innerHTML=`<div class="nbhead"><b>📓 Notebook</b><select id="nbsel" aria-label="Which note"></select><button type="button" class="nbx" id="nbclose" aria-label="Close notebook">✕</button></div>
+  <div class="nbcand" id="nbcand" aria-live="polite"></div>
+  <textarea id="nbta" spellcheck="false" autocapitalize="off" placeholder="Write your notes for this part…&#10;Type pinyin with tones (nǐ hǎo or ni3 hao3) to get Hanzi."></textarea>
+  <div class="nbfoot"><label class="nbauto"><input type="checkbox" id="nbautoc"${nbAuto?' checked':''}> Pinyin → Hanzi</label><span id="nbsaved" class="nbsaved" role="status"></span></div>
+  <div class="nbbtns"><button type="button" class="btn sm" id="nbsave1">Save this note (.txt)</button><button type="button" class="btn sm alt" id="nbsaveall">Save all notes</button><button type="button" class="btn sm alt" id="nbcopy">Copy</button></div>`;
+  document.body.appendChild(p);
+  const ta=$('nbta');
+  ta.addEventListener('input',()=>{if(nbAuto&&NBD)nbAutoSpace(ta);nbChanged();nbCandBar()});
+  ['click','keyup','select'].forEach(ev=>ta.addEventListener(ev,()=>{if(ev!='keyup'||1)nbCandBar()}));
+  ta.addEventListener('keydown',e=>{const bar=$('nbcand');if(e.key=='Enter'&&nbAuto&&bar.dataset.from!==''&&bar.querySelector('[data-nbh]')&&!e.shiftKey){e.preventDefault();bar.querySelector('[data-nbh]').click()}if(e.key=='Escape')nbClose()});
+  $('nbcand').addEventListener('mousedown',e=>e.preventDefault()); // keep the keyboard open
+  $('nbcand').addEventListener('click',e=>{const b=e.target.closest('[data-nbh]');if(!b)return;const bar=$('nbcand');nbReplace(ta,+bar.dataset.from,+bar.dataset.to,b.dataset.nbh);ta.focus();nbCandBar()});
+  $('nbsel').onchange=e=>{const o=e.target.selectedOptions[0];nbSwitch(e.target.value,o.textContent.replace(/ \(this part\)$/,''))};
+  $('nbautoc').onchange=e=>{nbAuto=e.target.checked;try{localStorage.setItem('w15-nbauto',nbAuto?'1':'0')}catch(x){}nbCandBar()};
+  $('nbclose').onclick=nbClose;$('nbsave1').onclick=()=>nbSave(false);$('nbsaveall').onclick=()=>nbSave(true);$('nbcopy').onclick=()=>nbCopy(true);
+ }
+ const h=nbHere();nbCtx='';nbSwitch(h.c,h.l);p.hidden=false;$('nbfab').setAttribute('aria-expanded','true');document.documentElement.classList.add('nb-open');
+ nbLoad().then(()=>nbCandBar());setTimeout(()=>{try{$('nbta').focus({preventScroll:true})}catch(e){}},60)}
+function nbClose(){const p=$('nb');if(!p)return;const ta=$('nbta');if(nbCtx)nbPut(nbCtx,nbLabel,ta.value);p.hidden=true;$('nbfab').setAttribute('aria-expanded','false');document.documentElement.classList.remove('nb-open');nbFab()}
+(function(){const f=document.createElement('button');f.id='nbfab';f.type='button';f.setAttribute('aria-label','Open notebook');f.setAttribute('aria-expanded','false');
+ f.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M6 2h11a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1H3v-2h1v-3H3v-2h1V9H3V7h1V4a2 2 0 0 1 2-2zm1 2v16h10V4H7zm2 3h6v2H9V7zm0 4h6v2H9v-2z"/></svg><span class="nbcount" hidden></span>';
+ f.onclick=()=>{const p=$('nb');p&&!p.hidden?nbClose():nbOpen()};document.body.appendChild(f);nbFab()})();
+
+/* ---------- study-time tracking: active time per part (pauses after 90 s without touching the app) ---------- */
+let TIME={},TDAY={},tLastAct=Date.now(),tDirty=false;
+try{TIME=JSON.parse(localStorage.getItem('w15-time'))||{};TDAY=JSON.parse(localStorage.getItem('w15-tday'))||{}}catch(e){}
+['pointerdown','keydown','touchstart','scroll','input','wheel'].forEach(ev=>document.addEventListener(ev,()=>{tLastAct=Date.now()},{passive:true,capture:true}));
+function actKey(){
+ if(view=='quiz'&&qz&&qz.lc)return SUBJ+':lc:'+qz.lc;
+ if(view=='mock'){if(SUBJ=='L'&&mk)return 'L:mock:'+(mk.mode=='full'?'full':'p'+mk.part);
+  if(SUBJ=='S'&&SM)return 'S:mock:'+(SM.part=='int'?'int':SM.part?'p'+SM.part:'full');
+  if(SUBJ!='L'&&SUBJ!='S'&&RM)return SUBJ+':mock:'+(RM.part?'p'+RM.part:'full');return SUBJ+':mock'}
+ if(view=='write'&&queue)return SUBJ+':review';
+ if(['lib','write','dlg','speak','quiz'].includes(view))return SUBJ+':'+view+':'+(lesson||0);
+ return SUBJ+':'+view}
+const dayKey=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function tSave(){if(!tDirty)return;tDirty=false;try{localStorage.setItem('w15-time',JSON.stringify(TIME));
+ const keep={};Object.keys(TDAY).sort().slice(-60).forEach(k=>keep[k]=TDAY[k]);TDAY=keep;localStorage.setItem('w15-tday',JSON.stringify(TDAY))}catch(e){}}
+setInterval(()=>{
+ if(document.hidden||document.documentElement.classList.contains('gated'))return;
+ const playing=AU&&AU.el&&!AU.el.paused;if(!playing&&Date.now()-tLastAct>90000)return;
+ const k=actKey();TIME[k]=(TIME[k]||0)+5;const dk=dayKey();TDAY[dk]=(TDAY[dk]||0)+5;tDirty=true},5000);
+setInterval(tSave,30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)tSave()});window.addEventListener('pagehide',tSave);
+// which tracked parts count for a plan step (a trailing * = every key that starts with it)
+function stepKeys(go,t){const [k,x]=String(go).split(':'),l=parseInt(x,10)||0,S=SUBJ;t=String(t||'');
+ switch(k){case 'lib':return /write/i.test(t)?[S+':lib:'+l,S+':write:'+l]:[S+':lib:'+l];
+  case 'write':return[S+':write:'+l];case 'dlg':return /check/i.test(t)?[S+':dlg:'+l,S+':lc:'+l]:[S+':dlg:'+l];
+  case 'lc':return[S+':lc:'+l];case 'speak':return[S+':speak:'+l];
+  case 'part':return['L:mock:p'+l];case 'mockp':return[S+':mock:p'+l];
+  case 'full':case 'full2':return S=='S'?['S:mock:full','S:mock:int','S:mock:p9']:[S+':mock:full'];
+  case 'mock':return[S+':mock:*'];case 'weak':return[S+':weak'];case 'review':return[S+':review']}
+ return[]}
+function stepSec(go,t){let s=0;for(const k of stepKeys(go,t)){if(k.endsWith('*')){const p=k.slice(0,-1);for(const [kk,v] of Object.entries(TIME))if(kk.startsWith(p))s+=v}else s+=TIME[k]||0}return s}
+const mins=s=>Math.floor(s/60);
+// plan days [{d:Date, items:[{go,t}]}] → per-step time, catch-up, progress rate
+function planStats(days){
+ const t0=+today0(),o={days:[],due:0,dueDone:0,all:0,allDone:0,catchUp:[],catchMin:0};
+ days.forEach((day,i)=>{const past=+day.d<t0,due=+day.d<=t0,row=[];
+  day.items.forEach((it,j)=>{const raw=estMin(it.go,it.t),rec=raw?Math.max(5,Math.round(raw/5)*5):0,sp=mins(stepSec(it.go,it.t)),cr=Math.min(sp,rec),left=Math.max(0,rec-sp);
+   const s={rec,sp,left,done:left==0,warn:past&&left>0,go:it.go,t:it.t,i,j};row.push(s);
+   o.all+=rec;o.allDone+=cr;if(due){o.due+=rec;o.dueDone+=cr}if(s.warn){o.catchUp.push(s);o.catchMin+=left}});
+  o.days.push({row,past,isT:+day.d==t0})});
+ o.rate=o.due?o.dueDone/o.due:null;o.overall=o.all?o.allDone/o.all:0;
+ o.status=o.rate==null?'wait':o.catchMin==0?'good':o.catchMin<=60?'warn':'bad';
+ // keep a summary for the account / admin dashboard
+ try{const st=JSON.parse(localStorage.getItem('w15-stats')||'{}');st[SUBJ]={rate:o.rate==null?null:Math.round(o.rate*100),all:Math.round(o.overall*100),catchUp:o.catchMin,status:o.status,u:Date.now()};localStorage.setItem('w15-stats',JSON.stringify(st))}catch(e){}
+ return o}
+function stepTime(PS,i,j){const s=PS.days[i].row[j],rec=`⏱ about ${fmtMin(s.rec)}`;
+ if(!s.rec)return `<small class="est"><span class="ok">✓ done — all words already known</span></small>`;
+ if(s.done&&s.sp>0)return `<small class="est"><span class="ok">✓ done · you: ${fmtMin(s.sp)}</span> · ${rec}</small>`;
+ const you=s.sp?` · you: ${s.sp} min`:'';
+ if(s.warn)return `<small class="est">${rec}${you} · <b class="late">!! ${s.left} min left</b></small>`;
+ if(PS.days[i].isT&&s.sp)return `<small class="est">${rec}${you} · <b class="left">${s.left} min left</b></small>`;
+ return `<small class="est">${rec}${you}</small>`}
+function dayHead(PS,i){const D=PS.days[i],rec=D.row.reduce((a,s)=>a+s.rec,0),cr=D.row.reduce((a,s)=>a+Math.min(s.sp,s.rec),0),pc=rec?Math.round(cr/rec*100):0;
+ const extra=D.isT&&PS.catchMin?` + ${fmtMin(PS.catchMin)} catch-up`:'';
+ return `<span class="daytot">⏱ about ${fmtMin(rec)}${extra}</span>${(D.past||D.isT)&&cr?`<span class="daypc ${pc>=100?'ok':D.past?'bad':''}">${pc}% done</span>`:''}`}
+function catchUp(PS,i){if(!PS.days[i].isT||!PS.catchUp.length)return'';
+ return `<div class="catch"><b>!! Catch up first — ${fmtMin(PS.catchMin)} left from earlier days</b>${PS.catchUp.map(s=>`<div class="step catchstep"><span>${esc(s.t)}<small class="est">recommended ${fmtMin(s.rec)} · you: ${s.sp} min · <b class="late">!! ${s.left} min left</b></small></span><button class="btn sm" data-go="${s.go}">Open</button></div>`).join('')}</div>`}
+function progCard(PS){
+ const tt=TDAY[dayKey()]||0;let wk=0;for(let k=0;k<7;k++)wk+=TDAY[dayKey(Date.now()-k*864e5)]||0;
+ const st={good:['On track','You are keeping up with the plan. Keep going!'],warn:['A bit behind',`Catch up ${fmtMin(PS.catchMin)} from earlier days.`],bad:['Behind',`You have ${fmtMin(PS.catchMin)} to catch up. Start with the !! steps today.`],wait:['Not started yet','Your plan starts soon.']}[PS.status];
+ const rate=PS.rate==null?'—':Math.round(PS.rate*100)+'%';
+ return `<section class="prog ${PS.status}"><div class="prog-top"><h3>My progress</h3><span class="pstat ${PS.status}">${st[0]}</span></div>
+ <div class="pgrid"><div><b>${rate}</b><span>progress rate<br><small>time done ÷ time planned until today</small></span></div><div><b>${Math.round(PS.overall*100)}%</b><span>of the whole plan</span></div><div><b>${fmtMin2(tt)}</b><span>studied today</span></div><div><b>${fmtMin2(wk)}</b><span>last 7 days</span></div></div>
+ <i class="bar2 pbar"><i style="width:${Math.min(100,Math.round(PS.overall*100))}%"></i></i><p class="tip">${st[1]} Time counts only while you use the app (it pauses after 90 seconds without activity).</p></section>`}
+const fmtMin2=s=>{const m=Math.floor(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
+
+/* ---------- "I already know this word" ---------- */
+function knowBtn(h,done){
+ if(isKnown(h))return `<div class="knowrow known"><span>✓ You marked this word as known — no need to write it.</span><button type="button" class="linkbtn" data-unknow="${esc(h)}">Undo</button></div>`;
+ if(done)return'';
+ return `<div class="knowrow"><button type="button" class="btn sm alt" data-know="${esc(h)}">✓ I already know this word — skip writing</button></div>`}
+document.addEventListener('click',e=>{
+ const k=e.target.closest&&e.target.closest('[data-know],[data-unknow]');if(!k||view!='write')return;
+ const h=k.dataset.know||k.dataset.unknow,p=prog[h]||{r:0,m:0,x:0};
+ if(k.dataset.know!=null){p.k=1;prog[h]=p;save();meter();
+  const P=pool(),nx=P.find(x=>!isDone(x.h));if(nx)cur=nx.h;
+  try{say('Marked as known. '+(nx?'Next word…':'All words in this list are done!'),'ok')}catch(x){}}
+ else{delete p.k;prog[h]=p;save();meter();cur=h}
+ tok++;render()});
+
+/* ---------- plan step bar: finish a part from the plan, then go to the next one ---------- */
+let PSTEP=null,pbConfirm=false;
+try{PSTEP=JSON.parse(localStorage.getItem('w15-pstep'))||null}catch(e){}
+const planKeyOf=s=>s=='L'?'#plan2':'#plan'+s;
+function planList(){
+ if(SUBJ=='L')return PLAN.flatMap((d,i)=>d.items.map((it,j)=>({pk:i+'.'+j,go:it[0],t:it[1]})));
+ return planX().flatMap((d,i)=>d.items.map((x,j)=>({pk:i+'.'+j,go:x.go,t:x.t})))}
+const stepDone=(s,it)=>!!((prog[planKeyOf(s)]||{})[it.pk]);
+function setPstep(it){PSTEP=it?{s:SUBJ,pk:it.pk,go:it.go,t:it.t}:null;pbConfirm=false;try{PSTEP?localStorage.setItem('w15-pstep',JSON.stringify(PSTEP)):localStorage.removeItem('w15-pstep')}catch(e){}pbar()}
+// remember which plan step the student opened
+document.addEventListener('click',e=>{
+ if(view!='plan')return;const b=e.target.closest&&e.target.closest('[data-go]');if(!b||!$('main').contains(b))return;
+ const L=planList(),inp=b.closest('.step')&&b.closest('.step').querySelector('input[data-pk]');
+ const it=inp?L.find(x=>x.pk==inp.dataset.pk):(L.find(x=>x.go==b.dataset.go&&!stepDone(SUBJ,x))||L.find(x=>x.go==b.dataset.go));
+ if(it)setPstep(it)},true);
+function pbNext(){
+ const s=PSTEP.s,L=planList(),i=L.findIndex(x=>x.pk==PSTEP.pk);
+ const p=prog[planKeyOf(s)]||{};p[PSTEP.pk]=true;prog[planKeyOf(s)]=p;save();
+ const nx=L.slice(i+1).find(x=>!stepDone(s,x))||L.slice(0,Math.max(0,i)).find(x=>!stepDone(s,x));
+ if(!nx){setPstep(null);setView('plan');render();try{say('Every step of your plan is done — well done! 🎉','ok')}catch(x){}return}
+ setPstep(nx);qz=null;mk=null;(s=='L'?go:goX)(nx.go)}
+function pbar(){
+ let bar=$('pbar');
+ const show=PSTEP&&PSTEP.s==SUBJ&&view!='plan'&&!document.documentElement.classList.contains('gated');
+ document.body.classList.toggle('pstep-on',!!show);
+ if(!show){if(bar)bar.hidden=true;return}
+ if(!bar){bar=document.createElement('div');bar.id='pbar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Plan step');document.body.appendChild(bar);
+  bar.addEventListener('click',e=>{const a=e.target.closest('[data-pb]');if(!a)return;const k=a.dataset.pb;
+   if(k=='x'){setPstep(null);return}
+   if(k=='plan'){setView('plan');render();pbar();return}
+   if(k=='keep'){pbConfirm=false;pbar();return}
+   if(k=='done'){const rec=pbRec(),sp=mins(stepSec(PSTEP.go,PSTEP.t));if(sp<rec&&!pbConfirm){pbConfirm=true;pbar();return}pbNext();return}})}
+ bar.hidden=false;
+ const rec=pbRec(),sp=mins(stepSec(PSTEP.go,PSTEP.t)),ok=sp>=rec,L=planList(),idx=L.findIndex(x=>x.pk==PSTEP.pk);
+ const doneAlready=stepDone(SUBJ,PSTEP);
+ if(window.matchMedia&&matchMedia('(max-width:600px)').matches){
+  /* phone: one small button above the notebook; the !! check opens as a small card above it */
+  bar.className='one'+(ok?' ok':'')+(pbConfirm?' warn':'');
+  bar.innerHTML=(pbConfirm?`<div class="pb-pop" role="alertdialog" aria-label="Next part"><b>!! You studied ${sp} of ${rec} min for this part.</b><span>Go to the next part anyway?</span><div class="pb-b"><button class="btn sm alt" data-pb="keep">Keep studying</button><button class="btn sm" data-pb="done">Yes, next →</button></div></div>`:'')+
+   `<div class="pb-one"><button type="button" class="pbx" data-pb="x" aria-label="Hide the next part button">✕</button><button type="button" class="pb-go" data-pb="done" style="--p:${rec?Math.min(100,Math.round(sp/rec*100)):100}" title="Done — next part (${rec?sp+' of '+rec+' min':'step '+(idx+1)+' of '+L.length})" aria-label="Done, go to the next part. Plan step ${idx+1} of ${L.length}${rec?`, you studied ${sp} of ${rec} minutes`:''}"><span class="pb-in"><span class="pb-ic" aria-hidden="true">${ok?'✓':'→'}</span><small>Next</small></span></button></div>`;
+  return}
+ if(pbConfirm){bar.className='warn';bar.innerHTML=`<div class="pb-t"><b>!! You studied ${sp} of ${rec} min for this part.</b><span>Mark it as done and go to the next part anyway?</span></div><div class="pb-b"><button class="btn sm alt" data-pb="keep">Keep studying</button><button class="btn sm" data-pb="done">Yes — next part →</button></div>`;return}
+ bar.className=ok?'ok':'';
+ bar.innerHTML=`<div class="pb-t"><small>Plan step ${idx+1} of ${L.length}${doneAlready?' · ✓ marked done':''} · <button type="button" class="linkbtn" data-pb="plan">see plan</button></small><b>${esc(PSTEP.t)}</b><span>⏱ you: ${sp} min / recommended ${rec} min ${ok?'<i class="okk">✓ time complete</i>':`<i class="lft">${rec-sp} min left</i>`}</span></div>
+ <div class="pb-b"><button class="btn sm" data-pb="done">✓ Done — next part →</button><button type="button" class="pbx" data-pb="x" aria-label="Hide the plan bar">✕</button></div>`}
+function pbRec(){const raw=estMin(PSTEP.go,PSTEP.t);return raw?Math.max(5,Math.round(raw/5)*5):0}
+setInterval(()=>{if(PSTEP&&!pbConfirm)pbar()},5000);
+document.addEventListener('click',()=>setTimeout(pbar,50));
+setTimeout(pbar,500);
+window.addEventListener('resize',()=>{clearTimeout(window.__pbrz);window.__pbrz=setTimeout(pbar,200)});
+
+/* ---------- show / hide pinyin and English on the study screens (floating switch, tap blurred text to peek) ---------- */
+let SHOW={py:1,en:1};try{SHOW=Object.assign(SHOW,JSON.parse(localStorage.getItem('w15-show'))||{})}catch(e){}
+const SF_VIEWS=['lib','dlg','speak'];
+const EYE='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 5c5 0 9 4.5 10 7-1 2.5-5 7-10 7S3 14.5 2 12c1-2.5 5-7 10-7zm0 2.5A4.5 4.5 0 1 0 12 16.5 4.5 4.5 0 0 0 12 7.5zm0 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg>';
+const EYEOFF='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3.3 2 22 20.7 20.7 22l-3.2-3.2A11 11 0 0 1 12 19c-5 0-9-4.5-10-7a14 14 0 0 1 4.1-5.2L2 3.3 3.3 2zm4.2 6.2A12 12 0 0 0 4.2 12C5.3 14.3 8.4 17 12 17c1.2 0 2.3-.3 3.4-.7l-2-2A2.5 2.5 0 0 1 9.7 10.6l-2.2-2.4zM12 5c5 0 9 4.5 10 7-.5 1.2-1.6 2.9-3.2 4.3l-1.4-1.4A11 11 0 0 0 19.8 12C18.7 9.7 15.6 7 12 7c-.7 0-1.4.1-2 .3L8.4 5.7C9.5 5.3 10.7 5 12 5z"/></svg>';
+function showApply(){const r=document.documentElement;r.classList.toggle('hide-py',!SHOW.py);r.classList.toggle('hide-en',!SHOW.en);
+ document.querySelectorAll('.peek').forEach(x=>x.classList.remove('peek'));
+ document.querySelectorAll('#showfab [data-show]').forEach(b=>{const hid=!SHOW[b.dataset.show];b.setAttribute('aria-checked',String(hid));b.querySelector('.sf-ic').innerHTML=hid?EYEOFF:EYE})}
+function showToggle(k){SHOW[k]=SHOW[k]?0:1;try{localStorage.setItem('w15-show',JSON.stringify(SHOW))}catch(x){}showApply();
+ if(!SHOW[k]){const t=$('sftip');if(t){t.textContent=(k=='py'?'Pinyin':'English')+' hidden — tap any blurred line to peek';t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}}}
+(function(){const g=document.createElement('div');g.id='showfab';g.setAttribute('role','group');g.setAttribute('aria-label','Hide pinyin or English to practise memorising');
+ g.innerHTML='<span class="sf-lab">Hide</span><button type="button" role="switch" data-show="py" aria-checked="false" title="Hide pinyin (P)"><span class="sf-ic"></span><span class="sf-t">Pinyin</span></button><button type="button" role="switch" data-show="en" aria-checked="false" title="Hide English (E)"><span class="sf-ic"></span><span class="sf-t">English</span></button><span id="sftip" role="status"></span>';
+ document.body.appendChild(g);g.addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(b)showToggle(b.dataset.show)});
+ let lastV='';setInterval(()=>{const on=SF_VIEWS.includes(view)&&!document.documentElement.classList.contains('gated');if(on+view!==lastV){lastV=on+view;g.hidden=!on}},300);
+ document.addEventListener('keydown',e=>{if(!SF_VIEWS.includes(view)||e.ctrlKey||e.metaKey||e.altKey||(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')))return;
+  if(e.key=='p'||e.key=='P')showToggle('py');else if(e.key=='e'||e.key=='E')showToggle('en')});
+ showApply()})();
+document.addEventListener('click',e=>{const r=document.documentElement;if(!r.classList.contains('hide-py')&&!r.classList.contains('hide-en'))return;
+ const x=e.target.closest&&e.target.closest('.sp,.py2,.se,.we');if(!x||x.classList.contains('peek'))return;
+ const isPy=x.classList.contains('sp')||x.classList.contains('py2');if(isPy?SHOW.py:SHOW.en)return;
+ x.classList.add('peek');e.stopPropagation();e.preventDefault()},true);
+
+/* ---------- pinyin of each character (for the writing boxes) ---------- */
+function pySyl(word,p){const n=[...word].length;p=String(p||'').trim();
+ const toks=p.split(/[\s\-·]+/).filter(Boolean);if(toks.length==n)return toks;
+ if(NBSYL){const c=p.replace(/[\s\-·]+/g,"'").replace(/[^A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüÜ'1-5]/g,'');const sy=nbParse(c);
+  if(sy&&sy.length==n)return sy.map(x=>c.slice(x.s,x.e).replace(/'/g,''))}
+ return [...word].map(ch=>(PYM[ch]||[''])[0])}
+function bxPyShow(){document.querySelectorAll('#bx .bxpy.hid').forEach(x=>{x.classList.remove('hid');x.textContent=x.dataset.py})}
+setTimeout(()=>nbLoad().then(bxRefresh),1500); // the syllable list makes the split exact — update labels in place (a redraw would cut the audio)
+
+/* ---------- meaning of each character (CC-CEDICT) for the writing boxes ---------- */
+let CHARS={};
+fetch('chars.json').then(r=>r.ok?r.json():{}).then(d=>{CHARS=d||{};bxRefresh()}).catch(()=>{});
+function charMeans(w){const cs=[...w.h];if(cs.length==1)return[w.e];return CHARS[w.h]||cs.map(()=>'')}
+
+// refresh the pinyin / meaning labels above the writing boxes without redrawing (keeps the sound playing)
+function bxRefresh(){if(view!='write')return;const w=W.find(x=>x.h==cur);if(!w)return;
+ const py=pySyl(w.h,w.p),me=charMeans(w);
+ document.querySelectorAll('#bx .bx').forEach((b,i)=>{const p=b.querySelector('.bxpy');if(p){p.dataset.py=py[i]||'';p.textContent=py[i]||''}const m=b.querySelector('.bxen');if(m)m.textContent=me[i]||''})}
+// download the word audio in the background so the first sound is not late
+setTimeout(()=>{try{loadB('w',VOICE).then(()=>loadB('ws',VOICE)).then(()=>loadB('s',VOICE))}catch(e){}},1200);
+
+/* ---------- vocabulary tracker: memorized + Hanzi writing, per word and per lesson ---------- */
+let TRF='all',TRQ='';
+const isMem=h=>!!(prog[h]&&prog[h].v);
+const MEM_OFF='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',MEM_ON='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".25"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function memBtn(h,small){const on=isMem(h);return `<button type="button" class="memb${small?' sm':''}" data-mem="${esc(h)}" aria-pressed="${on}" title="${on?'Memorized — tap to unmark':'Mark as memorized'}">${on?MEM_ON:MEM_OFF}<span>${on?'Memorized':'Memorize'}</span></button>`}
+function setMem(h,on){const p=prog[h]||{r:0,m:0,x:0};if(on){p.v=Date.now();delete p.va}else{delete p.v;delete p.va}prog[h]=p;save()}
+function ring(pc,label,sub,cls){const r=34,c=2*Math.PI*r,off=c*(1-pc);
+ return `<div class="ring ${cls}"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" class="rb"/><circle cx="42" cy="42" r="${r}" class="rf" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg><b>${Math.round(pc*100)}%</b><div><strong>${label}</strong><span>${sub}</span></div></div>`}
+function trWords(){const seen=new Set(),wr=new Set(W.map(w=>w.h));return LIB.filter(w=>w&&w.h&&w.l).map(w=>({l:w.l,h:w.h,p:w.p||'',e:w.e||'',c:w.c,wr:wr.has(w.h)})).filter(w=>{const k=w.l+'|'+w.h;if(seen.has(k))return false;seen.add(k);return true})}
+function renderTrack(){
+ const all=trWords(),uniq=[...new Set(all.map(w=>w.h))],N=uniq.length,WR=[...new Set(all.filter(w=>w.wr).map(w=>w.h))],NW=WR.length;
+ const mem=uniq.filter(isMem).length,wr=WR.filter(h=>isDone(h)).length,both=uniq.filter(h=>isMem(h)&&(!WR.includes(h)||isDone(h))).length;
+ const ls=LS(),per=ls.map(l=>{const P=all.filter(w=>w.l==l),Q=P.filter(w=>w.wr);return{l,n:P.length,nw:Q.length,m:P.filter(w=>isMem(w.h)).length,d:Q.filter(w=>isDone(w.h)).length}});
+ const flt={all:['All',()=>true],todo:['To memorize',w=>!isMem(w.h)],mem:['Memorized',w=>isMem(w.h)],wtodo:['Writing to do',w=>w.wr&&!isDone(w.h)],wdone:['Writing done',w=>w.wr&&isDone(w.h)]};
+ const q=TRQ.trim().toLowerCase(),norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ const list=all.filter(w=>(!lesson||w.l==lesson)&&flt[TRF][1](w)&&(!q||w.h.includes(TRQ.trim())||norm(w.p).includes(norm(q))||w.e.toLowerCase().includes(q)));
+ const CATN={pic:'Picture word',ex:'Example character',name:'Name',cls:'Classroom phrase',num:'Number',extra:'Text word'};
+ const row=w=>{const r=reps(w.h),T=tgt(w.h),kn=isKnown(w.h),dn=w.wr&&isDone(w.h),pc=dn?100:Math.round(r/T*100);
+  return `<div class="trow${isMem(w.h)?' is-mem':''}${dn?' is-wr':''}" data-h="${esc(w.h)}"><button class="ib" data-say="${esc(w.h)}" aria-label="Listen to ${esc(w.h)}">▶</button>
+  <div class="tw"><span class="zh">${esc(w.h)}</span><span class="py2">${esc(w.p)}</span><span class="we">${esc(w.e)}</span></div>
+  <div class="tst">${memBtn(w.h)}<div class="twr" title="Hanzi writing">${!w.wr?`<span class="tcat">${CATN[w.c]||'Recognise only'}</span>`:dn?`<span class="okt2">✓ ${kn?'known':'written'}</span>`:`<i class="bar2"><i style="width:${pc}%"></i></i><small>${r}/${T}</small>`}</div>
+  ${w.wr?`<button class="ib alt" data-trw="${esc(w.h)}" data-l="${w.l}" aria-label="Write ${esc(w.h)}">✎</button>`:'<span class="ibph"></span>'}</div></div>`};
+ const groups=lesson?[lesson]:ls;
+ $('main').innerHTML=`<section class="hero trhero"><div><p class="eyebrow">Tracker · 词汇追踪 · ${esc(SUBJ_INFO[SUBJ].e)}</p><h2>Your vocabulary</h2>
+  <div class="rings">${ring(N?mem/N:0,'Memorized',`${mem} of ${N} words`,'r1')}${ring(NW?wr/NW:0,'Hanzi writing',`${wr} of ${NW} mastered`,'r2')}${ring(N?both/N:0,'Fully learned',`${both} of ${N} — both done`,'r3')}</div>
+  <p class="tip">Tap <b>Memorize</b> when you know a word's meaning and pinyin by heart. Words you get right in a lesson check are marked for you. Writing fills up as you practise in Write.</p></div></section>
+ <section class="panel"><h3 style="margin-top:0">By lesson</h3><div class="trl">${per.map(x=>`<button class="trlc${lesson==x.l?' on':''}" data-trl="${x.l}"><b>${SUBJ=='C'?LN(x.l):'Lesson '+x.l}</b><span class="zh">${esc((TITLES[x.l]||[''])[0])}</span>
+  <div class="mini"><span>Memorized</span><i class="bar2 b1"><i style="width:${x.n?x.m/x.n*100:0}%"></i></i><small>${x.m}/${x.n}</small></div>
+  <div class="mini"><span>Writing</span><i class="bar2 b2"><i style="width:${x.nw?x.d/x.nw*100:0}%"></i></i><small>${x.d}/${x.nw}</small></div></button>`).join('')}</div></section>
+ <section class="panel trlist"><div class="trtools"><div class="seg" role="group" aria-label="Show">${Object.entries(flt).map(([k,v])=>`<button data-trf="${k}" aria-pressed="${TRF==k}">${v[0]}</button>`).join('')}</div>
+  <input type="search" id="trq" placeholder="Search Hanzi, pinyin or English" value="${esc(TRQ)}" aria-label="Search words"></div>
+  <div class="trbulk"><span>${list.length} word${list.length==1?'':'s'}${lesson?' · '+(SUBJ=='C'?LN(lesson):'Lesson '+lesson):''}</span>${list.some(w=>!isMem(w.h))?`<button class="linkbtn" id="trall">Mark all ${list.filter(w=>!isMem(w.h)).length} shown as memorized</button>`:''}</div>
+  ${groups.map(l=>{const L=list.filter(w=>w.l==l);return L.length?`<h4 class="trg">${SUBJ=='C'?LN(l):'Lesson '+l} <span class="zh">${esc((TITLES[l]||[''])[0])}</span></h4>${L.map(row).join('')}`:''}).join('')||'<p class="empty">No words match.</p>'}</section>`;
+ const m=$('main');
+ m.querySelectorAll('[data-trf]').forEach(b=>b.onclick=()=>{TRF=b.dataset.trf;renderKeep()});
+ m.querySelectorAll('[data-trl]').forEach(b=>b.onclick=()=>{lesson=lesson==+b.dataset.trl?0:+b.dataset.trl;chips();renderKeep()});
+ const qi=$('trq');qi.oninput=()=>{TRQ=qi.value;renderKeep();const n=$('trq');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+ m.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say));
+ m.querySelectorAll('[data-trw]').forEach(b=>b.onclick=()=>{setView('write');lesson=+b.dataset.l;queue=null;cur=b.dataset.trw;render()});
+ if($('trall'))$('trall').onclick=()=>{const L=list.filter(w=>!isMem(w.h));if(!confirm(`Mark ${L.length} word${L.length==1?'':'s'} as memorized?`))return;L.forEach(w=>setMem(w.h,true));renderKeep()};
+}
+function renderKeep(){const y=window.scrollY;renderTrack();window.scrollTo(0,y)}
+// memorized toggle (tracker rows and Library cards): update without jumping to the top
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mem]');if(!b)return;e.stopPropagation();e.preventDefault();
+ const h=b.dataset.mem,on=!isMem(h);setMem(h,on);
+ if(view=='track'){renderKeep();return}
+ document.querySelectorAll('[data-mem]').forEach(x=>{if(x.dataset.mem===h)x.outerHTML=memBtn(h,x.classList.contains('sm'))})},true);
+NB_VIEW.track='Tracker';SF_VIEWS.push('track');
+
+/* ---------- phone writing: one big box at a time ---------- */
+const bxOne=n=>n>1&&window.matchMedia&&matchMedia('(max-width:600px)').matches;
+let BXN=0,BXDONE=[];
+function bxSetup(n){const box=$('bx');if(!box)return;let st=$('bxsteps');BXN=n;BXDONE=new Array(n).fill(false);
+ if(!bxOne(n)){box.classList.remove('one');if(st)st.remove();return}
+ box.classList.add('one');
+ if(!st){st=document.createElement('div');st.id='bxsteps';st.setAttribute('role','tablist');st.setAttribute('aria-label','Characters');box.parentNode.insertBefore(st,box);
+  st.addEventListener('click',e=>{const b=e.target.closest('[data-bxi]');if(b)bxShow(+b.dataset.bxi)})}
+ bxShow(0)}
+function bxShow(i){const box=$('bx');if(!box||!box.classList.contains('one'))return;const bs=box.querySelectorAll('.bx');
+ bs.forEach((b,k)=>b.classList.toggle('cur',k==i));
+ const st=$('bxsteps');if(st)st.innerHTML=`<span class="bxlab">Character ${i+1} of ${BXN}</span>`+[...bs].map((b,k)=>{const py=b.querySelector('.bxpy');const lab=py&&!py.classList.contains('hid')?py.textContent:'';return `<button type="button" role="tab" data-bxi="${k}" aria-selected="${k==i}" class="${BXDONE[k]?'done':''}">${BXDONE[k]?'✓':k+1}${lab?`<small>${esc(lab)}</small>`:''}</button>`}).join('')}
+function bxDone(i){BXDONE[i]=true;const box=$('bx');if(!box||!box.classList.contains('one'))return;
+ const nx=BXDONE.findIndex(d=>!d);setTimeout(()=>bxShow(nx<0?i:nx),nx<0?0:450)}
+
+/* pinyin spacing hint: show the right answer with one space per syllable, using the student's own style (marks or numbers) */
+function SPACE_MSG(w){const v=($('pin')&&$('pin').value)||'';const num=/[1-5]/.test(v);
+ let ex=pySyl(w.h,w.p);if(num){ex=ex.map(s=>{const m={'ā':'a1','á':'a2','ǎ':'a3','à':'a4','ē':'e1','é':'e2','ě':'e3','è':'e4','ī':'i1','í':'i2','ǐ':'i3','ì':'i4','ō':'o1','ó':'o2','ǒ':'o3','ò':'o4','ū':'u1','ú':'u2','ǔ':'u3','ù':'u4','ǖ':'v1','ǘ':'v2','ǚ':'v3','ǜ':'v4'};let t='';let base='';for(const c of s.toLowerCase()){if(m[c]){base+=m[c][0];t=m[c][1]}else base+=c}return base+(t||'')})}
+ return `Almost! Put a space between each syllable: ${ex.join(' ')}`}
+
+/* ---------- stroke-order numbers at the start of each stroke (shown with the guide) ---------- */
+function strokeNums(d,med,size){
+ const pad=Math.round(size*.07),sc=(size-2*pad)/1024,fs=Math.max(9,Math.round(size*.05)),X=x=>pad+x*sc,Y=y=>pad+(900-y)*sc;
+ const pts=[];
+ const svg=med.map((m,i)=>{
+  // start of the stroke and the direction it goes
+  const [x0,y0]=m[0],[x1,y1]=m[Math.min(m.length-1,2)]||m[0];let dx=x1-x0,dy=y1-y0;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
+  // put the number just before the start, a little to the side — next to the stroke, not on it
+  let nx=x0-dx*95-dy*35,ny=y0-dy*95+dx*35;
+  let x=X(nx),y=Y(ny);
+  for(const q of pts){if(Math.hypot(q[0]-x,q[1]-y)<fs*1.1){x+=fs*.9;y-=fs*.3}}
+  x=Math.min(size-fs*.6,Math.max(fs*.6,x));y=Math.min(size-fs*.5,Math.max(fs*.9,y));pts.push([x,y]);
+  return `<text class="sn" data-sn="${i}" x="${x.toFixed(1)}" y="${(y+fs*.35).toFixed(1)}" font-size="${fs}">${i+1}</text>`}).join('');
+ const o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('class','snum');o.setAttribute('width',size);o.setAttribute('height',size);o.setAttribute('aria-hidden','true');o.innerHTML=svg;
+ d.style.position='relative';d.appendChild(o)}
+function strokeDone(xi,k){const b=document.querySelectorAll('#bx .bx')[xi];if(!b)return;const g=b.querySelector(`.snum [data-sn="${k}"]`);if(g)g.classList.add('done')}
+
+/* ---------- phone layout: bottom tab bar + "More" sheet ---------- */
+(function(){
+ const IC={plan:'<path d="M7 3v2M17 3v2M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm3 7h3m-3 4h6"/>',
+  lib:'<path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 4.5l3.8 1 -3.6 15 -3.8-1z"/>',
+  write:'<path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/>',
+  track:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  quiz:'<path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.6V14M12 18h.01M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20z"/>',
+  dlg:'<path d="M4 5h11v8H8l-4 3V5zM15 9h5v9l-3-2h-6v-3"/>',
+  speak:'<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  mock:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',
+  weak:'<path d="M12 3l10 18H2L12 3zM12 10v5M12 18h.01"/>',
+  cal:'<path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4"/>'};
+ const ico=k=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+ const MAIN=[['plan','Plan'],['lib','Library'],['write','Write'],['track','Tracker']];
+ const MORE=[['quiz','Quizzes','Lesson checks and quick quizzes'],['dlg','Dialogues','Listen to real conversations'],['speak','Speak','Repeat after the teacher'],['mock','Mock exam','Practise the real exam'],['weak','Weak areas','What to revise first'],['cal','Calendar','All exam dates']];
+ const go=v=>{const b=document.querySelector(`nav [data-v="${v}"]`);if(b)b.click()};
+ const bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Sections');
+ bar.innerHTML=MAIN.map(([v,l])=>`<button type="button" data-tv="${v}">${ico(v)}<span>${l}</span></button>`).join('')+`<button type="button" data-tv="more" aria-haspopup="dialog">${ico('more')}<span>More</span></button>`;
+ document.body.appendChild(bar);
+ const sh=document.createElement('div');sh.id='moresheet';sh.hidden=true;sh.setAttribute('role','dialog');sh.setAttribute('aria-label','More sections');
+ document.body.appendChild(sh);
+ function openMore(){
+  const vb=document.querySelector('[data-voice][aria-pressed="true"]'),sb=document.querySelector('[data-speed][aria-pressed="true"]');
+  sh.innerHTML=`<div class="ms-back" data-ms="close"></div><div class="ms-card"><div class="ms-grip"></div><h3>More</h3>
+  <button type="button" class="ms-ai" data-ms="ai"><span class="ms-ai-ic" aria-hidden="true">💬</span><span><b>Ask the assistant</b><small>How do I…? Ask anything about the app or your Chinese study</small></span></button>
+  <div class="ms-grid">${MORE.filter(([v])=>{const b=document.querySelector(`nav [data-v="${v}"]`);return b&&!b.hidden}).map(([v,l,d])=>`<button type="button" data-ms="${v}" class="${view==v?'on':''}">${ico(v)}<b>${l}</b><small>${d}</small></button>`).join('')}</div>
+  <h4>Sound</h4><div class="ms-set"><span>Voice</span><div class="ms-seg"><button data-ms="voice:f" aria-pressed="${vb&&vb.dataset.voice=='f'}">Female</button><button data-ms="voice:m" aria-pressed="${vb&&vb.dataset.voice=='m'}">Male</button></div></div>
+  <div class="ms-set"><span>Speed</span><div class="ms-seg"><button data-ms="speed:0" aria-pressed="${sb&&sb.dataset.speed=='0'}">Normal</button><button data-ms="speed:1" aria-pressed="${sb&&sb.dataset.speed=='1'}">Slow</button></div></div>
+  <button class="btn alt ms-close" data-ms="close">Close</button></div>`;
+  sh.hidden=false;document.documentElement.classList.add('ms-open')}
+ function closeMore(){sh.hidden=true;document.documentElement.classList.remove('ms-open')}
+ bar.addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;const v=b.dataset.tv;if(v=='more'){sh.hidden?openMore():closeMore();return}closeMore();go(v)});
+ sh.addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(!b)return;const a=b.dataset.ms;
+  if(a=='close'){closeMore();return}
+  if(a=='ai'){closeMore();aiOpen();return}
+  if(a.startsWith('voice:')){const x=document.querySelector(`[data-voice="${a.slice(6)}"]`);if(x)x.click();openMore();return}
+  if(a.startsWith('speed:')){const x=document.querySelector(`[data-speed="${a.slice(6)}"]`);if(x)x.click();openMore();return}
+  closeMore();go(a)});
+ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!sh.hidden)closeMore()});
+ let last='';setInterval(()=>{const k=view+'|'+SUBJ;if(k===last)return;last=k;const inMain=MAIN.some(([v])=>v==view);
+  bar.querySelectorAll('[data-tv]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tv==view||(b.dataset.tv=='more'&&!inMain))))},250);
+ // the textbook note: one short line on phones, can be closed
+ const rn=document.querySelector('.refnote .wrap');
+ if(rn){let off=false;try{off=localStorage.getItem('w15-refnote')=='0'}catch(e){}
+  const x=document.createElement('button');x.type='button';x.className='rnx';x.setAttribute('aria-label','Hide this note');x.textContent='✕';
+  x.onclick=()=>{document.querySelector('.refnote').classList.add('closed');try{localStorage.setItem('w15-refnote','0')}catch(e){}};rn.appendChild(x);
+  if(off)document.querySelector('.refnote').classList.add('closed')}
+})();
+
+/* ---------- lesson check: save after every word, resume later, tick the plan step when finished ---------- */
+const LCRUN='w15-lcrun';
+function lcGet(){try{return JSON.parse(localStorage.getItem(LCRUN)||'null')}catch(e){return null}}
+function lcClear(){try{localStorage.removeItem(LCRUN)}catch(e){}}
+function lcStore(){if(!qz||!qz.lc)return;try{localStorage.setItem(LCRUN,JSON.stringify({s:SUBJ,l:qz.lc,list:qz.list.map(w=>[w.h,w.e]),res:qz.res.map(r=>({h:r.w.h,e:r.w.e,ok:r.ok,hok:r.hok,pok:r.pok,mh:r.mh})),at:Date.now()}))}catch(e){}}
+function lcW(l,h,e){return W.find(w=>w.l==l&&w.h==h&&w.e==e)||W.find(w=>w.l==l&&w.h==h)||W.find(w=>w.h==h)}
+/* called after each answered word: keep the run, and mark a remembered word as memorized right away */
+function lcSave(w,ok){if(ok){const p=prog[w.h]||{r:0,m:0,x:0};if(!p.v){p.v=Date.now();p.va=1}prog[w.h]=p;save()}lcStore()}
+/* a check left halfway: ask to continue or start again */
+function lcAsk(l){const r=lcGet();if(!r||r.s!==SUBJ||r.l!=l||!r.res||!r.res.length||r.res.length>=r.list.length)return false;
+ const ok=r.res.filter(x=>x.ok).length,n=r.list.length,done=r.res.length;
+ $('main').innerHTML=`<div class="q panel lcres"><h2>${LN(l)} lesson check</h2><p>You stopped at <b>word ${done+1} of ${n}</b>. Your ${done} answer${done==1?' is':'s are'} saved (${ok} remembered).</p><div class="prog"><i style="width:${done/n*100}%"></i></div><div class="row" style="margin-top:14px"><button class="btn" id="lcgo">Continue from word ${done+1}</button><button class="btn alt" id="lcnew">Start again</button></div></div>`;
+ $('lcgo').onclick=()=>{const list=r.list.map(([h,e])=>lcW(l,h,e)).filter(Boolean);if(list.length!==r.list.length){lcClear();startLC(l,true);return}
+  qz={lc:l,list,i:r.res.length,res:r.res.map(x=>({w:lcW(l,x.h,x.e),ok:x.ok,hok:x.hok,pok:x.pok,mh:x.mh}))};tok++;chips();renderLC()};
+ $('lcnew').onclick=()=>{lcClear();startLC(l,true)};
+ return true}
+/* finishing the check ticks every plan step that is this lesson's check */
+function lcPlanDone(l){try{const key=SUBJ+':lc:'+l,L=planList(),pk=planKeyOf(SUBJ),p=prog[pk]||{};let n=0;
+ L.forEach(it=>{if(stepKeys(it.go,it.t).includes(key)&&!p[it.pk]){p[it.pk]=true;n++}});
+ if(n){prog[pk]=p;save()}return n}catch(e){return 0}}
+
+/* ---------- AI study assistant: Claude in the artifact, /api/chat on the website, the app guide when no AI is reachable ---------- */
+const AI_RULES=`You are the friendly assistant inside "中文 Exam prep", a revision app for JUFE elementary Chinese students preparing for their December exams.
+How to answer:
+- Be polite, warm and encouraging, and get to the point. Use simple, clear English (students are not native English speakers). If the student writes in another language (French, Arabic, Chinese…), answer in that language.
+- Keep answers short: 1–5 sentences, or a short list of steps. Use "- " for list items and **bold** only for button or section names.
+- For questions about the app (where something is, how to do something, what a feature does), use ONLY the APP GUIDE below. Give the exact steps (which tab or button to tap). If the guide does not cover it, say politely that you are not sure, and suggest the "How was this part?" feedback or the class committee on WeChat. Never invent buttons or features.
+- You may also help with Chinese study at HSK 1–2 level: meanings, pinyin and tones, simple grammar, example sentences, how to study and remember. Always write pinyin with tone marks next to Chinese, and the English meaning.
+- For exam rules, dates or content, the official textbooks and the teacher are the main reference; say so when it matters.
+- Politely decline requests that are not about this app or learning Chinese, and steer back to study.
+- Never ask for personal information.`;
+const AI_HIST='cai-hist';
+let AIM=[],AIbusy=false,AIsample,AIsampleTried=false;
+try{AIM=JSON.parse(sessionStorage.getItem(AI_HIST)||'[]').slice(-20)}catch(e){AIM=[]}
+const aiSaveHist=()=>{try{sessionStorage.setItem(AI_HIST,JSON.stringify(AIM.slice(-20)))}catch(e){}};
+const AI_SUGG=['How do I follow my plan?','How do I type pinyin correctly?','How does the lesson check work?','How do I use the notebook?','How can I hide pinyin to test myself?','What does 不客气 mean?'];
+const VIEWN={plan:'Plan',lib:'Library',write:'Write',track:'Tracker',quiz:'Quizzes / lesson check',dlg:'Dialogues',speak:'Speak',mock:'Mock exam',weak:'Weak areas',cal:'Calendar'};
+function aiCtx(){const S=SUBJ_INFO[SUBJ];return `Right now the student is in: subject ${S.n} ${S.e} (exam ${S.d.toDateString()}), section ${VIEWN[view]||view}${lesson?', lesson '+lesson:''}. Today is ${new Date().toDateString()}.`}
+/* safe little formatter: escape first, then **bold**, "- " lists and line breaks */
+function aiFmt(t){const lines=esc(String(t||'')).replace(/\*\*([^*\n]{1,120})\*\*/g,'<b>$1</b>').split('\n');let h='',ul=false;
+ for(const L of lines){const m=L.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)/);if(m){if(!ul){h+='<ul>';ul=true}h+='<li>'+m[1]+'</li>'}else{if(ul){h+='</ul>';ul=false}h+=L.trim()?'<p>'+L+'</p>':''}}
+ return h+(ul?'</ul>':'')}
+/* no AI reachable: answer from the app guide (best-matching section lines) */
+const AI_STOP=new Set('a an the to of in on at for and or is are am be do does did how can i my me you your it this that what where when which why with from about use using get make not no yes please app'.split(' '));
+function aiLocal(q){
+ const words=q.toLowerCase().replace(/[^a-z0-9一-鿿\s]/g,' ').split(/\s+/).filter(w=>w.length>1&&!AI_STOP.has(w)).map(w=>w.replace(/(ing|es|s)$/,''));
+ if(!words.length)return null;
+ let sec='',best=[];
+ HELP_GUIDE.split('\n').forEach(L=>{if(!L.trim())return;if(!L.startsWith('- ')){sec=L.trim();return}
+  const ll=L.toLowerCase(),hl=sec.toLowerCase();let sc=0;words.forEach(w=>{if(ll.includes(w))sc+=2;if(hl.includes(w))sc+=2});if(sc)best.push({sc,L,sec})});
+ best.sort((a,b)=>b.sc-a.sc);if(!best.length||best[0].sc<2)return null;
+ const pick=best.filter(b=>b.sec===best[0].sec&&b.sc>=2).slice(0,4);
+ return `From the app guide — **${pick[0].sec.replace(/\s*\(.*\)$/,'').toLowerCase().replace(/^./,c=>c.toUpperCase())}**:\n`+pick.map(b=>b.L).join('\n')}
+async function aiAsk(msgs){
+ // 1) inside the Claude artifact: ask Claude directly
+ if(window.claude&&window.claude.use){
+  if(!AIsampleTried){AIsampleTried=true;try{AIsample=await window.claude.use('sample')}catch(e){AIsample=null}}
+  if(AIsample){const sys=AI_RULES+'\n\nAPP GUIDE:\n'+HELP_GUIDE+'\n\n'+aiCtx();
+   const input=msgs.map((m,i)=>({role:m.r=='u'?'user':'assistant',content:i==0&&m.r=='u'?sys+'\n\nStudent question: '+m.t:m.t}));
+   if(input[0].role!='user')input.shift();
+   try{const r=await AIsample(input,{modelTier:'quick',cache:false});return {t:r.text}}catch(e){if(e&&e.code=='not_granted')AIsample=null;return {err:e&&e.code=='rate_limited'?'busy':'fail'}}}
+ }
+ // 2) on the website: our server (needs a log-in)
+ let tok=null;try{tok=localStorage.getItem('w15-tok')}catch(e){}
+ if(tok&&/^https?:$/.test(location.protocol)){
+  try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),35000);
+   const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+    body:JSON.stringify({token:tok,subject:SUBJ,view,lesson:lesson||0,messages:msgs.slice(-8).map(m=>({r:m.r,t:String(m.t).slice(0,1200)}))})});
+   clearTimeout(tm);const d=await r.json().catch(()=>({}));
+   if(r.ok&&d.text)return {t:d.text};
+   if(r.status==429)return {err:'limit',msg:d.error};if(r.status==401)return {err:'login'};return {err:'off'}}catch(e){return {err:'net'}}}
+ return {err:'off'}}
+function aiRender(){const box=$('ai-msgs');if(!box)return;
+ box.innerHTML=`<div class="ai-m a"><span class="ai-mini" aria-hidden="true">助</span><div class="ai-b"><p><b>你好 nǐ hǎo! 👋 I'm 小助 Xiǎo Zhù.</b></p><p>Ask me how to use any part of the app, or a question about your Chinese study. Here are some ideas:</p></div></div>`+
+  AIM.map(m=>`<div class="ai-m ${m.r=='u'?'u':'a'}${m.note?' note':''}">${m.r=='u'?'':'<span class="ai-mini" aria-hidden="true">助</span>'}<div class="ai-b">${m.r=='u'?'<p>'+esc(m.t)+'</p>':aiFmt(m.t)}</div></div>`).join('')+
+  (AIbusy?`<div class="ai-m a"><span class="ai-mini" aria-hidden="true">助</span><div class="ai-b ai-typing" aria-label="The assistant is typing"><i></i><i></i><i></i></div></div>`:'')+
+  (!AIM.length?`<div class="ai-sugg">${AI_SUGG.map(q=>`<button type="button" data-aiq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:'');
+ box.scrollTop=box.scrollHeight}
+async function aiSend(q){q=String(q||'').trim().slice(0,1000);if(!q||AIbusy)return;
+ AIM.push({r:'u',t:q});AIbusy=true;aiRender();
+ const res=await aiAsk(AIM.filter(m=>!m.note));AIbusy=false;
+ if(res.t){AIM.push({r:'a',t:res.t})}
+ else{const loc=aiLocal(q),why={limit:res.msg||'You asked a lot of questions today. Please try again later.',login:'Please log in again to use the AI assistant.',busy:'The assistant is busy right now. Please try again in a minute.',net:'No connection to the assistant right now.',fail:'Something went wrong. Please try again.',off:''}[res.err]||'';
+  AIM.push({r:'a',note:true,t:(why?why+'\n':'')+(loc||"I couldn't find that in the app guide. Try asking with other words, or use the **How was this part?** feedback to ask the class committee.")})}
+ aiSaveHist();aiRender()}
+function aiOpen(){let p=$('aipanel');
+ if(!p){p=document.createElement('div');p.id='aipanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','App assistant');
+  p.innerHTML=`<div class="ai-back" data-ai="close"></div><div class="ai-card"><div class="ai-head"><span class="ai-av" aria-hidden="true">助</span><div><b>小助 Xiǎo Zhù</b><small><i class="ai-dot"></i>Your study assistant · ask me anything</small></div><button type="button" class="ai-clear" data-ai="clear" title="New chat">New chat</button><button type="button" class="ai-x" data-ai="close" aria-label="Close">✕</button></div>
+  <div class="ai-msgs" id="ai-msgs" aria-live="polite"></div>
+  <form class="ai-in" id="ai-form"><textarea id="ai-q" rows="1" maxlength="1000" placeholder="Ask 小助 a question…" aria-label="Your question"></textarea><button class="btn" type="submit" aria-label="Send">Send</button></form>
+  <div class="ai-foot">Answers can be wrong — the official textbooks and your teacher are the main reference.</div></div>`;
+  document.body.appendChild(p);
+  p.addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(a){if(a.dataset.ai=='close')aiClose();else{AIM=[];aiSaveHist();aiRender()}return}
+   const s=e.target.closest('[data-aiq]');if(s)aiSend(s.dataset.aiq)});
+  $('ai-form').onsubmit=e=>{e.preventDefault();const t=$('ai-q');const v=t.value;t.value='';t.style.height='';aiSend(v)};
+  $('ai-q').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();$('ai-form').requestSubmit()}});
+  $('ai-q').addEventListener('input',e=>{const t=e.target;t.style.height='';t.style.height=Math.min(120,t.scrollHeight)+'px'});
+ }
+ p.hidden=false;document.documentElement.classList.add('ai-open');aiRender();setTimeout(()=>{const t=$('ai-q');if(t&&!matchMedia('(max-width:600px)').matches)t.focus()},50)}
+function aiClose(){const p=$('aipanel');if(p)p.hidden=true;document.documentElement.classList.remove('ai-open');const b=$('aifab');if(b&&b.getClientRects().length)b.focus()}
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('aipanel')&&!$('aipanel').hidden)aiClose()});
+(function(){if($('aifab'))return;
+ const b=document.createElement('button');b.type='button';b.id='aifab';b.setAttribute('aria-label','Ask 小助, the study assistant');
+ b.innerHTML='<span class="aif-av" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><i class="aif-ai">AI</i></span><span class="aif-tx"><b>Ask 小助</b><small>Your study assistant</small></span>';
+ b.onclick=()=>{hideHi();aiOpen()};document.body.appendChild(b);
+ // a friendly hello next to the button, the first few visits only
+ let n=0;try{n=+localStorage.getItem('cai-hi')||0}catch(e){}
+ let hi=null;function hideHi(){if(hi){hi.remove();hi=null}}
+ if(n<3)setTimeout(()=>{if(document.documentElement.classList.contains('gated')||!b.getClientRects().length)return;
+  try{localStorage.setItem('cai-hi',n+1)}catch(e){}
+  hi=document.createElement('div');hi.id='aihi';hi.setAttribute('role','status');
+  hi.innerHTML='<b>你好! 👋 Need help?</b><span>Ask me how to use the app, or anything about your Chinese.</span><button type="button" aria-label="Close">✕</button>';
+  hi.onclick=e=>{if(e.target.closest('button')){hideHi();return}hideHi();aiOpen()};document.body.appendChild(hi);setTimeout(hideHi,9000)},2500);
+ b.classList.add('aif-ring');setTimeout(()=>b.classList.remove('aif-ring'),6500);
+})();
+
+/* ---------- Library: sort by topic (fruit & vegetables, directions…) — topics are in src/data (field "k"), made by tools/data/categories.py ---------- */
+const TOPICS=[
+ ['gr','👋','Greetings & polite words','问候·礼貌'],['name','🪪','Names & introductions','名字·介绍'],['ppl','👨‍👩‍👧','People & family','人·家人'],
+ ['pro','🙋','Pronouns: I, you, this…','代词'],['q','❓','Question words','疑问词'],['num','🔢','Numbers','数字'],['mw','📏','Measure words & amounts','量词'],
+ ['mon','💰','Money & shopping','钱·购物'],['time','⏰','Time & dates','时间·日期'],['dir','🧭','Directions & positions','方向·方位'],['plc','🏙️','Places','地点'],
+ ['ctry','🌍','Countries & languages','国家·语言'],['fruit','🍎','Fruit & vegetables','水果·蔬菜'],['food','🍜','Food & drinks','食物·饮料'],['clo','👕','Clothes','衣服'],
+ ['obj','🎒','Things & objects','东西'],['trans','🚌','Transport & travel','交通·旅游'],['ani','🐼','Animals','动物'],['nat','🌦️','Weather & nature','天气·自然'],
+ ['body','❤️','Body, health & rest','身体·健康'],['hob','⚽','Hobbies & sports','爱好·运动'],['job','💼','Jobs & work','职业·工作'],['cls','🎓','Classroom & study','课堂·学习'],
+ ['adj','🎨','Describing words & colours','形容词·颜色'],['verb','🏃','Action words (verbs)','动词'],['gram','🔗','Grammar words','语法词'],['chars','✍️','Characters & strokes','汉字·笔画']];
+const TOPIC={};TOPICS.forEach(t=>TOPIC[t[0]]=t);
+var LIBBY='lesson',LIBT='',TQ=null,TP=null;
+try{LIBBY=localStorage.getItem('w15-libby')==='topic'?'topic':'lesson'}catch(e){}
+function libByBar(){return `<div class="libby" role="group" aria-label="Sort the words by"><span>Sort by</span><button type="button" data-libby="lesson" aria-pressed="${LIBBY=='lesson'}"><span aria-hidden="true">📖</span> Lesson</button><button type="button" data-libby="topic" aria-pressed="${LIBBY=='topic'}"><span aria-hidden="true">🗂️</span> Topic</button></div>`}
+function topicLib(ls,match,card){
+ const P=LIB.filter(w=>ls.includes(w.l)&&match(w)&&w.k),by={};P.forEach(w=>(by[w.k]=by[w.k]||[]).push(w));
+ const list=TOPICS.filter(t=>by[t[0]]);if(LIBT&&!by[LIBT])LIBT='';
+ let h=`<div class="tchips" role="group" aria-label="Choose a topic"><button type="button" class="tchip" data-tcat="" aria-pressed="${!LIBT}">All topics <b>${P.length}</b></button>${list.map(t=>`<button type="button" class="tchip" data-tcat="${t[0]}" aria-pressed="${LIBT==t[0]}"><span aria-hidden="true">${t[1]}</span> ${esc(t[2])} <b>${by[t[0]].length}</b></button>`).join('')}</div>`;
+ if(!list.length)return h+'<p class="tip" style="margin:18px 0">No words match your search.</p>';
+ for(const t of list){if(LIBT&&LIBT!=t[0])continue;
+  const G=by[t[0]],mem=G.filter(w=>isMem(w.h)).length,pct=Math.round(mem/G.length*100),wr=G.filter(w=>W.find(x=>x.h==w.h)).length,on=TP&&TP.k==t[0];
+  h+=`<section class="tsec" id="tsec-${t[0]}"><div class="thead"><span class="tic" aria-hidden="true">${t[1]}</span><div class="ttl"><h2>${esc(t[2])} <span class="zh">${t[3]}</span></h2><p class="tip">${G.length} word${G.length==1?'':'s'}${lesson?' · '+LN(lesson):''} · ${mem} memorized</p></div><div class="tring${pct==100?' full':''}" style="--p:${pct}" role="img" aria-label="${pct}% memorized"><span>${pct==100?'✓':pct+'%'}</span></div></div>
+  <div class="tact"><button type="button" class="btn sm${on?' on':''}" data-tplay="${t[0]}" aria-pressed="${!!on}">${on?'■ Stop':'▶ Listen to all'}</button>${wr?`<button type="button" class="btn sm alt" data-twr="${t[0]}">✍ Write these (${wr})</button>`:''}</div>
+  <div class="wgrid">${G.map(card).join('')}</div></section>`}
+ return h}
+function tMark(h,k){document.querySelectorAll('.wc2.playing').forEach(x=>x.classList.remove('playing'));if(!h)return;
+ const c=document.querySelector(`#tsec-${k} [data-w="${CSS.escape(h)}"]`);if(c){c.classList.add('playing');try{c.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}}
+function tWait(me){return new Promise(res=>{const t0=Date.now(),iv=setInterval(()=>{const a=AU.el,busy=(a&&!a.paused&&!a.ended)||(window.speechSynthesis&&speechSynthesis.speaking);
+ if(me.stop||(Date.now()-t0>450&&!busy)||Date.now()-t0>7000){clearInterval(iv);res()}},120)})}
+function tBtn(){document.querySelectorAll('[data-tplay]').forEach(b=>{const on=TP&&TP.k==b.dataset.tplay;b.textContent=on?'■ Stop':'▶ Listen to all';b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',!!on)})}
+/* play every word of a topic, one after another, highlighting the card */
+async function tPlayAll(k){if(TP){const same=TP.k==k;TP.stop=true;TP=null;tMark(null);tBtn();if(same)return}
+ const hs=[...document.querySelectorAll(`#tsec-${k} .wc2[data-w]`)].map(x=>x.dataset.w),me={k,stop:false,t:tok};TP=me;tBtn();
+ for(const h of hs){if(me.stop||me.t!==tok||view!='lib')break;tMark(h,k);await speak(h);await tWait(me);if(me.stop)break;await new Promise(r=>setTimeout(r,550))}
+ tMark(null);if(TP===me){TP=null;tBtn()}}
+/* writing practice with only the words of one topic */
+function tWrite(k){const sec=document.getElementById('tsec-'+k);if(!sec)return;
+ const hs=[...sec.querySelectorAll('.wc2[data-w]')].map(x=>x.dataset.w).filter(h=>W.find(x=>x.h==h));if(!hs.length)return;
+ if(TP){TP.stop=true;TP=null}queue=hs;TQ={q:queue,label:TOPIC[k][1]+' '+TOPIC[k][2]};cur=hs[0];setView('write');render()}
+function libTopicClick(e){const b=e.target.closest('[data-libby],[data-tcat],[data-tplay],[data-twr]');if(!b)return false;
+ if(b.dataset.libby){if(LIBBY!=b.dataset.libby){LIBBY=b.dataset.libby;try{localStorage.setItem('w15-libby',LIBBY)}catch(x){}if(TP){TP.stop=true;TP=null}renderLib()}return true}
+ if(b.dataset.tcat!==undefined){LIBT=b.dataset.tcat;if(TP&&LIBT&&TP.k!=LIBT){TP.stop=true;TP=null}const y=window.scrollY;renderLib();window.scrollTo(0,y);
+  const c=document.querySelector(`.tchip[data-tcat="${LIBT}"]`);if(c)try{c.scrollIntoView({block:'nearest',inline:'center'})}catch(x){}return true}
+ if(b.dataset.tplay){tPlayAll(b.dataset.tplay);return true}
+ if(b.dataset.twr){tWrite(b.dataset.twr);return true}
+ return false}
