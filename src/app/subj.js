@@ -554,7 +554,7 @@ async function nbSave(all){
 function nbOpen(){
  let p=$('nb');
  if(!p){p=document.createElement('section');p.id='nb';p.setAttribute('role','dialog');p.setAttribute('aria-label','Notebook');
-  p.innerHTML=`<div class="nbhead"><b>📓 Notebook</b><select id="nbsel" aria-label="Which note"></select><button type="button" class="nbx" id="nbclose" aria-label="Close notebook">✕</button></div>
+  p.innerHTML=`<div class="nbhead"><b>${emo('notebook')} Notebook</b><select id="nbsel" aria-label="Which note"></select><button type="button" class="nbx" id="nbclose" aria-label="Close notebook">✕</button></div>
   <div class="nbcand" id="nbcand" aria-live="polite"></div>
   <textarea id="nbta" spellcheck="false" autocapitalize="off" placeholder="Write your notes for this part…&#10;Type pinyin with tones (nǐ hǎo or ni3 hao3) to get Hanzi."></textarea>
   <div class="nbfoot"><label class="nbauto"><input type="checkbox" id="nbautoc"${nbAuto?' checked':''}> Pinyin → Hanzi</label><span id="nbsaved" class="nbsaved" role="status"></span></div>
@@ -861,7 +861,7 @@ function strokeDone(xi,k){const b=document.querySelectorAll('#bx .bx')[xi];if(!b
  function openMore(){
   const vb=document.querySelector('[data-voice][aria-pressed="true"]'),sb=document.querySelector('[data-speed][aria-pressed="true"]');
   sh.innerHTML=`<div class="ms-back" data-ms="close"></div><div class="ms-card"><div class="ms-grip"></div><h3>More</h3>
-  <button type="button" class="ms-ai" data-ms="ai"><span class="ms-ai-ic" aria-hidden="true">💬</span><span><b>Ask the assistant</b><small>How do I…? Ask anything about the app or your Chinese study</small></span></button>
+  <button type="button" class="ms-ai" data-ms="ai"><span class="ms-ai-ic" aria-hidden="true">${emo('speech-balloon')}</span><span><b>Ask the assistant</b><small>How do I…? Ask anything about the app or your Chinese study</small></span></button>
   <div class="ms-grid">${MORE.filter(([v])=>{const b=document.querySelector(`nav [data-v="${v}"]`);return b&&!b.hidden}).map(([v,l,d])=>`<button type="button" data-ms="${v}" class="${view==v?'on':''}">${ico(v)}<b>${l}</b><small>${d}</small></button>`).join('')}</div>
   <h4>Sound</h4><div class="ms-set"><span>Voice</span><div class="ms-seg"><button data-ms="voice:f" aria-pressed="${vb&&vb.dataset.voice=='f'}">Female</button><button data-ms="voice:m" aria-pressed="${vb&&vb.dataset.voice=='m'}">Male</button></div></div>
   <div class="ms-set"><span>Speed</span><div class="ms-seg"><button data-ms="speed:0" aria-pressed="${sb&&sb.dataset.speed=='0'}">Normal</button><button data-ms="speed:1" aria-pressed="${sb&&sb.dataset.speed=='1'}">Slow</button></div></div>
@@ -960,7 +960,7 @@ async function aiAsk(msgs){
    if(r.status==429)return {err:'limit',msg:d.error};if(r.status==401)return {err:'login'};return {err:'off'}}catch(e){return {err:'net'}}}
  return {err:'off'}}
 function aiRender(){const box=$('ai-msgs');if(!box)return;
- box.innerHTML=`<div class="ai-m a"><span class="ai-mini" aria-hidden="true">助</span><div class="ai-b"><p><b>你好 nǐ hǎo! 👋 I'm 小助 Xiǎo Zhù.</b></p><p>Ask me how to use any part of the app, or a question about your Chinese study. Here are some ideas:</p></div></div>`+
+ box.innerHTML=`<div class="ai-m a"><span class="ai-mini" aria-hidden="true">助</span><div class="ai-b"><p><b>你好 nǐ hǎo! ${emo('waving-hand')} I'm 小助 Xiǎo Zhù.</b></p><p>Ask me how to use any part of the app, or a question about your Chinese study. Here are some ideas:</p></div></div>`+
   AIM.map(m=>`<div class="ai-m ${m.r=='u'?'u':'a'}${m.note?' note':''}">${m.r=='u'?'':'<span class="ai-mini" aria-hidden="true">助</span>'}<div class="ai-b">${m.r=='u'?'<p>'+esc(m.t)+'</p>':aiFmt(m.t)}</div></div>`).join('')+
   (AIbusy?`<div class="ai-m a"><span class="ai-mini" aria-hidden="true">助</span><div class="ai-b ai-typing" aria-label="The assistant is typing"><i></i><i></i><i></i></div></div>`:'')+
   (!AIM.length?`<div class="ai-sugg">${AI_SUGG.map(q=>`<button type="button" data-aiq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:'');
@@ -998,32 +998,32 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('aipanel')&&!$('ai
  if(n<3)setTimeout(()=>{if(document.documentElement.classList.contains('gated')||!b.getClientRects().length)return;
   try{localStorage.setItem('cai-hi',n+1)}catch(e){}
   hi=document.createElement('div');hi.id='aihi';hi.setAttribute('role','status');
-  hi.innerHTML='<b>你好! 👋 Need help?</b><span>Ask me how to use the app, or anything about your Chinese.</span><button type="button" aria-label="Close">✕</button>';
+  hi.innerHTML='<b>你好! '+emo('waving-hand')+' Need help?</b><span>Ask me how to use the app, or anything about your Chinese.</span><button type="button" aria-label="Close">✕</button>';
   hi.onclick=e=>{if(e.target.closest('button')){hideHi();return}hideHi();aiOpen()};document.body.appendChild(hi);setTimeout(hideHi,9000)},2500);
  b.classList.add('aif-ring');setTimeout(()=>b.classList.remove('aif-ring'),6500);
 })();
 
 /* ---------- Library: sort by topic (fruit & vegetables, directions…) — topics are in src/data (field "k"), made by tools/data/categories.py ---------- */
 const TOPICS=[
- ['gr','👋','Greetings & polite words','问候·礼貌'],['name','🪪','Names & introductions','名字·介绍'],['ppl','👨‍👩‍👧','People & family','人·家人'],
- ['pro','🙋','Pronouns: I, you, this…','代词'],['q','❓','Question words','疑问词'],['num','🔢','Numbers','数字'],['mw','📏','Measure words & amounts','量词'],
- ['mon','💰','Money & shopping','钱·购物'],['time','⏰','Time & dates','时间·日期'],['dir','🧭','Directions & positions','方向·方位'],['plc','🏙️','Places','地点'],
- ['ctry','🌍','Countries & languages','国家·语言'],['fruit','🍎','Fruit & vegetables','水果·蔬菜'],['food','🍜','Food & drinks','食物·饮料'],['clo','👕','Clothes','衣服'],
- ['obj','🎒','Things & objects','东西'],['trans','🚌','Transport & travel','交通·旅游'],['ani','🐼','Animals','动物'],['nat','🌦️','Weather & nature','天气·自然'],
- ['body','❤️','Body, health & rest','身体·健康'],['hob','⚽','Hobbies & sports','爱好·运动'],['job','💼','Jobs & work','职业·工作'],['cls','🎓','Classroom & study','课堂·学习'],
- ['adj','🎨','Describing words & colours','形容词·颜色'],['verb','🏃','Action words (verbs)','动词'],['gram','🔗','Grammar words','语法词'],['chars','✍️','Characters & strokes','汉字·笔画']];
+ ['gr','waving-hand','Greetings & polite words','问候·礼貌'],['name','name-badge','Names & introductions','名字·介绍'],['ppl','people-hugging','People & family','人·家人'],
+ ['pro','person-raising-hand','Pronouns: I, you, this…','代词'],['q','red-question-mark','Question words','疑问词'],['num','input-numbers','Numbers','数字'],['mw','straight-ruler','Measure words & amounts','量词'],
+ ['mon','money-bag','Money & shopping','钱·购物'],['time','alarm-clock','Time & dates','时间·日期'],['dir','compass','Directions & positions','方向·方位'],['plc','cityscape','Places','地点'],
+ ['ctry','globe-showing-asia-australia','Countries & languages','国家·语言'],['fruit','red-apple','Fruit & vegetables','水果·蔬菜'],['food','steaming-bowl','Food & drinks','食物·饮料'],['clo','t-shirt','Clothes','衣服'],
+ ['obj','backpack','Things & objects','东西'],['trans','bus','Transport & travel','交通·旅游'],['ani','panda','Animals','动物'],['nat','sun-behind-rain-cloud','Weather & nature','天气·自然'],
+ ['body','red-heart','Body, health & rest','身体·健康'],['hob','soccer-ball','Hobbies & sports','爱好·运动'],['job','briefcase','Jobs & work','职业·工作'],['cls','graduation-cap','Classroom & study','课堂·学习'],
+ ['adj','artist-palette','Describing words & colours','形容词·颜色'],['verb','person-running','Action words (verbs)','动词'],['gram','link','Grammar words','语法词'],['chars','writing-hand','Characters & strokes','汉字·笔画']];
 const TOPIC={};TOPICS.forEach(t=>TOPIC[t[0]]=t);
 var LIBBY='lesson',LIBT='',TQ=null,TP=null;
 try{LIBBY=localStorage.getItem('w15-libby')==='topic'?'topic':'lesson'}catch(e){}
-function libByBar(){return `<div class="libby" role="group" aria-label="Sort the words by"><span>Sort by</span><button type="button" data-libby="lesson" aria-pressed="${LIBBY=='lesson'}"><span aria-hidden="true">📖</span> Lesson</button><button type="button" data-libby="topic" aria-pressed="${LIBBY=='topic'}"><span aria-hidden="true">🗂️</span> Topic</button><button type="button" class="arq" data-arset="${ARON?'0':'1'}" aria-pressed="${ARON}" lang="ar" title="Show Arabic meanings">🌐 عربي ${ARON?'✓':''}</button></div>`}
+function libByBar(){return `<div class="libby" role="group" aria-label="Sort the words by"><span>Sort by</span><button type="button" data-libby="lesson" aria-pressed="${LIBBY=='lesson'}">${emo('open-book')} Lesson</button><button type="button" data-libby="topic" aria-pressed="${LIBBY=='topic'}">${emo('card-index-dividers')} Topic</button><button type="button" class="arq" data-arset="${ARON?'0':'1'}" aria-pressed="${ARON}" lang="ar" title="Show Arabic meanings">${emo('globe-with-meridians')} عربي ${ARON?'✓':''}</button></div>`}
 function topicLib(ls,match,card){
  const P=LIB.filter(w=>ls.includes(w.l)&&match(w)&&w.k),by={};P.forEach(w=>(by[w.k]=by[w.k]||[]).push(w));
  const list=TOPICS.filter(t=>by[t[0]]);if(LIBT&&!by[LIBT])LIBT='';
- let h=`<div class="tchips" role="group" aria-label="Choose a topic"><button type="button" class="tchip" data-tcat="" aria-pressed="${!LIBT}">All topics <b>${P.length}</b></button>${list.map(t=>`<button type="button" class="tchip" data-tcat="${t[0]}" aria-pressed="${LIBT==t[0]}"><span aria-hidden="true">${t[1]}</span> ${esc(t[2])} <b>${by[t[0]].length}</b></button>`).join('')}</div>`;
+ let h=`<div class="tchips" role="group" aria-label="Choose a topic"><button type="button" class="tchip" data-tcat="" aria-pressed="${!LIBT}">All topics <b>${P.length}</b></button>${list.map(t=>`<button type="button" class="tchip" data-tcat="${t[0]}" aria-pressed="${LIBT==t[0]}">${emo(t[1])} ${esc(t[2])} <b>${by[t[0]].length}</b></button>`).join('')}</div>`;
  if(!list.length)return h+'<p class="tip" style="margin:18px 0">No words match your search.</p>';
  for(const t of list){if(LIBT&&LIBT!=t[0])continue;
   const G=by[t[0]],mem=G.filter(w=>isMem(w.h)).length,pct=Math.round(mem/G.length*100),wr=G.filter(w=>W.find(x=>x.h==w.h)).length,on=TP&&TP.k==t[0];
-  h+=`<section class="tsec" id="tsec-${t[0]}"><div class="thead"><span class="tic" aria-hidden="true">${t[1]}</span><div class="ttl"><h2>${esc(t[2])} <span class="zh">${t[3]}</span></h2><p class="tip">${G.length} word${G.length==1?'':'s'}${lesson?' · '+LN(lesson):''} · ${mem} memorized</p></div><div class="tring${pct==100?' full':''}" style="--p:${pct}" role="img" aria-label="${pct}% memorized"><span>${pct==100?'✓':pct+'%'}</span></div></div>
+  h+=`<section class="tsec" id="tsec-${t[0]}"><div class="thead"><span class="tic" aria-hidden="true">${emo(t[1])}</span><div class="ttl"><h2>${esc(t[2])} <span class="zh">${t[3]}</span></h2><p class="tip">${G.length} word${G.length==1?'':'s'}${lesson?' · '+LN(lesson):''} · ${mem} memorized</p></div><div class="tring${pct==100?' full':''}" style="--p:${pct}" role="img" aria-label="${pct}% memorized"><span>${pct==100?'✓':pct+'%'}</span></div></div>
   <div class="tact"><button type="button" class="btn sm${on?' on':''}" data-tplay="${t[0]}" aria-pressed="${!!on}">${on?'■ Stop':'▶ Listen to all'}</button>${wr?`<button type="button" class="btn sm alt" data-twr="${t[0]}">✍ Write these (${wr})</button>`:''}</div>
   <div class="wgrid">${G.map(card).join('')}</div></section>`}
  return h}
@@ -1040,7 +1040,7 @@ async function tPlayAll(k){if(TP){const same=TP.k==k;TP.stop=true;TP=null;tMark(
 /* writing practice with only the words of one topic */
 function tWrite(k){const sec=document.getElementById('tsec-'+k);if(!sec)return;
  const hs=[...sec.querySelectorAll('.wc2[data-w]')].map(x=>x.dataset.w).filter(h=>W.find(x=>x.h==h));if(!hs.length)return;
- if(TP){TP.stop=true;TP=null}queue=hs;TQ={q:queue,label:TOPIC[k][1]+' '+TOPIC[k][2]};cur=hs[0];setView('write');render()}
+ if(TP){TP.stop=true;TP=null}queue=hs;TQ={q:queue,label:TOPIC[k][2]};cur=hs[0];setView('write');render()}
 function libTopicClick(e){const b=e.target.closest('[data-libby],[data-tcat],[data-tplay],[data-twr]');if(!b)return false;
  if(b.dataset.libby){if(LIBBY!=b.dataset.libby){LIBBY=b.dataset.libby;try{localStorage.setItem('w15-libby',LIBBY)}catch(x){}if(TP){TP.stop=true;TP=null}renderLib()}return true}
  if(b.dataset.tcat!==undefined){LIBT=b.dataset.tcat;if(TP&&LIBT&&TP.k!=LIBT){TP.stop=true;TP=null}const y=window.scrollY;renderLib();window.scrollTo(0,y);

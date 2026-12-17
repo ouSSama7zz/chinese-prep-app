@@ -131,6 +131,9 @@ R("<span class=\"tip\">${LIB.filter(match).length} of ${LIB.length} entries</spa
 R("$('main').onclick=e=>{const s=e.target.closest('[data-say]');if(s){speak(s.dataset.say);return}", "$('main').onclick=e=>{if(libTopicClick(e))return;const s=e.target.closest('[data-say]');if(s){speak(s.dataset.say);return}")
 R("data-l=\"q\">My mistakes (${queue.length})</button>", "data-l=\"q\">${TQ&&TQ.q===queue?esc(TQ.label):'My mistakes'} (${queue.length})</button>")
 
+# --- pictures: also accept the embedded Fluent emoji keys (EMOK in src/vendor/icons.js) ---
+R("const PIC=w=>w&&w.ic&&IC[w.ic]?svgPic(w.ic):'';", "const PIC=w=>w&&w.ic&&(IC[w.ic]||(typeof EMOK!='undefined'&&EMOK[w.ic]!=null))?svgPic(w.ic):'';")
+
 # --- time done per step, !! catch-up, progress card (Listening plan) ---
 R("function renderPlan(){\n const t0=today0(),", "function renderPlan(){\n const PS=planStats(PLAN.map(d=>({d:d.d,items:d.items.map(it=>({go:it[0],t:it[1]}))}))),t0=today0(),")
 R("""${dayTag(d.items.map(it=>estMin(it[0],it[1])))}</h3><p class="tip">${d.f}</p>""", """${dayHead(PS,i)}</h3><p class="tip">${d.f}</p>${catchUp(PS,i)}""")
@@ -151,7 +154,7 @@ assert m
 t = t[:m.start()] + "if(!window.HanziWriter)throw 1;meter();subjBar();let s0='L';try{s0=localStorage.getItem('w15-subj')||'L'}catch(e){}if(s0!='L'&&SUBJ_INFO[s0])setSubj(s0);else render()})" + t[m.end():]
 R("<style>\n" + open(APP + 'views.css', encoding='utf-8').read() + "\n</style>", "<style>\n" + open(APP + 'views.css', encoding='utf-8').read() + "\n" + open(APP + 'subj.css', encoding='utf-8').read() + "\n</style>")
 R('</nav>', '</nav>\n<div class="refnote"><div class="wrap">📘 A revision tool only — the <b>official textbooks are the main reference</b>. If something here looks different, follow the textbook and your teacher.</div></div>')
-R('</body>', '<footer class="credits"><p class="uni">This app is a revision aid. The official textbooks are the main reference for the exams.</p><p class="uni">Character meanings: CC-CEDICT (CC BY-SA 4.0).</p><p>Made by: <b>Harbil Abdelghafour</b>, <b>Oussama Ziane</b>, <b>Ayoub Akacha</b>, <b>Islame Chahboune</b> and <b>Hafasa Mounji</b></p><p class="uni"><b>JUFE</b>: Jiangxi University of Finance and Economics <span style="white-space:nowrap">· 江西财经大学</span></p></footer>\n</body>')
+R('</body>', '<footer class="credits"><p class="uni">This app is a revision aid. The official textbooks are the main reference for the exams.</p><p class="uni">Character meanings: CC-CEDICT (CC BY-SA 4.0). Pictures and emoji: Microsoft Fluent Emoji (MIT); flags: Twemoji by Twitter (CC BY 4.0).</p><p>Made by: <b>Harbil Abdelghafour</b>, <b>Oussama Ziane</b>, <b>Ayoub Akacha</b>, <b>Islame Chahboune</b> and <b>Hafasa Mounji</b></p><p class="uni"><b>JUFE</b>: Jiangxi University of Finance and Economics <span style="white-space:nowrap">· 江西财经大学</span></p></footer>\n</body>')
 
 # old phone browsers (WeChat, iOS < 17.5) don't support light-dark(): use plain colours + a dark-mode media query
 _i = t.index(':root{color-scheme:light dark;'); _j = t.index('}', _i)

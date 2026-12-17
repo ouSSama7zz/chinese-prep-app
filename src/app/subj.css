@@ -454,3 +454,12 @@ html.ai-open #nbfab,html.ai-open #showfab,html.ai-open #pbar{display:none!import
 [lang="ar"],html.ar-on .we,html.ar-on .se{font-family:inherit,"Noto Naskh Arabic","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
 html.ar-on .se{white-space:pre-line;line-height:1.6}
 @media (max-width:600px){.arsw.hdr{display:none}.libby .arq{margin-left:0}.pc-stats b{font-size:1.15rem}}
+
+/* ===== Fluent emoji (embedded SVG) ===== */
+.fe.emo{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.22em;flex:none}
+.tic .fe.emo{width:32px;height:32px;vertical-align:middle}
+.ms-ai-ic .fe.emo{width:28px;height:28px}
+.tchip .fe.emo{width:1.25em;height:1.25em}
+.wc2 .pic svg.fe{width:58px;height:58px;margin:3px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
+.mopt.pic svg.fe{filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}
+@media (max-width:600px){.tic .fe.emo{width:28px;height:28px}}

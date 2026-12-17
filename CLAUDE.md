@@ -92,6 +92,9 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
 - Arabic meanings (optional, "English + العربية"): `src/data/ar.json` = {w:{English meaning: Arabic}, s:{English sentence: Arabic}}, built by
   `python tools/data/arabic/build_ar.py` from the TSV files there (export words_en.tsv/sents_en.tsv, translate into *_ar_*.tsv). New words/sentences
   without a translation simply show English only. Runtime: arData() in subj.js keeps the original in w.e0 / sentence[3].
+- Pictures & emoji: Microsoft Fluent Emoji Flat (MIT) + Twemoji flags (CC BY 4.0), embedded as SVG in src/vendor/icons.js by
+  `cd tools/data/emoji && npm install && python build_emoji.py` (PIC = old picture keys → emoji, WORD_PIC = word → emoji, UI = interface emoji;
+  draw UI emoji with emo('name')). Keys without an emoji keep the original hand-drawn SVG in icons.js.
 - Plans close automatically the day after each exam (examOver/renderPlanClosed in subj.js).
 - Audio for them is in `audio/` bundles indexed by `IDX` in data.json; new text has no recording
   unless audio is generated (the original pipeline in tools/audio used local TTS models, not included — 3.4 GB). Without a recording the app falls back to the device voice.

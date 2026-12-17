@@ -1,0 +1,14 @@
+{
+  "name": "chinese-prep-emoji",
+  "version": "1.0.0",
+  "description": "Emoji sources for build_emoji.py (npm install here first)",
+  "scripts": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@iconify-json/fluent-emoji": "^1.2.7",
+    "@iconify-json/fluent-emoji-flat": "^1.2.6",
+    "@iconify-json/twemoji": "^1.2.5"
+  }
+}
