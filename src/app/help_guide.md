@@ -25,6 +25,14 @@ MAIN SECTIONS (on a phone: the tab bar at the bottom — Plan, Library, Write, T
 - Mock exam: practise the real exam format, part by part or as a full test, with a score at the end.
 - Weak areas: shows what to revise first, based on your quiz, lesson-check and mock results.
 
+PLAN AFTER THE EXAM
+- When a subject's exam is over (from the day after the exam), its study plan closes: the Plan shows "The … exam is over", your final numbers (plan steps done, words memorized, words written) and buttons to open the plan of your next exam. Library, Write, Quizzes and Tracker stay open for review. The Listening exam (17 Dec) is over, so the Listening plan is closed. Speaking closes after the day you chose (Interview 21 Dec or Presentation 28 Dec; if you didn't choose, after 28 Dec).
+
+ARABIC MEANINGS (العربية)
+- Turn on Arabic to see every word meaning and every example sentence in English + Arabic (العربية). English always stays.
+- Where: the "🌐 عربي" button in the Library (next to Sort by), More → Meanings → "English + العربية" (phone), or "Meanings: English + العربية" in the header (computer). Tap again / choose "English" to turn it off. The app remembers your choice.
+- It works in all subjects: Library, Write, lesson checks, quizzes and example sentences. You can also search the Library in Arabic (e.g. تفاح finds 苹果).
+
 FOLLOWING THE PLAN — "NEXT PART" BUTTON
 - Open a step from the Plan. While you study it, a round "→ Next" button (phone) or a bar (computer) shows your time for that part with a ring.
 - Tap it when you finish: the part is marked done and the next part opens.

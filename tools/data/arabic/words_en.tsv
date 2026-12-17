@@ -1,0 +1,684 @@
+0	你	you
+1	好	good, well, fine, OK
+2	你们	you (plural)
+3	您	you (polite)
+4	你好	hello, how are you
+5	您好	hello (polite)
+6	马	horse
+7	虎	tiger
+8	鹅	goose
+9	鱼	fish
+10	葡萄	grapes
+11	桃	peach
+12	可口可乐	Coca-Cola
+13	巧克力	chocolate
+14	奥林匹克	Olympic (Games)
+15	芒果	mango
+16	加拿大	Canada
+17	早上	morning, early morning
+18	早上好	good morning
+19	是	to be (am / is / are)
+20	哪	which, what
+21	国	country, nation
+22	人	person, people
+23	我	I, me
+24	我们	we, us
+25	他	he, him
+26	她	she, her
+27	他们	they, them
+28	老师	teacher
+29	英国	United Kingdom
+30	美国	USA
+31	中国	China
+32	上课	Class begins.
+33	跟我读	Read after me.
+34	听我发音	Listen to my pronunciation.
+35	很好	Very good.
+36	下课	Class is over.
+37	菠萝	pineapple
+38	草莓	strawberry
+39	苹果	apple
+40	袜子	socks
+41	裤子	trousers
+42	衬衫	shirt
+43	姓	to be surnamed; surname
+44	什么	what
+45	叫	to call, to be called
+46	名字	name
+47	呢	…and you? (question particle)
+48	请问	may I ask…
+49	请	please
+50	问	to ask
+51	贵姓	your (honorable) surname
+52	山田佑	Yu Yamada (Japanese student)
+53	日本	Japan
+54	李美丽	Li Meili (American student)
+55	张	Zhang (surname); measure word for flat things (L7)
+56	打开书	Open the book.
+57	听录音	Listen to the recording.
+58	听清了吗	Did you hear it clearly?
+59	有问题吗	Any questions?
+60	再念一遍	Please read it again.
+61	一	one (1)
+62	二	two (2)
+63	三	three (3)
+64	四	four (4)
+65	五	five (5)
+66	六	six (6)
+67	七	seven (7)
+68	八	eight (8)
+69	九	nine (9)
+70	十	ten (10)
+71	面包	bread
+72	牛奶	milk
+73	鸡蛋	egg
+74	鞋	shoes
+75	T恤衫	T-shirt
+76	毛衣	sweater
+77	这	this
+78	书	book
+79	那	that
+80	也	also, too
+81	吗	yes/no question particle
+82	不	not, no
+83	咖啡	coffee
+84	茶	tea
+85	汽车	car
+86	词典	dictionary
+87	谁	who, whom
+88	同学	classmate, schoolmate
+89	的	's (possessive)
+90	英语	English (language)
+91	汉语	Chinese (language)
+92	香蕉	banana
+93	西瓜	watermelon
+94	裙子	skirt
+95	短裤	shorts
+96	帽子	hat, cap
+97	有	to have; there is
+98	几	how many (small number)
+99	本	measure word for books
+100	两	two (before a measure word)
+101	都	all, both
+102	多少	how many, how much
+103	个	general measure word
+104	朋友	friend
+105	班	class (group of students)
+106	男	male
+107	女	female
+108	留学生	international student
+109	和	and
+110	件	measure word for tops (shirts, sweaters)
+111	条	measure word for long things (trousers, roads, rivers)
+112	德国	Germany
+113	越南	Vietnam
+114	一百	one hundred (100)
+115	饺子	dumplings
+116	橙子	orange
+117	包子	steamed stuffed bun
+118	盘子	plate
+119	碗	bowl
+120	棉衣	cotton-padded jacket
+121	黄瓜	cucumber
+122	围巾	scarf
+123	领带	tie
+124	毛巾	towel
+125	路	road
+126	河	river
+127	钱	money
+128	斤	jin (half a kilogram)
+129	块	kuai (yuan, spoken)
+130	梨	pear
+131	买	to buy
+132	一共	altogether, in all
+133	找	to give change; to look for (L7)
+134	真	really
+135	贵	expensive
+136	种	kind, type
+137	毛	mao (0.10 yuan)
+138	特别	very, especially
+139	好吃	tasty, delicious
+140	便宜	cheap
+141	甜	sweet
+142	一定	surely, must
+143	元	yuan (written form)
+144	分	fen (0.01 yuan); minute (L9)
+145	人民币	RMB, Chinese currency
+146	西红柿	tomato
+147	荔枝	lychee
+148	猕猴桃	kiwi fruit
+149	吧	let's… (mild suggestion)
+150	楼	building
+151	在	to be at (a place)
+152	哪儿	where
+153	前边	front
+154	后边	back, behind
+155	东边	east
+156	西边	west
+157	南边	south
+158	北边	north
+159	里边	inside
+160	外边	outside
+161	体育馆	gymnasium
+162	旁边	beside, next to
+163	就	exactly, just
+164	一起	together
+165	去	to go
+166	学生	student
+167	认识	to know (a person)
+168	很	very, quite
+169	高兴	happy, pleased
+170	超市	supermarket
+171	那儿	there
+172	看	to see, to read, to watch
+173	这儿	here
+174	图书馆	library
+175	银行	bank
+176	商场	department store, mall
+177	远	far
+178	地方	place
+179	王英	Wang Ying (Chinese student)
+180	中国银行	Bank of China
+181	支	measure word for pens
+182	笔	pen
+183	纸	paper
+184	报纸	newspaper
+185	地图	map
+186	画儿	painting, picture
+187	卡	card
+188	光盘	CD, disc
+189	桌子	table, desk
+190	床	bed
+191	肉	meat
+192	饼干	biscuit, cookie
+193	蛋糕	cake
+194	双	pair (shoes, socks, chopsticks)
+195	筷子	chopsticks
+196	今天	today
+197	月	month
+198	号	date (day of the month)
+199	星期	week
+200	星期一	Monday
+201	星期二	Tuesday
+202	星期三	Wednesday
+203	星期四	Thursday
+204	星期五	Friday
+205	星期六	Saturday
+206	星期天	Sunday
+207	星期日	Sunday (formal)
+208	明天	tomorrow
+209	上午	morning (before noon)
+210	课	class, lesson, course
+211	没有	not have; there is no
+212	妈妈	mother
+213	来	to come
+214	对	right, correct
+215	哦	oh (I see)
+216	后天	the day after tomorrow
+217	下午	afternoon
+218	想	to want to; to think
+219	书店	bookshop
+220	以后	after, later
+221	时间	time
+222	行	OK, all right
+223	对不起	sorry
+224	口语	speaking (class)
+225	综合	comprehensive (class)
+226	听力	listening (class)
+227	写字	writing characters
+228	音乐	music
+229	电影	film, movie
+230	馒头	steamed bun (plain)
+231	米饭	cooked rice
+232	粽子	zongzi (sticky rice dumpling)
+233	每天	every day
+234	每	every, each
+235	天	day
+236	点	o'clock
+237	起床	to get up
+238	分钟	minute(s)
+239	吃	to eat
+240	饭	meal
+241	早饭	breakfast
+242	午饭	lunch
+243	晚饭	supper, dinner
+244	早餐	breakfast (formal)
+245	午餐	lunch (formal)
+246	晚餐	dinner (formal)
+247	为什么	why
+248	有时候	sometimes
+249	教室	classroom
+250	半	half
+251	现在	now
+252	差	to be short of (差五分八点 = 7:55)
+253	刻	quarter (of an hour)
+254	要	to want to, to need to
+255	还	still, also, in addition
+256	经常	often
+257	晚上	evening, night
+258	学习	to study
+259	上网	to go online
+260	可以	can, may
+261	林小弟	Lin Xiaodi (Chinese student)
+262	韩国	South Korea
+263	木瓜	papaya
+264	石榴	pomegranate
+265	葡萄酒	wine
+266	在	at, in, on (a place)
+267	些	some (plural)
+268	上	on (after a noun)
+269	里	in, inside (after a noun)
+270	医院	hospital
+271	水果	fruit
+272	后面	behind, at the back
+273	医生	doctor
+274	字	character (written)
+275	学校	school
+276	商店	shop, store
+277	怎么了	what happened? what's wrong?
+278	爱	love
+279	有	there is / have
+280	这些	these
+281	大卫	David
+282	水	water
+283	能	can, be able to
+284	喝	to drink
+285	热	hot
+286	喜欢	to like
+287	冷	cold
+288	时候	time, moment
+289	下	next (下个月)
+290	住	to live, to stay
+291	北京	Beijing
+292	什么时候	when
+293	想	to miss; to want to
+294	今年	this year
+295	爸爸	dad
+296	妈妈	mom
+297	莎莉	Sally
+298	哪	which
+299	号	date (day of month); number
+300	坐	to take (a plane/bus); to sit
+301	飞机	airplane
+302	八	eight
+303	五	five
+304	四十	forty
+305	分	minute
+306	饭	meal, cooked rice
+307	没	not (yet), did not
+308	六	six
+309	高兴	happy, glad
+310	下午	afternoon, p.m.
+311	呢	(particle: and you? / not yet)
+312	上午	morning, a.m.
+313	中午	noon
+314	昨天	yesterday
+315	前面	in front
+316	睡觉	to sleep
+317	回	to go back, return
+318	少	few, little; less
+319	认识	to know, to meet (a person)
+320	工作	to work; job
+321	年	year
+322	儿子	son
+323	热水	hot water
+324	多	many, much; more
+325	女儿	daughter
+326	没关系	it doesn't matter
+327	尼克	Nick
+328	一	one
+329	二	two
+330	三	three
+331	四	four
+332	七	seven
+333	九	nine
+334	十	ten
+335	百	hundred
+336	千	thousand
+337	万	ten thousand
+338	人	person
+339	口	mouth; (measure word for family members)
+340	好	good
+341	弟弟	younger brother
+342	很	very
+343	课	lesson, class
+344	又	again
+345	习	to practise (学习)
+346	飞	to fly
+347	子	child; (noun suffix -zi)
+348	儿	son; (-r suffix)
+349	山	mountain
+350	么	(in 什么, 怎么)
+351	心	heart
+352	奶	milk; grandma (奶奶)
+353	凹	concave (example of 横折折)
+354	凸	convex (example of 横折折折)
+355	朵	(measure word for flowers) — example of 横折弯
+356	及	and; reach — example of 横折折撇
+357	鼎	ancient cooking vessel — example of 竖折折
+358	专	special — example of 竖折撇
+359	日	sun; day
+360	月	moon; month
+361	火	fire
+362	牛	cow, ox
+363	雨	rain
+364	女	woman, female
+365	瓜	melon
+366	王	king; (surname Wang)
+367	车	vehicle, car
+368	生日	birthday
+369	月亮	the moon
+370	下雨	to rain
+371	火车	train
+372	上	up, on, above
+373	下	down, below
+374	中	middle
+375	本	root; (measure word for books)
+376	末	end, tip
+377	天	sky; day
+378	太	too, very
+379	上课	to have class
+380	下课	class is over
+381	周末	weekend
+382	太阳	the sun
+383	刃	blade, knife edge (刀 + a dot)
+384	林	woods, grove
+385	森林	forest
+386	步	step, pace
+387	看	to look, to see
+388	有	to have
+389	家	home, family
+390	明	bright
+391	休	to rest
+392	美	beautiful
+393	安	peace, safe
+394	比	to compare; than
+395	坐	to sit
+396	酒	alcohol, wine
+397	祝	to wish
+398	散步	to take a walk
+399	森	forest (three trees)
+400	奔	to run quickly
+401	他	he
+402	们	(plural suffix)
+403	做	to do, to make
+404	体	body
+405	叫	to be called; to call
+406	吧	(suggestion particle)
+407	呢	(question particle)
+408	吗	(yes/no question particle)
+409	妹妹	younger sister
+410	姐姐	older sister
+411	她	she
+412	姓	surname; to be surnamed
+413	汉语	Chinese language
+414	没	not (have)
+415	漂亮	pretty
+416	油	oil
+417	早	early
+418	晚	late; evening
+419	果汁	fruit juice
+420	信	letter; to believe
+421	唱	to sing
+422	结婚	to marry
+423	洗	to wash
+424	告诉	to tell
+425	海	sea
+426	游泳	to swim
+427	星星	star
+428	蚂	(in 蚂蚁 ant) — 虫 + 马 sound
+429	骑	to ride — 马 + 奇 sound
+430	姑	aunt (father's sister)
+431	景	scenery
+432	化	to change
+433	娶	(of a man) to marry
+434	使	to make, to use; envoy
+435	吸	to suck, to breathe in
+436	妻	wife
+437	读	to read
+438	谢谢	thank you
+439	语	language
+440	谁	who
+441	请	please; to invite
+442	说	to speak
+443	词	word
+444	期	period (星期 week)
+445	眼睛	eye
+446	杯子	cup
+447	桌子	table
+448	楼	building, floor
+449	树	tree
+450	雪	snow
+451	零	zero
+452	机	machine (飞机 plane)
+453	诉	to tell (告诉)
+454	讨	to discuss (讨论)
+455	眉	eyebrow
+456	盲	blind
+457	梯	ladder, stairs (电梯)
+458	朝	morning (朝阳)
+459	望	to look far; to hope
+460	雾	fog
+461	雷	thunder
+462	入	to enter
+463	同学	classmate
+464	高兴	happy
+465	商店	shop
+466	住	to live
+467	往	towards
+468	身体	body, health
+469	非常	very, extremely
+470	食堂	canteen
+471	准备	to prepare
+472	公司	company
+473	衣服	clothes
+474	是	to be
+475	考试	exam
+476	蓝色	blue
+477	篮球	basketball
+478	长城	the Great Wall
+479	长大	to grow up
+480	觉得	to think, to feel
+481	睡懒觉	to sleep in
+482	爱好	hobby
+483	方便	convenient
+484	方便面	instant noodles
+485	教	to teach
+486	数学	mathematics
+487	手	hand
+488	手表	wristwatch
+489	菜	vegetable; dish
+490	菜单	menu
+491	电话	telephone
+492	电脑	computer
+493	颜色	colour
+494	白色	white
+495	红色	red
+496	鞋	shoe
+497	运动鞋	sneakers
+498	足球	football
+499	羽毛球	badminton
+500	鸡肉	chicken (meat)
+501	面条儿	noodles
+502	英语	English
+503	现金	cash
+504	服务员	waiter, waitress
+505	演员	actor
+506	生菜	lettuce
+507	网球	tennis
+508	猪肉	pork
+509	拖鞋	slippers
+510	成语	idiom
+511	售货员	shop assistant
+512	好	good, fine
+513	不	no, not
+514	不客气	you're welcome
+515	再见	goodbye
+516	叫	to be called
+517	的	(possessive particle)
+518	国	country
+519	呢	(question particle: and …?)
+520	口	(measure word for family members)
+521	几	how many
+522	岁	years old
+523	了	(particle: change / completion)
+524	多	how (old/tall…); many
+525	大	big; old (age)
+526	会	can, know how to
+527	说	to speak, to say
+528	菜	dish, food
+529	好吃	delicious
+530	写	to write
+531	汉字	Chinese character
+532	字	character
+533	怎么	how
+534	号	date (day of month)
+535	看	to look, to read
+536	想	to want, would like
+537	个	(general measure word)
+538	块	yuan (spoken)
+539	小	small, little
+540	猫	cat
+541	在	to be at; in, at
+542	狗	dog
+543	椅子	chair
+544	下面	under, below
+545	上	on, above
+546	本	(measure word for books)
+547	没有	not have; there isn't
+548	坐	to sit; to take (a vehicle)
+549	吃饭	to have a meal
+550	回	to go back
+551	前	before
+552	天气	weather
+553	怎么样	how is it?
+554	太	too, extremely
+555	小姐	Miss, young lady
+556	爱	to love
+557	些	some
+558	喂	hello (on the phone)
+559	上午	morning
+560	电视	television
+561	给	to give; to, for
+562	打电话	to make a phone call
+563	东西	thing, stuff
+564	一点儿	a little
+565	看见	to see
+566	先生	Mr., sir
+567	开	to drive; to open
+568	车	car, vehicle
+569	回来	to come back
+570	漂亮	beautiful, pretty
+571	啊	(exclamation particle)
+572	少	few, little
+573	不少	quite a lot
+574	大学	university
+575	饭店	restaurant; hotel
+576	出租车	taxi
+577	听	to listen
+578	旅游	to travel
+579	最	most
+580	运动	sport, exercise
+581	踢足球	to play football
+582	要	to want; will
+583	新	new
+584	它	it
+585	生病	to be ill
+586	每	every
+587	早上	early morning
+588	跑步	to run, to jog
+589	药	medicine
+590	出院	to leave hospital
+591	高	tall, high
+592	米	metre
+593	知道	to know
+594	忙	busy
+595	送	to deliver; to give (as a gift)
+596	一下	(do) a bit, once
+597	房间	room
+598	丈夫	husband
+599	旁边	beside
+600	左边	left side
+601	接	to answer (a call); to pick up
+602	晚上	evening
+603	开始	to begin
+604	已经	already
+605	长	long
+606	帮	to help
+607	介绍	to introduce
+608	准备	to prepare; to plan
+609	就	just, simply
+610	件	(measure word for clothes, matters)
+611	还	still; also; fairly
+612	可以	can; not bad
+613	不错	not bad, pretty good
+614	意思	meaning
+615	对	right, correct; to, towards
+616	门	door
+617	自行车	bicycle
+618	羊肉	mutton, lamb
+619	打篮球	to play basketball
+620	因为	because
+621	所以	so, therefore
+622	公斤	kilogram
+623	机场	airport
+624	离	away from
+625	公共汽车	bus
+626	小时	hour
+627	慢	slow
+628	快	fast; soon
+629	过	to spend, to celebrate / (particle: experience)
+630	走	to walk; to leave
+631	到	to arrive
+632	再	again; then
+633	让	to let, to ask
+634	等	to wait
+635	找	to look for
+636	事情	thing, matter
+637	服务员	waiter
+638	黑	black
+639	错	wrong
+640	从	from
+641	跳舞	to dance
+642	第一	first
+643	希望	to hope
+644	问题	question, problem
+645	欢迎	to welcome
+646	上班	to go to work
+647	懂	to understand
+648	完	to finish
+649	题	question (on a test)
+650	课	class, lesson
+651	别	don't
+652	哥哥	older brother
+653	正在	in the middle of (doing)
+654	手机	mobile phone
+655	孩子	child
+656	右边	right side
+657	比	than (comparison)
+658	说话	to speak, to talk
+659	可能	maybe, possibly
+660	去年	last year
+661	得	(complement particle)
+662	度	degree
+663	穿	to wear
+664	近	near
+665	着	(particle: ongoing state)
+666	拿	to take, to hold
+667	铅笔	pencil
+668	班	class
+669	笑	to laugh, to smile
+670	路口	crossing
+671	一直	straight; all along
+672	有意思	interesting
+673	但是	but
+674	虽然	although
+675	次	time(s)
+676	玩儿	to play, to have fun
+677	晴	sunny
+678	阴	cloudy
+679	新年	New Year
+680	票	ticket
+681	火车站	railway station
+682	大家	everybody
+683	更	even more

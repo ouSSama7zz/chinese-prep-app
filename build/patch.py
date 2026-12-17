@@ -143,9 +143,9 @@ R('<button class="btn" data-lc="${lesson}">Take the Lesson ${lesson} check</butt
 # render + subject code
 R("function render(){tok++;chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')renderMock();else renderPlan();window.scrollTo(0,0)}",
   "let PYM={};\nconst HELP_GUIDE=" + __import__('json').dumps(open(APP + 'help_guide.md', encoding='utf-8').read(),ensure_ascii=False).replace('<','\\u003c') + ";\n" + open(APP + 'subj.js', encoding='utf-8').read() +
-  "\nfunction render(){tok++;chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')(SUBJ=='L'?renderMock:SUBJ=='S'?renderMockS:renderMockR)();else if(view=='speak'&&SUBJ=='S')renderSpeak();else if(view=='dlg')renderDlg();else if(view=='weak')renderWeak();else if(view=='cal')renderCal();else if(view=='track')renderTrack();else (SUBJ=='L'?renderPlan:renderPlanX)();window.scrollTo(0,0)}")
+  "\nfunction render(){tok++;chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')(SUBJ=='L'?renderMock:SUBJ=='S'?renderMockS:renderMockR)();else if(view=='speak'&&SUBJ=='S')renderSpeak();else if(view=='dlg')renderDlg();else if(view=='weak')renderWeak();else if(view=='cal')renderCal();else if(view=='track')renderTrack();else (examOver(SUBJ)?renderPlanClosed:SUBJ=='L'?renderPlan:renderPlanX)();window.scrollTo(0,0)}")
 R("then(([d,D])=>{S=d;LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;",
-  "then(([d,D])=>{S=d;DATA.L=D;PYM=D.PYM||{};LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;")
+  "then(([d,D])=>{S=d;DATA.L=D;PYM=D.PYM||{};arData(D);LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;")
 m = re.search(r"if\(!window\.HanziWriter\)throw 1;meter\(\);render\(\)\}\)", t)
 assert m
 t = t[:m.start()] + "if(!window.HanziWriter)throw 1;meter();subjBar();let s0='L';try{s0=localStorage.getItem('w15-subj')||'L'}catch(e){}if(s0!='L'&&SUBJ_INFO[s0])setSubj(s0);else render()})" + t[m.end():]

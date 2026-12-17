@@ -26,7 +26,7 @@ async function setSubj(k){
  SUBJ=k;try{localStorage.setItem('w15-subj',k)}catch(e){}
  qz=null;mk=null;SM=null;RM=null;queue=null;cur=null;lesson=0;if(view=='speak'&&k!='S')view='plan';
  if(!DATA[k]){$('main').innerHTML='<p>Loading…</p>';try{DATA[k]=await fetch(SUBJ_INFO[k].f).then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){$('main').innerHTML='<div class="panel"><b>This subject could not load.</b> Check your connection and reload.</div>';return}}
- const D=DATA[k];if(D){LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;SB=D.BANK||null;if(k=='L')MOCK=D.MOCK;W=LIB.filter(w=>w.c!='pic'&&w.c!='ex').map(w=>({l:w.l,h:w.h,p:w.p,e:w.e}));meter()}
+ const D=DATA[k];if(D){arData(D);LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;SB=D.BANK||null;if(k=='L')MOCK=D.MOCK;W=LIB.filter(w=>w.c!='pic'&&w.c!='ex').map(w=>({l:w.l,h:w.h,p:w.p,e:w.e}));meter()}
  subjBar();setView(view);render();
 }
 $('subj').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSubj(b.dataset.s)});
@@ -679,7 +679,7 @@ function pbNext(){
  setPstep(nx);qz=null;mk=null;(s=='L'?go:goX)(nx.go)}
 function pbar(){
  let bar=$('pbar');
- const show=PSTEP&&PSTEP.s==SUBJ&&view!='plan'&&!document.documentElement.classList.contains('gated');
+ const show=PSTEP&&PSTEP.s==SUBJ&&view!='plan'&&!examOver(SUBJ)&&!document.documentElement.classList.contains('gated');
  document.body.classList.toggle('pstep-on',!!show);
  if(!show){if(bar)bar.hidden=true;return}
  if(!bar){bar=document.createElement('div');bar.id='pbar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Plan step');document.body.appendChild(bar);
@@ -865,6 +865,7 @@ function strokeDone(xi,k){const b=document.querySelectorAll('#bx .bx')[xi];if(!b
   <div class="ms-grid">${MORE.filter(([v])=>{const b=document.querySelector(`nav [data-v="${v}"]`);return b&&!b.hidden}).map(([v,l,d])=>`<button type="button" data-ms="${v}" class="${view==v?'on':''}">${ico(v)}<b>${l}</b><small>${d}</small></button>`).join('')}</div>
   <h4>Sound</h4><div class="ms-set"><span>Voice</span><div class="ms-seg"><button data-ms="voice:f" aria-pressed="${vb&&vb.dataset.voice=='f'}">Female</button><button data-ms="voice:m" aria-pressed="${vb&&vb.dataset.voice=='m'}">Male</button></div></div>
   <div class="ms-set"><span>Speed</span><div class="ms-seg"><button data-ms="speed:0" aria-pressed="${sb&&sb.dataset.speed=='0'}">Normal</button><button data-ms="speed:1" aria-pressed="${sb&&sb.dataset.speed=='1'}">Slow</button></div></div>
+  <h4>Meanings</h4><div class="ms-set"><span>Language</span><div class="ms-seg"><button data-arset="0" aria-pressed="${!ARON}">English</button><button data-arset="1" aria-pressed="${ARON}" lang="ar">English + العربية</button></div></div>
   <button class="btn alt ms-close" data-ms="close">Close</button></div>`;
   sh.hidden=false;document.documentElement.classList.add('ms-open')}
  function closeMore(){sh.hidden=true;document.documentElement.classList.remove('ms-open')}
@@ -1014,7 +1015,7 @@ const TOPICS=[
 const TOPIC={};TOPICS.forEach(t=>TOPIC[t[0]]=t);
 var LIBBY='lesson',LIBT='',TQ=null,TP=null;
 try{LIBBY=localStorage.getItem('w15-libby')==='topic'?'topic':'lesson'}catch(e){}
-function libByBar(){return `<div class="libby" role="group" aria-label="Sort the words by"><span>Sort by</span><button type="button" data-libby="lesson" aria-pressed="${LIBBY=='lesson'}"><span aria-hidden="true">📖</span> Lesson</button><button type="button" data-libby="topic" aria-pressed="${LIBBY=='topic'}"><span aria-hidden="true">🗂️</span> Topic</button></div>`}
+function libByBar(){return `<div class="libby" role="group" aria-label="Sort the words by"><span>Sort by</span><button type="button" data-libby="lesson" aria-pressed="${LIBBY=='lesson'}"><span aria-hidden="true">📖</span> Lesson</button><button type="button" data-libby="topic" aria-pressed="${LIBBY=='topic'}"><span aria-hidden="true">🗂️</span> Topic</button><button type="button" class="arq" data-arset="${ARON?'0':'1'}" aria-pressed="${ARON}" lang="ar" title="Show Arabic meanings">🌐 عربي ${ARON?'✓':''}</button></div>`}
 function topicLib(ls,match,card){
  const P=LIB.filter(w=>ls.includes(w.l)&&match(w)&&w.k),by={};P.forEach(w=>(by[w.k]=by[w.k]||[]).push(w));
  const list=TOPICS.filter(t=>by[t[0]]);if(LIBT&&!by[LIBT])LIBT='';
@@ -1047,3 +1048,35 @@ function libTopicClick(e){const b=e.target.closest('[data-libby],[data-tcat],[da
  if(b.dataset.tplay){tPlayAll(b.dataset.tplay);return true}
  if(b.dataset.twr){tWrite(b.dataset.twr);return true}
  return false}
+
+/* ---------- plan closes when the exam is over (from the day after the exam) ---------- */
+function examDay(k){return k=='S'?(SOPT?SOPT_INFO[SOPT].d:SOPT_INFO.pre.d):SUBJ_INFO[k].d}  /* Speaking: the student's choice; if none chosen, the last Speaking day */
+function examOver(k){const d=examDay(k);if(!d)return false;return new Date()>=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}
+function renderPlanClosed(){const I=SUBJ_INFO[SUBJ],d=examDay(SUBJ),L=(()=>{try{return planList()}catch(e){return[]}})(),pk=planKeyOf(SUBJ),done=L.filter(it=>(prog[pk]||{})[it.pk]).length;
+ const mem=LIB.filter(w=>isMem(w.h)).length,wr=W.filter(w=>isDone(w.h)).length;
+ const next=['L','S','C','R'].filter(k=>k!=SUBJ&&!examOver(k)).map(k=>({k,d:examDay(k)})).sort((a,b)=>a.d-b.d);
+ const days=x=>Math.max(0,Math.round((new Date(x.getFullYear(),x.getMonth(),x.getDate())-today0())/864e5));
+ $('main').innerHTML=`<section class="pclosed panel"><div class="pc-ic" aria-hidden="true">✓</div><h2>The ${I.e} exam is over</h2><p class="pc-d"><span class="zh">${I.n}</span> · ${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p>
+ <p>The study plan for ${I.e} is <b>closed</b>. Well done for your work — 辛苦了 xīnkǔ le!</p>
+ <div class="pc-stats"><div><b>${done}/${L.length}</b><span>plan steps done</span></div><div><b>${mem}</b><span>words memorized</span></div><div><b>${wr}/${W.length}</b><span>words written</span></div></div>
+ ${next.length?`<h3>Your next exam${next.length>1?'s':''}</h3><div class="pc-next">${next.map(x=>`<button type="button" class="pc-sub" data-pcs="${x.k}"><span class="zh">${SUBJ_INFO[x.k].n}</span><b>${SUBJ_INFO[x.k].e}</b><small>${x.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} · ${days(x.d)==0?'today':days(x.d)==1?'tomorrow':'in '+days(x.d)+' days'}</small><span class="pc-go">Open its plan →</span></button>`).join('')}</div>`:'<p class="tip">All exams are finished. 祝你们放假愉快!</p>'}
+ <p class="tip pc-rev">You can still review the ${I.e} words in <b>Library</b>, <b>Write</b> and <b>Tracker</b>.</p></section>`;
+ $('main').onclick=e=>{const b=e.target.closest('[data-pcs]');if(b){setView('plan');setSubj(b.dataset.pcs)}}}
+/* a plan step of a finished exam can't stay as the "Next part" step */
+try{if(PSTEP&&PSTEP.s&&examOver(PSTEP.s))setPstep(null)}catch(e){}
+
+/* ---------- Arabic meanings (optional): English + العربية for words and example sentences ---------- */
+var ARON=false,AR=null;try{ARON=localStorage.getItem('w15-ar')==='1'}catch(e){}
+const RLI='\u2067',PDI='\u2069';
+function arData(D){if(!D||!D.LIB)return;const on=ARON&&AR;
+ D.LIB.forEach(w=>{if(w.e0==null)w.e0=w.e;const a=on&&AR.w[w.e0];w.e=a?w.e0+' · '+RLI+a+PDI:w.e0});
+ const S=D.SENT||{};Object.keys(S).forEach(h=>S[h].forEach(x=>{if(x.length<3)return;if(x[3]==null)x[3]=x[2];const a=on&&AR.s[x[3]];x[2]=a?x[3]+'\n'+RLI+a+PDI:x[3]}))}
+function arAll(){Object.keys(DATA).forEach(k=>arData(DATA[k]));try{W.forEach(x=>{const l=LIB.find(w=>w.h==x.h&&w.l==x.l)||LIB.find(w=>w.h==x.h);if(l)x.e=l.e})}catch(e){}
+ document.documentElement.classList.toggle('ar-on',!!(ARON&&AR));document.querySelectorAll('[data-arset]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.arset=='1')==ARON)))}
+function arLoad(){if(AR)return Promise.resolve(AR);return fetch('ar.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{AR=j;return j}).catch(()=>null)}
+async function setAr(on){ARON=!!on;try{localStorage.setItem('w15-ar',on?'1':'0')}catch(e){}if(on)await arLoad();arAll();const y=window.scrollY;render();window.scrollTo(0,y)}
+if(ARON)arLoad().then(()=>{arAll();if(DATA[SUBJ]){const y=window.scrollY;render();window.scrollTo(0,y)}});
+function arSwitch(cls){return `<div class="arsw ${cls||''}" role="group" aria-label="Meanings language"><span>Meanings</span><button type="button" data-arset="0" aria-pressed="${!ARON}">English</button><button type="button" data-arset="1" aria-pressed="${ARON}" lang="ar">English + العربية</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-arset]');if(!b)return;e.preventDefault();e.stopPropagation();setAr(b.dataset.arset=='1')},true);
+/* computer: next to Voice / Speed in the header */
+(function(){const v=document.querySelector('header .vsw');if(v&&!document.querySelector('header .arsw')){const d=document.createElement('div');d.innerHTML=arSwitch('hdr');v.parentNode.insertBefore(d.firstChild,v.nextSibling)}})();

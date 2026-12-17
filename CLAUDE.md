@@ -89,7 +89,11 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
 
 - Words/sentences/dialogues live in `src/data/*.json`. Each Library word has a topic in field `k` (Library → Sort by Topic);
   after adding words run `python tools/data/categories.py` (add the new word to a topic list there first).
-- Words/sentences/dialogues:  Audio for them is in `audio/` bundles indexed by `IDX` in data.json; new text has no recording
+- Arabic meanings (optional, "English + العربية"): `src/data/ar.json` = {w:{English meaning: Arabic}, s:{English sentence: Arabic}}, built by
+  `python tools/data/arabic/build_ar.py` from the TSV files there (export words_en.tsv/sents_en.tsv, translate into *_ar_*.tsv). New words/sentences
+  without a translation simply show English only. Runtime: arData() in subj.js keeps the original in w.e0 / sentence[3].
+- Plans close automatically the day after each exam (examOver/renderPlanClosed in subj.js).
+- Audio for them is in `audio/` bundles indexed by `IDX` in data.json; new text has no recording
   unless audio is generated (the original pipeline in tools/audio used local TTS models, not included — 3.4 GB). Without a recording the app falls back to the device voice.
 - Copyright: the official textbooks are the main reference; do NOT add textbook scans/PDFs to this PUBLIC repo. The supervisor asked that the link not be posted in the official class group.
 - Pending ideas: Speaking presentation topics (waiting for the teacher's 10 topics: part-split sentences with hanzi + pinyin + English + audio);
