@@ -862,15 +862,15 @@ function strokeDone(xi,k){const b=document.querySelectorAll('#bx .bx')[xi];if(!b
   const vb=document.querySelector('[data-voice][aria-pressed="true"]'),sb=document.querySelector('[data-speed][aria-pressed="true"]');
   sh.innerHTML=`<div class="ms-back" data-ms="close"></div><div class="ms-card"><div class="ms-grip"></div><h3>More</h3>
   <div class="ms-grid">${MORE.filter(([v])=>{const b=document.querySelector(`nav [data-v="${v}"]`);return b&&!b.hidden}).map(([v,l,d])=>`<button type="button" data-ms="${v}" class="${view==v?'on':''}">${ico(v)}<b>${l}</b><small>${d}</small></button>`).join('')}</div>
-  <h4>Sound</h4><div class="ms-set"><span>Voice</span><div class="ms-seg"><button data-ms="voice:f" aria-pressed="${vb&&vb.dataset.voice=='f'}">Female</button><button data-ms="voice:m" aria-pressed="${vb&&vb.dataset.voice=='m'}">Male</button></div></div>
-  <div class="ms-set"><span>Speed</span><div class="ms-seg"><button data-ms="speed:0" aria-pressed="${sb&&sb.dataset.speed=='0'}">Normal</button><button data-ms="speed:1" aria-pressed="${sb&&sb.dataset.speed=='1'}">Slow</button></div></div>
-  <h4>Meanings</h4><div class="ms-set"><span>Language</span><div class="ms-seg"><button data-arset="0" aria-pressed="${!ARON}">English</button><button data-arset="1" aria-pressed="${ARON}" lang="ar">English + العربية</button></div></div>
+  <div class="ms-tools"><button type="button" data-ms="timer">${ICO.clock}<span><b>Study timer</b><small>${SESS?'Session running — open':'Plan a study session'}</small></span></button><button type="button" data-ms="settings">${ICO.gear}<span><b>Settings</b><small>Sound, Arabic, pinyin, account, about</small></span></button></div>
   <button class="btn alt ms-close" data-ms="close">Close</button></div>`;
   sh.hidden=false;document.documentElement.classList.add('ms-open')}
  function closeMore(){sh.hidden=true;document.documentElement.classList.remove('ms-open')}
  bar.addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;const v=b.dataset.tv;if(v=='more'){sh.hidden?openMore():closeMore();return}closeMore();go(v)});
  sh.addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(!b)return;const a=b.dataset.ms;
   if(a=='close'){closeMore();return}
+  if(a=='timer'){closeMore();openTimer();return}
+  if(a=='settings'){closeMore();openSettings();return}
   if(a.startsWith('voice:')){const x=document.querySelector(`[data-voice="${a.slice(6)}"]`);if(x)x.click();openMore();return}
   if(a.startsWith('speed:')){const x=document.querySelector(`[data-speed="${a.slice(6)}"]`);if(x)x.click();openMore();return}
   closeMore();go(a)});
@@ -944,7 +944,7 @@ async function tPlayAll(k){if(TP){const same=TP.k==k;TP.stop=true;TP=null;tMark(
 function tWrite(k){const sec=document.getElementById('tsec-'+k);if(!sec)return;
  const hs=[...sec.querySelectorAll('.wc2[data-w]')].map(x=>x.dataset.w).filter(h=>W.find(x=>x.h==h));if(!hs.length)return;
  if(TP){TP.stop=true;TP=null}queue=hs;TQ={q:queue,label:TOPIC[k][2]};cur=hs[0];setView('write');render()}
-function libTopicClick(e){const b=e.target.closest('[data-libby],[data-tcat],[data-tplay],[data-twr]');if(!b)return false;
+function libTopicClick(e){const sp=e.target.closest('[data-spk]');if(sp){spkWord(sp.dataset.spk);return true}const b=e.target.closest('[data-libby],[data-tcat],[data-tplay],[data-twr]');if(!b)return false;
  if(b.dataset.libby){if(LIBBY!=b.dataset.libby){LIBBY=b.dataset.libby;try{localStorage.setItem('w15-libby',LIBBY)}catch(x){}if(TP){TP.stop=true;TP=null}renderLib()}return true}
  if(b.dataset.tcat!==undefined){LIBT=b.dataset.tcat;if(TP&&LIBT&&TP.k!=LIBT){TP.stop=true;TP=null}const y=window.scrollY;renderLib();window.scrollTo(0,y);
   const c=document.querySelector(`.tchip[data-tcat="${LIBT}"]`);if(c)try{c.scrollIntoView({block:'nearest',inline:'center'})}catch(x){}return true}
@@ -983,3 +983,172 @@ function arSwitch(cls){return `<div class="arsw ${cls||''}" role="group" aria-la
 document.addEventListener('click',e=>{const b=e.target.closest('[data-arset]');if(!b)return;e.preventDefault();e.stopPropagation();setAr(b.dataset.arset=='1')},true);
 /* computer: next to Voice / Speed in the header */
 (function(){const v=document.querySelector('header .vsw');if(v&&!document.querySelector('header .arsw')){const d=document.createElement('div');d.innerHTML=arSwitch('hdr');v.parentNode.insertBefore(d.firstChild,v.nextSibling)}})();
+
+/* =====================================================================
+   SETTINGS · CLOCK · STUDY TIMER · SPEAK & SCORE
+   ===================================================================== */
+const ICO={clock:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
+const MIC_SVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const pad2=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+function fmtDur(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?h+' h '+(m?m+' min':''):m?m+' min':sec+' s'}
+const mmss=sec=>{sec=Math.max(0,Math.ceil(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+':'+pad2(m):m)+':'+pad2(s)};
+const hhmm=d=>pad2(d.getHours())+':'+pad2(d.getMinutes());
+
+/* ---- shared sheet (phone: bottom sheet, computer: centred dialog) ---- */
+function xsOpen(kind,html,onClick){let s=$('xs');
+ if(!s){s=document.createElement('div');s.id='xs';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');document.body.appendChild(s);
+  s.addEventListener('click',e=>{if(e.target.closest('[data-xs="close"]')){xsClose();return}if(s._h)s._h(e)});
+  document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!s.hidden)xsClose()})}
+ s.dataset.kind=kind;s.innerHTML=`<div class="xs-back" data-xs="close"></div><div class="xs-card">${html}</div>`;s._h=onClick;s.hidden=false;
+ document.documentElement.classList.add('xs-open');const f=s.querySelector('.xs-card button,.xs-card input');if(f&&!matchMedia('(max-width:600px)').matches)try{f.focus({preventScroll:true})}catch(e){}}
+function xsClose(){const s=$('xs');if(s){if(s.dataset.kind=='spk'&&typeof spkStop=='function')spkStop();s.hidden=true;s.dataset.kind=''}document.documentElement.classList.remove('xs-open')}
+const xsKind=()=>{const s=$('xs');return s&&!s.hidden?s.dataset.kind:''};
+const xsHead=(ic,t)=>`<div class="xs-head"><span class="xs-ic" aria-hidden="true">${ic}</span><h3>${t}</h3><button type="button" class="xs-x" data-xs="close" aria-label="Close">✕</button></div>`;
+const seg=(items,cur,attr)=>`<div class="xs-seg">${items.map(([v,l])=>`<button type="button" ${attr}="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join('')}</div>`;
+
+/* ---- time spent in the app (counted only while the page is open and you are active) ---- */
+var APPT={};try{APPT=JSON.parse(localStorage.getItem('w15-app'))||{}}catch(e){APPT={}}
+let lastAct=Date.now(),apptDirty=0;
+['pointerdown','keydown','scroll','touchstart','input'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+function apptSave(){try{const keys=Object.keys(APPT).sort();keys.slice(0,Math.max(0,keys.length-60)).forEach(k=>delete APPT[k]);localStorage.setItem('w15-app',JSON.stringify(APPT))}catch(e){}}
+setInterval(()=>{const busy=SESS&&!SESS.pausedAt;if(document.visibilityState!='visible'||(!busy&&Date.now()-lastAct>180000))return;const k=dkey(new Date());APPT[k]=(APPT[k]||0)+5;if(++apptDirty>=6){apptDirty=0;apptSave()}},5000);
+addEventListener('pagehide',apptSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)apptSave()});
+const apptToday=()=>APPT[dkey(new Date())]||0;
+function apptWeek(){let s=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);s+=APPT[dkey(d)]||0}return s}
+
+/* ---- study session: chosen length, alert at the end, 10-min break after each hour when longer than 2 h ---- */
+var SESS=null;try{SESS=JSON.parse(localStorage.getItem('w15-sess'))}catch(e){SESS=null}
+const sessSave=()=>{try{SESS?localStorage.setItem('w15-sess',JSON.stringify(SESS)):localStorage.removeItem('w15-sess')}catch(e){}};
+function sessPhases(plan){const ph=[];if(plan>120){let left=plan,h=0;while(left>0){const m=Math.min(60,left);ph.push({k:'study',m,n:++h});left-=m;if(left>0)ph.push({k:'break',m:10})}}else ph.push({k:'study',m:plan,n:1});return ph}
+function sessState(){if(!SESS)return null;const ph=sessPhases(SESS.plan),now=SESS.pausedAt||Date.now(),el=(now-SESS.t0-SESS.pz)/1000;let acc=0;
+ for(let i=0;i<ph.length;i++){const d=ph[i].m*60;if(el<acc+d)return{i,ph,cur:ph[i],left:acc+d-el,inPhase:el-acc,el,total:ph.reduce((a,p)=>a+p.m*60,0)};acc+=d}
+ return{i:ph.length,ph,done:true,el,total:acc}}
+function sessStart(min){min=Math.round(+min);if(!(min>=5&&min<=480))return false;SESS={t0:Date.now(),plan:min,pz:0,pausedAt:0,ai:0};sessSave();
+ try{if(window.Notification&&Notification.permission=='default')Notification.requestPermission().catch(()=>{})}catch(e){}tickClock();return true}
+function sessPause(){if(!SESS)return;if(SESS.pausedAt){SESS.pz+=Date.now()-SESS.pausedAt;SESS.pausedAt=0}else SESS.pausedAt=Date.now();sessSave();tickClock()}
+function sessStop(){SESS=null;sessSave();tickClock()}
+function sessSkipBreak(){const st=sessState();if(!st||st.done||st.cur.k!='break')return;SESS.pz-=Math.ceil(st.left)*1000;SESS.ai=st.i+1;sessSave();tickClock()}
+let audioCtx=null;
+function chime(n){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const c=audioCtx;if(c.state=='suspended')c.resume();
+ for(let i=0;i<n;i++)[880,1175].forEach((f,j)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.7+j*.18;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.65)})}catch(e){}}
+addEventListener('pointerdown',()=>{try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state=='suspended')audioCtx.resume()}catch(e){}},{once:true,capture:true});
+let titleBlink=null;const baseTitle=document.title;
+function sessAlert(kind,st){const msg=kind=='end'?{ic:'🎉',t:'Time is over!',p:`You studied <b>${fmtDur(SESS.plan*60)}</b>. Great work — 辛苦了 xīnkǔ le! Take a rest.`,b:'Done'}
+ :kind=='break'?{ic:'☕',t:'Break time — 10 minutes',p:`You finished hour ${st.ph[st.i-1].n}. Stand up, drink water and rest your eyes. The timer will call you back.`,b:'OK, take a break',x:'<button type="button" class="btn alt" data-al="skip">Skip the break</button>'}
+ :{ic:'📚',t:'Break is over',p:`Back to study — hour ${st.cur.n} of ${st.ph.filter(p=>p.k=='study').length}. 加油 jiāyóu!`,b:"Let's go"};
+ chime(kind=='end'?3:2);try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}
+ try{if(document.hidden&&window.Notification&&Notification.permission=='granted')new Notification(msg.t,{body:msg.p.replace(/<[^>]+>/g,''),tag:'study-timer',renotify:true})}catch(e){}
+ if(document.hidden&&!titleBlink){let on=0;titleBlink=setInterval(()=>{document.title=(on=!on)?'⏰ '+msg.t:baseTitle},900);
+  const stop=()=>{if(!document.hidden){clearInterval(titleBlink);titleBlink=null;document.title=baseTitle;document.removeEventListener('visibilitychange',stop)}};document.addEventListener('visibilitychange',stop)}
+ xsOpen('alert',`<div class="al ${kind}" role="alertdialog" aria-live="assertive"><div class="al-ic" aria-hidden="true">${msg.ic}</div><h3>${msg.t}</h3><p>${msg.p}</p><div class="row"><button type="button" class="btn" data-al="ok">${msg.b}</button>${msg.x||''}</div></div>`,e=>{const b=e.target.closest('[data-al]');if(!b)return;if(b.dataset.al=='skip')sessSkipBreak();xsClose()});
+ if(kind=='end'){SESS=null;sessSave()}}
+function sessCheck(){const st=sessState();if(!st||SESS.pausedAt)return st;
+ if(st.i>SESS.ai){SESS.ai=st.i;sessSave();if(st.done)sessAlert('end',st);else sessAlert(st.cur.k=='break'?'break':'back',st);return sessState()}
+ return st}
+
+/* ---- header: clock + today's time + settings ---- */
+(function(){const w=document.querySelector('header .wrap');if(!w||$('htools'))return;const d=document.createElement('div');d.id='htools';d.className='htools';
+ d.innerHTML=`<button type="button" class="hclk" id="hclk" aria-label="Clock and study timer">${ICO.clock}<span><b id="hclk-t">--:--</b><small id="hclk-s">today 0 min</small></span></button><button type="button" class="hset" id="hset" aria-label="Settings">${ICO.gear}</button>`;
+ w.appendChild(d);$('hclk').onclick=openTimer;$('hset').onclick=openSettings;
+ const p=document.createElement('button');p.type='button';p.id='tpill';p.hidden=true;p.onclick=openTimer;document.body.appendChild(p);
+ try{const io=new IntersectionObserver(es=>{document.documentElement.classList.toggle('hdr-off',!es[0].isIntersecting)});io.observe(document.querySelector('header'))}catch(e){}})();
+function tickClock(){const st=sessCheck(),now=new Date(),t=$('hclk-t'),s=$('hclk-s'),p=$('tpill'),c=$('hclk');if(!t)return;
+ if(st&&!st.done){const brk=st.cur.k=='break';t.textContent=mmss(st.left);s.textContent=SESS.pausedAt?'paused':brk?'break':'study · ends '+hhmm(new Date(Date.now()+(st.total-st.el)*1000));
+  c.classList.toggle('run',!brk);c.classList.toggle('brk',brk);c.classList.toggle('pz',!!SESS.pausedAt);
+  p.hidden=false;p.className=brk?'brk':SESS.pausedAt?'pz':'run';p.innerHTML=`${ICO.clock}<b>${mmss(st.left)}</b><small>${SESS.pausedAt?'paused':brk?'break':'study'}</small>`;p.setAttribute('aria-label','Study timer: '+mmss(st.left)+' left')}
+ else{t.textContent=hhmm(now);s.textContent='today '+fmtDur(apptToday());c.classList.remove('run','brk','pz');p.hidden=true}
+ if(xsKind()=='timer')timerLive(st)}
+setInterval(tickClock,1000);setTimeout(tickClock,50);
+
+/* ---- timer panel ---- */
+const PRESETS=[[25,'25 min'],[45,'45 min'],[60,'1 h'],[90,'1 h 30'],[120,'2 h'],[150,'2 h 30'],[180,'3 h'],[240,'4 h']];
+let tSel=60;
+function planText(m){const ph=sessPhases(m),b=ph.filter(p=>p.k=='break').length;return b?`${fmtDur(m*60)} of study + ${b} break${b>1?'s':''} of 10 min (after each hour) · ends about ${hhmm(new Date(Date.now()+(m+b*10)*60000))}`:`${fmtDur(m*60)} of study · ends at ${hhmm(new Date(Date.now()+m*60000))}`}
+function openTimer(){const st=sessState(),notif=window.Notification?Notification.permission:'none';
+ const body=st&&!st.done?`<div class="tm-run"><div class="tm-ring" id="tm-ring" style="--p:0"><div><b id="tm-left">--:--</b><small id="tm-ph">…</small></div></div>
+  <div class="tm-meta" id="tm-meta"></div><div class="tm-steps" id="tm-steps"></div>
+  <div class="row tm-btns"><button type="button" class="btn alt" data-tm="pause" id="tm-pause">${SESS.pausedAt?'▶ Resume':'❚❚ Pause'}</button><button type="button" class="btn alt" data-tm="skip" id="tm-skip" hidden>Skip break</button><button type="button" class="btn alt danger" data-tm="stop">■ Stop</button></div></div>`
+ :`<h4>Start a revision session</h4><p class="tip">How long do you want to study? You will get an alert when the time is over.</p>
+  <div class="tm-chips" role="group" aria-label="Session length">${PRESETS.map(([m,l])=>`<button type="button" data-tmset="${m}" aria-pressed="${tSel==m}">${l}</button>`).join('')}</div>
+  <label class="tm-own">Or your own time: <input id="tm-min" type="number" inputmode="numeric" min="5" max="480" step="5" value="${PRESETS.some(p=>p[0]==tSel)?'':tSel}" placeholder="minutes"> min</label>
+  <p class="tm-plan" id="tm-plan">${planText(tSel)}</p>
+  <p class="tip">More than 2 hours? A <b>10-minute break</b> is added after every hour of study.</p>
+  <button type="button" class="btn big tm-start" data-tm="start">▶ Start studying</button>`;
+ xsOpen('timer',`${xsHead(ICO.clock,'Clock & study timer')}
+ <div class="tm-now"><b id="tm-now">${hhmm(new Date())}</b><span>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</span></div>
+ <div class="tm-stats"><div><b id="tm-today">${fmtDur(apptToday())}</b><span>in the app today</span></div><div><b>${fmtDur(apptWeek())}</b><span>last 7 days</span></div></div>
+ ${body}
+ <p class="tip tm-note">${notif=='granted'?'Alerts: sound, vibration and a notification.':notif=='default'?'Alerts come with sound and vibration. <button type="button" class="linkbtn" data-tm="notif">Also allow notifications</button> so you see them when the app is in the background.':'Alerts come with sound and vibration while the app is open.'} Keep the app open: phones pause apps when the screen is locked, so a late alert shows when you come back.</p>`,e=>{
+  const b=e.target.closest('[data-tm],[data-tmset]');if(!b)return;
+  if(b.dataset.tmset){tSel=+b.dataset.tmset;openTimer();return}
+  const a=b.dataset.tm;
+  if(a=='start'){const own=$('tm-min')&&+$('tm-min').value;if(own){if(!(own>=5&&own<=480)){$('tm-plan').textContent='Choose between 5 and 480 minutes.';return}tSel=own}sessStart(tSel);openTimer();return}
+  if(a=='pause'){sessPause();openTimer();return}if(a=='skip'){sessSkipBreak();openTimer();return}
+  if(a=='stop'){if(b.dataset.sure){sessStop();openTimer()}else{b.dataset.sure=1;b.textContent='Sure? Tap again'}return}
+  if(a=='notif'){try{Notification.requestPermission().then(()=>openTimer())}catch(x){}}});
+ const mi=$('tm-min');if(mi)mi.oninput=()=>{const v=+mi.value;document.querySelectorAll('[data-tmset]').forEach(x=>x.setAttribute('aria-pressed','false'));if(v>=5&&v<=480){tSel=v;$('tm-plan').textContent=planText(v)}else $('tm-plan').textContent='Choose between 5 and 480 minutes.'};
+ timerLive(st)}
+function timerLive(st){const n=$('tm-now');if(n)n.textContent=new Date().toLocaleTimeString('en-GB');const td=$('tm-today');if(td)td.textContent=fmtDur(apptToday());
+ if(!st||st.done||!$('tm-left'))return;const d=st.cur.m*60,brk=st.cur.k=='break',studyN=st.ph.filter(p=>p.k=='study').length;
+ $('tm-left').textContent=mmss(st.left);$('tm-ph').textContent=SESS.pausedAt?'paused':brk?'break':studyN>1?'study · hour '+st.cur.n+'/'+studyN:'study';
+ const r=$('tm-ring');r.style.setProperty('--p',Math.min(100,st.inPhase/d*100).toFixed(1));r.classList.toggle('brk',brk);
+ $('tm-meta').textContent=`Plan: ${fmtDur(SESS.plan*60)} of study · started ${hhmm(new Date(SESS.t0))} · ends about ${hhmm(new Date(Date.now()+(st.total-st.el)*1000))}`;
+ $('tm-steps').innerHTML=st.ph.map((p,i)=>`<span class="${p.k}${i<st.i?' done':i==st.i?' cur':''}" style="flex:${p.m}" title="${p.k=='break'?'Break 10 min':'Study '+p.m+' min'}"></span>`).join('');
+ $('tm-skip').hidden=!brk;$('tm-pause').textContent=SESS.pausedAt?'▶ Resume':'❚❚ Pause'}
+
+/* ---- settings panel ---- */
+function openSettings(){const vb=document.querySelector('[data-voice][aria-pressed="true"]'),sb=document.querySelector('[data-speed][aria-pressed="true"]'),who=document.querySelector('footer.credits .who');
+ xsOpen('settings',`${xsHead(ICO.gear,'Settings')}
+ <section class="xs-sec"><h4>Study time</h4><div class="xs-row"><span>In the app today</span><b>${fmtDur(apptToday())}</b></div><div class="xs-row"><span>Last 7 days</span><b>${fmtDur(apptWeek())}</b></div>
+  <button type="button" class="btn sm" data-st="timer">${ICO.clock} ${SESS?'Open the running session':'Plan a study session'}</button></section>
+ <section class="xs-sec"><h4>Sound</h4><div class="xs-row"><span>Voice</span>${seg([['f','Female'],['m','Male']],vb?vb.dataset.voice:'f','data-st-voice')}</div><div class="xs-row"><span>Speed</span>${seg([['0','Normal'],['1','Slow']],sb?sb.dataset.speed:'0','data-st-speed')}</div></section>
+ <section class="xs-sec"><h4>Meanings</h4><div class="xs-row"><span>Language</span><div class="xs-seg"><button type="button" data-arset="0" aria-pressed="${!ARON}">English</button><button type="button" data-arset="1" aria-pressed="${ARON}" lang="ar">English + العربية</button></div></div></section>
+ <section class="xs-sec"><h4>Show while studying</h4><div class="xs-row"><span>Pinyin</span>${seg([[1,'Show'],[0,'Hide']],SHOW.py?1:0,'data-st-py')}</div><div class="xs-row"><span>English</span>${seg([[1,'Show'],[0,'Hide']],SHOW.en?1:0,'data-st-en')}</div><p class="tip">Hidden text is blurred — tap it to peek.</p></section>
+ <section class="xs-sec"><h4>Writing practice</h4><div class="xs-row wrap"><span>Write each character</span>${seg([[5,'×5'],[10,'×10'],[15,'×15'],[20,'×20'],[30,'×30']],TOTAL,'data-st-reps')}</div><p class="tip">×10 is recommended.</p></section>
+ ${who?`<section class="xs-sec"><h4>Account</h4><div class="xs-row"><span>${who.innerHTML.replace(/ · <button[\s\S]*$/,'')}</span><button type="button" class="btn sm alt" data-st="logout">Log out</button></div><p class="tip">Your progress is saved to your account and works on any phone after logging in.</p></section>`:''}
+ <section class="xs-sec about"><h4>About</h4><p><b>${typeof APPNAME!='undefined'?APPNAME:'中文 Exam prep'}</b> — a free revision app for our class at JUFE (Jiangxi University of Finance and Economics · 江西财经大学). The official textbooks and your teacher are the main reference.</p>
+  <p>Made by Harbil Abdelghafour, Oussama Ziane, Ayoub Akacha, Islame Chahboune and Hafasa Mounji.</p>
+  <p class="tip">Character meanings: CC-CEDICT (CC BY-SA 4.0). Pictures and emoji: Microsoft Fluent Emoji (MIT); flags: Twemoji (CC BY 4.0).</p></section>`,e=>{
+  const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+  if(ds.st=='timer'){openTimer();return}
+  if(ds.st=='logout'){const lb=document.querySelector('footer.credits .who button');xsClose();if(lb)lb.click();return}
+  if(ds.stVoice){const x=document.querySelector(`[data-voice="${ds.stVoice}"]`);if(x)x.click()}
+  else if(ds.stSpeed){const x=document.querySelector(`[data-speed="${ds.stSpeed}"]`);if(x)x.click()}
+  else if(ds.stPy!=null){if(String(SHOW.py?1:0)!=ds.stPy)showToggle('py')}
+  else if(ds.stEn!=null){if(String(SHOW.en?1:0)!=ds.stEn)showToggle('en')}
+  else if(ds.stReps){setReps(+ds.stReps)}
+  else if(ds.arset!=null){setTimeout(openSettings,60);return}
+  else return;
+  const y=document.querySelector('#xs .xs-card').scrollTop;openSettings();document.querySelector('#xs .xs-card').scrollTop=y})}
+
+/* ---- Library: say the word, get a score ---- */
+let SPKREC=null;
+function spkStop(){try{if(DICT&&DICT.active())DICT.stop().catch(()=>{})}catch(e){}try{if(SPKREC&&SPKREC.state=='recording')SPKREC.stop()}catch(e){}}
+function spkScore(h,got){got=String(got||'').replace(/[\s，。？！,.?!、]/g,'');if(!got)return{s:0,m:"I didn't hear anything. Hold the phone closer and try again."};
+ if(got.includes(h))return{s:100,m:'Perfect — I understood exactly '+h+'!'};
+ const r=lcsMark(h,got);if(r.r>=1)return{s:85,m:'The sounds are right, but I understood other characters. Check your tones.',ok:r.ok};
+ return{s:Math.round(r.r*70),m:r.r>=.5?'Close — some syllables were not clear. Listen again and repeat.':'Not yet — listen to the teacher and try again slowly.',ok:r.ok}}
+function spkWord(h){const w=LIB.find(x=>x.h==h)||{h,p:'',e:''},best=((prog['#spk']||{})[h]||{}).b,canRec=!DICT&&navigator.mediaDevices&&window.MediaRecorder;
+ xsOpen('spk',`${xsHead(MIC_SVG,'Say the word')}
+ <div class="spk-w"><div class="zh spk-h">${esc(h)}</div><div class="py2">${esc(w.p)}</div><div class="tip">${esc(w.e)}</div></div>
+ <div class="row spk-btns"><button type="button" class="btn alt" data-sp="listen">▶ Listen</button><button type="button" class="btn alt" data-sp="slow">▶ Slow</button>
+ ${DICT?`<button type="button" class="btn rb" data-sp="rec" id="spk-rec">${MIC_SVG} Speak</button>`:canRec?`<button type="button" class="btn rb" data-sp="rec2" id="spk-rec">${MIC_SVG} Record my voice</button>`:''}</div>
+ <div class="spk-heard zh" id="spk-heard"></div><div id="spk-res" class="spk-res">${best!=null?`<p class="tip">Your best score: <b>${best}%</b></p>`:''}</div>
+ ${!DICT?`<p class="tip">${canRec?'Speech recognition is not available in this browser, so the app cannot score you automatically. Record yourself, then compare your voice with the teacher and rate yourself honestly.':'This browser cannot use the microphone. Listen and repeat aloud.'} Automatic scores work in Safari on iPhone and in Chrome/Edge on a computer.</p>`:'<p class="tip">Tap Speak, say the word once, and wait. The score shows how well the app understood each syllable.</p>'}`,e=>{
+  const b=e.target.closest('[data-sp]');if(!b)return;const a=b.dataset.sp;
+  if(a=='listen'||a=='slow'){speak(h,a=='slow');return}
+  if(a=='rec'){recBtn(b,$('spk-heard'),(t,r)=>{if(t==null){$('spk-res').innerHTML=`<p class="tip">${esc(micNote(r)||'Could not listen. Try again.')}</p>`;return}spkShow(h,spkScore(h,t))},5);return}
+  if(a=='rec2'){spkRecord(b,h);return}
+  if(a=='me'){const u=b.dataset.u;if(u){try{AU.el.pause()}catch(x){}const au=new Audio(u);au.play().catch(()=>{})}return}
+  if(a=='good'||a=='again'){spkSave(h,a=='good'?80:40);$('spk-res').innerHTML=`<p class="tip">${a=='good'?'Saved — well done! 很好!':'Saved. Listen again and try once more.'}</p>`}})}
+function spkSave(h,s){const P=prog['#spk']||{},x=P[h]||{b:0,n:0};x.n++;x.b=Math.max(x.b,s);x.last=s;P[h]=x;prog['#spk']=P;save()}
+function spkShow(h,R){spkSave(h,R.s);const col=R.s>=85?'ok':R.s>=50?'mid':'low';
+ $('spk-res').innerHTML=`<div class="spk-score ${col}" style="--p:${R.s}"><b>${R.s}%</b></div><div><p class="zh spk-mark">${R.ok?markHTML(h,R.ok):R.s==100?`<span class="hit">${esc(h)}</span>`:esc(h)}</p><p>${esc(R.m)}</p><p class="tip">Best: ${((prog['#spk']||{})[h]||{}).b}% · tries: ${((prog['#spk']||{})[h]||{}).n}</p></div>`}
+async function spkRecord(btn,h){if(SPKREC&&SPKREC.state=='recording'){SPKREC.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];SPKREC=new MediaRecorder(st);SPKREC.ondataavailable=e=>ch.push(e.data);
+  SPKREC.onstop=()=>{st.getTracks().forEach(t=>t.stop());btn.classList.remove('rec');btn.innerHTML=MIC_SVG+' Record again';const u=URL.createObjectURL(new Blob(ch,{type:SPKREC.mimeType||'audio/webm'}));
+   $('spk-res').innerHTML=`<div class="row"><button type="button" class="btn sm alt" data-sp="me" data-u="${u}">▶ My voice</button><button type="button" class="btn sm alt" data-sp="listen">▶ Teacher</button></div><p>Do they sound the same — same tones?</p><div class="row"><button type="button" class="btn sm" data-sp="good">👍 Yes, good</button><button type="button" class="btn sm alt" data-sp="again">🔁 Not yet</button></div>`};
+  SPKREC.start();btn.classList.add('rec');btn.textContent='■ Stop (or wait 4 s)';setTimeout(()=>{if(SPKREC&&SPKREC.state=='recording')SPKREC.stop()},4000)}
+ catch(e){$('spk-res').innerHTML='<p class="tip">The microphone is not allowed. Allow it in your browser settings and try again.</p>'}}

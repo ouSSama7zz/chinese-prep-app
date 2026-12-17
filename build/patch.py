@@ -134,6 +134,9 @@ R("data-l=\"q\">My mistakes (${queue.length})</button>", "data-l=\"q\">${TQ&&TQ.
 # --- pictures: also accept the embedded Fluent emoji keys (EMOK in src/vendor/icons.js) ---
 R("const PIC=w=>w&&w.ic&&IC[w.ic]?svgPic(w.ic):'';", "const PIC=w=>w&&w.ic&&(IC[w.ic]||(typeof EMOK!='undefined'&&EMOK[w.ic]!=null))?svgPic(w.ic):'';")
 
+# --- Library: speak-and-score button on every word card (spkWord in subj.js) ---
+R('<div class="wa"><button class="ib" data-say="${esc(w.h)}" aria-label="Listen to ${esc(w.h)}">▶</button>', '<div class="wa"><button class="ib" data-say="${esc(w.h)}" aria-label="Listen to ${esc(w.h)}">▶</button><button class="ib mic" data-spk="${esc(w.h)}" aria-label="Say ${esc(w.h)} and get a score">${MIC_SVG}</button>')
+
 # --- time done per step, !! catch-up, progress card (Listening plan) ---
 R("function renderPlan(){\n const t0=today0(),", "function renderPlan(){\n const PS=planStats(PLAN.map(d=>({d:d.d,items:d.items.map(it=>({go:it[0],t:it[1]}))}))),t0=today0(),")
 R("""${dayTag(d.items.map(it=>estMin(it[0],it[1])))}</h3><p class="tip">${d.f}</p>""", """${dayHead(PS,i)}</h3><p class="tip">${d.f}</p>${catchUp(PS,i)}""")

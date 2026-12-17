@@ -91,6 +91,8 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
 - Pictures & emoji: Microsoft Fluent Emoji Flat (MIT) + Twemoji flags (CC BY 4.0), embedded as SVG in src/vendor/icons.js by
   `cd tools/data/emoji && npm install && python build_emoji.py` (PIC = old picture keys → emoji, WORD_PIC = word → emoji, UI = interface emoji;
   draw UI emoji with emo('name')). Keys without an emoji keep the original hand-drawn SVG in icons.js.
+- Settings panel (openSettings), header clock + study timer (openTimer, SESS in `w15-sess`, time in app per day in `w15-app`; >2 h plans get a
+  10-min break after each hour; alerts = sound + vibration + Notification when hidden), Library 🎙 speak-and-score (spkWord, scores in prog['#spk']).
 - Plans close automatically the day after each exam (examOver/renderPlanClosed in subj.js).
 - Audio for them is in `audio/` bundles indexed by `IDX` in data.json; new text has no recording
   unless audio is generated (the original pipeline in tools/audio used local TTS models, not included — 3.4 GB). Without a recording the app falls back to the device voice.
