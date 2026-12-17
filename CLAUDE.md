@@ -46,6 +46,17 @@ tests/server/         local backend: mock.js (Supabase stand-in on Postgres) + a
 tests/browser/        example Playwright test scripts (paths inside may need adjusting)
 ```
 
+## My-Laoshi: HSK 1–4 (from 31 Dec 2026)
+
+- After the class exams (from 31 Dec 2026) the app shows **My-Laoshi** (我的老师): subjects HSK 1–4 (`H1`–`H4` in SUBJ_INFO), class exams behind a
+  "Class exams" button. Before that date only the exam app shows. Preview: open the site with `?preview=laoshi` (`?preview=off` to undo) or Settings → About.
+- Data: `hsk/data_H1..4.json` (LIB with per-word Arabic `ar`, SENT, NOTES = key grammar, TITLES = units by topic, DLG, BANK mock, GUIDE = exam format/counts/
+  tips/grammar/handwriting characters, PYM) and `hsk/strokes_H1..4.json` (extra Hanzi Writer data). They are NOT inlined: loaded from /hsk/ when a level opens.
+- Rebuild the HSK data: `tools/data/hsk/` — merge_words.py → topics.py → pick_sent.py → build_hsk.py, then `cd tools/data/emoji && python build_emoji.py`
+  (pictures), then `python build/build.py`. Translations: tr_*.tsv (English + Arabic), sentences: sent_pick.tsv + sent_en_*.tsv (reviewed English; X = own sentence).
+  Hand-written guide, grammar and dialogues: content_hsk.py. Sources: hsk30 (MIT), complete-hsk-vocabulary (MIT), Tatoeba (CC BY 2.0 FR), hanzi-writer-data (Arphic PL).
+- HSK plan is self-paced (planH: 1–3 units a day, start date in prog['#hsH*']); audio = device voice (no recordings), via auPlay/sayEnd.
+
 ## Build rules (read before editing)
 
 - `build/patch.py` uses `R(old, new, count)`: each `old` must appear in `base.html` exactly `count` times, or the build stops.

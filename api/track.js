@@ -2,7 +2,7 @@
 const { rpc, tokenHash, body, send, route } = require('../lib/db');
 
 const VIEWS = ['plan', 'lib', 'write', 'quiz', 'speak', 'dlg', 'mock', 'weak', 'cal'];
-const SUBJ = ['L', 'S', 'R', 'C'];
+const SUBJ = ['L', 'S', 'R', 'C', 'H1', 'H2', 'H3', 'H4'];
 
 module.exports = route(['POST'], async (req, res) => {
   const b = await body(req);

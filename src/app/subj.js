@@ -3,33 +3,50 @@
 const SUBJ_INFO={L:{n:'听力',e:'Listening',d:new Date(2026,11,17),f:null,lt:'初级听力 I · Lessons 1–9'},
  S:{n:'口语',e:'Speaking',d:new Date(2026,11,21),f:'data_S.json',lt:'HSK 1 conversation · Lessons 6–9'},
  R:{n:'阅读',e:'Reading',d:new Date(2026,11,30),f:'data_R.json',lt:'乐读 Book 1 · Lessons 1–9'},
- C:{n:'综合',e:'Comprehensive',d:new Date(2026,11,29),f:'data_C.json',lt:'HSK Standard Course 1–2 · 30 lessons'}};
+ C:{n:'综合',e:'Comprehensive',d:new Date(2026,11,29),f:'data_C.json',lt:'HSK Standard Course 1–2 · 30 lessons'},
+ H1:{n:'HSK 1',e:'HSK 1',d:null,f:'hsk/data_H1.json',lt:'HSK 3.0 · Level 1 · 300 words',hl:1,nw:300},
+ H2:{n:'HSK 2',e:'HSK 2',d:null,f:'hsk/data_H2.json',lt:'HSK 3.0 · Level 2 · 197 new words (500 in total)',hl:2,nw:197},
+ H3:{n:'HSK 3',e:'HSK 3',d:null,f:'hsk/data_H3.json',lt:'HSK 3.0 · Level 3 · 491 new words (1,000 in total)',hl:3,nw:491},
+ H4:{n:'HSK 4',e:'HSK 4',d:null,f:'hsk/data_H4.json',lt:'HSK 3.0 · Level 4 · 990 new words (2,000 in total)',hl:4,nw:990}};
+/* My-Laoshi: after the class exams (from 31 Dec 2026) the app becomes an HSK 1–4 study app. ?preview=laoshi shows it before (…?preview=off to undo). */
+const HS=k=>!!(k&&k[0]=='H'),EXAM_END=new Date(2026,11,31);
+var LAOSHI=false,SHOWEX=false;
+try{const q=new URLSearchParams(location.search).get('preview');if(q=='laoshi')localStorage.setItem('w15-preview','1');if(q=='off')localStorage.removeItem('w15-preview');LAOSHI=new Date()>=EXAM_END||localStorage.getItem('w15-preview')=='1'}catch(e){LAOSHI=new Date()>=EXAM_END}
+var APPNAME=LAOSHI?'My-Laoshi':'中文 Exam prep';
+try{if(LAOSHI&&!localStorage.getItem('w15-hsk-seen')){localStorage.setItem('w15-hsk-seen','1');localStorage.setItem('w15-subj','H1')}}catch(e){}
+if(LAOSHI)try{document.title='My-Laoshi — HSK 1–4 · 我的老师'}catch(e){}
 let SUBJ='L',DATA={},SB=null;
 const SOPT_INFO={int:{n:'面试',e:'Interview',d:new Date(2026,11,21),x:'3 short questions + 2 long questions'},pre:{n:'演讲',e:'Presentation',d:new Date(2026,11,28),x:'choose 1 of 10 topics and talk about it'}};
 let SOPT='';try{SOPT=localStorage.getItem('w15-sopt')||''}catch(e){}
 function sDate(){return SOPT?SOPT_INFO[SOPT].d:new Date(2026,11,21)}
 function setSopt(v){SOPT=v;try{localStorage.setItem('w15-sopt',v)}catch(e){}SUBJ_INFO.S.d=sDate();subjBar()}
 const LS=()=>Object.keys(TITLES).map(Number).sort((a,b)=>a-b);
-const CHL=l=>SUBJ=='C'?(l>15?'2·'+(l-15):'1·'+l):l;
-const LN=l=>SUBJ=='C'?(l>15?'HSK 2 L'+(l-15):'HSK 1 L'+l):'L'+l;
+const CHL=l=>SUBJ=='C'?(l>15?'2·'+(l-15):'1·'+l):HS(SUBJ)?'U'+l:l;
+const LN=l=>SUBJ=='C'?(l>15?'HSK 2 L'+(l-15):'HSK 1 L'+l):HS(SUBJ)?'Unit '+l:'L'+l;
+const lnOf=(k,l)=>k=='C'?(l>15?'HSK 2 L'+(l-15):'HSK 1 L'+l):HS(k)?SUBJ_INFO[k].n+' Unit '+l:'L'+l;
 const LCK=l=>(SUBJ=='L'?'#lc':'#lc'+SUBJ)+l;
 const MKEY=()=>SUBJ=='L'?'#mock':'#mock'+SUBJ;
 const daysTo=d=>d?Math.round((d-today0())/864e5):null;
+function subjKeys(){return LAOSHI?['H1','H2','H3','H4',...(SHOWEX||!HS(SUBJ)?['L','S','C','R']:[])]:['L','S','C','R']}
 function subjBar(){SUBJ_INFO.S.d=sDate();
- $('subj').innerHTML=Object.entries(SUBJ_INFO).map(([k,s])=>{const n=daysTo(s.d);return `<button data-s="${k}" aria-pressed="${SUBJ==k}"><span class="zh">${s.n}</span> <span class="en">${s.e}</span><small>${s.d?(n>0?n+' days':n==0?'today':'done'):'date TBA'}</small></button>`}).join('');
- const I=SUBJ_INFO[SUBJ];document.querySelector('header h1').innerHTML=`<span class="zh">${I.n}</span>${I.e} exam prep`;
- document.querySelector('header .sub').textContent=I.lt+(SUBJ=='S'?(SOPT?' · '+SOPT_INFO[SOPT].e:' · Interview 21 Dec or Presentation 28 Dec'):'')+(I.d?' · exam '+I.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}):' · exam date not set yet');
- document.querySelectorAll('nav [data-only]').forEach(b=>b.hidden=!b.dataset.only.includes(SUBJ));const a=$('subj').querySelector('[aria-pressed="true"]');if(a)try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
+ $('subj').innerHTML=subjKeys().map(k=>{const s=SUBJ_INFO[k],n=daysTo(s.d);return `<button data-s="${k}" aria-pressed="${SUBJ==k}"${HS(k)?' class="hsk"':''}><span class="zh">${s.n}</span> <span class="en">${HS(k)?'Level '+s.hl:s.e}</span><small>${HS(k)?s.nw+' words':s.d?(n>0?n+' days':n==0?'today':'done'):'date TBA'}</small></button>`}).join('')+(LAOSHI&&HS(SUBJ)?`<button type="button" class="exbtn" data-ex="1" aria-pressed="${SHOWEX}"><span class="en">${SHOWEX?'Hide class exams':'Class exams'}</span><small>Dec 2026</small></button>`:'');
+ const I=SUBJ_INFO[SUBJ];
+ if(HS(SUBJ)){document.querySelector('header h1').innerHTML=`<span class="zh">${I.n}</span>My-Laoshi <span class="h1zh zh">我的老师</span>`;document.querySelector('header .sub').textContent=I.lt}
+ else{document.querySelector('header h1').innerHTML=`<span class="zh">${I.n}</span>${I.e} exam prep`;
+ document.querySelector('header .sub').textContent=I.lt+(SUBJ=='S'?(SOPT?' · '+SOPT_INFO[SOPT].e:' · Interview 21 Dec or Presentation 28 Dec'):'')+(I.d?' · exam '+I.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}):' · exam date not set yet')}
+ document.querySelectorAll('nav [data-only]').forEach(b=>b.hidden=!(b.dataset.only.includes(SUBJ)||(HS(SUBJ)&&b.dataset.only.includes('H'))));const a=$('subj').querySelector('[aria-pressed="true"]');if(a)try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
 }
 async function setSubj(k){
  if(k==SUBJ&&DATA[k])return;tok++;try{AU.el.pause()}catch(x){}
  SUBJ=k;try{localStorage.setItem('w15-subj',k)}catch(e){}
- qz=null;mk=null;SM=null;RM=null;queue=null;cur=null;lesson=0;if(view=='speak'&&k!='S')view='plan';
- if(!DATA[k]){$('main').innerHTML='<p>Loading…</p>';try{DATA[k]=await fetch(SUBJ_INFO[k].f).then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){$('main').innerHTML='<div class="panel"><b>This subject could not load.</b> Check your connection and reload.</div>';return}}
+ qz=null;mk=null;SM=null;RM=null;queue=null;cur=null;lesson=HS(k)?1:0;if(view=='speak'&&k!='S')view='plan';
+ if(!DATA[k]){$('main').innerHTML='<p>Loading…</p>';try{const j=v=>fetch(v).then(r=>{if(!r.ok)throw 0;return r.json()});
+  const [D,st]=await Promise.all([j(SUBJ_INFO[k].f),HS(k)?j('hsk/strokes_'+k+'.json').catch(()=>({})):Promise.resolve(null)]);
+  if(st&&S)Object.assign(S,st);if(D.PYM)Object.assign(PYM,D.PYM);DATA[k]=D}catch(e){$('main').innerHTML='<div class="panel"><b>This subject could not load.</b> Check your connection and reload.</div>';return}}
  const D=DATA[k];if(D){arData(D);LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;SB=D.BANK||null;if(k=='L')MOCK=D.MOCK;W=LIB.filter(w=>w.c!='pic'&&w.c!='ex').map(w=>({l:w.l,h:w.h,p:w.p,e:w.e}));meter()}
  subjBar();setView(view);render();
 }
-$('subj').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSubj(b.dataset.s)});
+$('subj').addEventListener('click',e=>{const x=e.target.closest('[data-ex]');if(x){SHOWEX=!SHOWEX;subjBar();return}const b=e.target.closest('[data-s]');if(b)setSubj(b.dataset.s)});
 
 /* ---------- pinyin helpers for speech scoring ---------- */
 const isH=c=>c>='一'&&c<='鿿';
@@ -214,7 +231,7 @@ function startRM(part,exam){const B=SB.MC,P=SB.PARTS;let it=[];
  RM={part,exam,items:balanceMC(it),i:0,ans:[]};renderRMQ()}
 function renderMockR(){
  if(RM)return renderRMQ();const hist=prog[MKEY()]||[],P=SB.PARTS;
- $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">Reading mock exam · ${P.length} parts</p><h2>Practise the reading exam</h2><p>${esc(SB.INTRO)}</p><div class="row"><button class="btn" data-rf="1">Full mock (${P.reduce((a,p)=>a+p.k,0)} questions)</button></div>${SB.MC.some(q=>q.au)?`<label class="auto"><input type="checkbox" id="slw"${mkSet.slow?' checked':''}> Slow teacher voice for listening questions</label>`:''}</div></section>
+ $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">${SUBJ=='R'?'Reading':SUBJ_INFO[SUBJ].e} mock exam · ${P.length} parts</p><h2>Practise the ${SUBJ=='R'?'reading':SUBJ_INFO[SUBJ].e} exam</h2><p>${esc(SB.INTRO)}</p><div class="row"><button class="btn" data-rf="1">Full mock (${P.reduce((a,p)=>a+p.k,0)} questions)</button></div>${SB.MC.some(q=>q.au)?`<label class="auto"><input type="checkbox" id="slw"${mkSet.slow?' checked':''}> Slow teacher voice for listening questions</label>`:''}</div></section>
  <div class="pgrid">${P.map((p,i)=>`<article class="pcard"><span class="pn">${i+1}</span><div><b class="zh">${esc(p.n)}</b><p>${esc(p.e)}</p><p class="tip">${SB.MC.filter(q=>q.p==i+1).length} questions in the bank · ${p.k} in the full mock</p></div><div class="row"><button class="btn sm" data-rp="${i+1}">Practise</button></div></article>`).join('')}</div>${histHTML(hist)}`;
  if($('slw'))$('slw').onchange=e=>{mkSet.slow=e.target.checked;try{localStorage.setItem('w15-mk',JSON.stringify(mkSet))}catch(x){}};
  $('main').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>startRM(+b.dataset.rp,false));$('main').querySelector('[data-rf]').onclick=()=>startRM(0,true);
@@ -225,7 +242,7 @@ function renderRMQ(){const it=RM.items[RM.i],n=RM.items.length,P=SB.PARTS[it.p-1
  <div class="rq">${it.q}</div><div class="opts">${it.o.map((o,j)=>`<button class="opt" data-o="${j}"><b>${'ABCD'[j]}</b> <span class="${/[\u4e00-\u9fff]/.test(o)?'zh':''}">${esc(o)}</span></button>`).join('')}</div><div id="fb"></div>
  <div class="row" style="margin-top:12px"><button class="btn alt" id="quit">Quit</button></div></div>`;
  $('quit').onclick=()=>{RM=null;tok++;renderMockR()};
- const playAu=async(slow,times)=>{const tt=++tok;for(let r=0;r<times;r++){for(const a of it.au){if(tt!==tok)return;await playEnd(a[0],a[1],a[2],slow);await wait(350)}if(r<times-1)await wait(900)}};
+ const playAu=async(slow,times)=>{const tt=++tok;for(let r=0;r<times;r++){for(const a of it.au){if(tt!==tok)return;await auPlay(a[0],a[1],a[2],slow);await wait(350)}if(r<times-1)await wait(900)}};
  if(it.au){$('pl').onclick=()=>playAu(mkSet.slow,1);$('pls').onclick=()=>playAu(!mkSet.slow,1);setTimeout(()=>{if(RM&&RM.items[RM.i]===it)playAu(mkSet.slow,RM.exam?2:1)},250)}
  $('main').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(RM.ans[RM.i]!=null)return;const j=+b.dataset.o;RM.ans[RM.i]=j;
   if(RM.exam){tok++;RM.i++;RM.i>=n?endRM():renderRMQ();return}
@@ -245,13 +262,13 @@ function endRM(){const R=RM.items.map((it,i)=>({it,ok:RM.ans[i]==it.a,ans:RM.ans
  <div class="row" style="margin-top:14px">${missW.length?`<button class="btn" id="wr">Write the missed characters ×15 (${missW.length})</button>`:''}<button class="btn alt" id="again">Try again</button><button class="btn alt" id="back">All parts</button></div></div>`;
  addFb(SUBJ+':mock:'+(RM.part?'p'+RM.part:'full'),SUBJ_INFO[SUBJ].e+(RM.part?' mock part '+RM.part:' full mock'));
  const part=RM.part,ex=RM.exam;RM=null;
- $('main').querySelectorAll('[data-rau]').forEach(b=>b.onclick=async()=>{const it=R[+b.dataset.rau].it,tt=++tok;for(const a of it.au){if(tt!==tok)return;await playEnd(a[0],a[1],a[2]);await wait(300)}});
+ $('main').querySelectorAll('[data-rau]').forEach(b=>b.onclick=async()=>{const it=R[+b.dataset.rau].it,tt=++tok;for(const a of it.au){if(tt!==tok)return;await auPlay(a[0],a[1],a[2]);await wait(300)}});
  $('main').querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>startRM(+b.dataset.pp,false));$('again').onclick=()=>startRM(part,ex);$('back').onclick=()=>renderMockR();
  if($('wr'))$('wr').onclick=()=>{queue=missW;cur=queue[0];setView('write');render()};
 }
 
 /* ================= PLAN for Speaking / Reading ================= */
-function planX(){const I=SUBJ_INFO[SUBJ],ls=LS(),end=I.d;let start=new Date(2026,11,18);const t0=today0();if(t0>start)start=t0;
+function planX(){if(HS(SUBJ))return planH();const I=SUBJ_INFO[SUBJ],ls=LS(),end=I.d;let start=new Date(2026,11,18);const t0=today0();if(t0>start)start=t0;
  const days=[];for(let d=new Date(start);d<end;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))days.push(d);
  if(!days.length)return [];
  const nMock=Math.min(3,Math.max(1,Math.floor(days.length/4))),nL=Math.max(1,days.length-nMock),per=ls.length/nL;
@@ -273,15 +290,16 @@ function planX(){const I=SUBJ_INFO[SUBJ],ls=LS(),end=I.d;let start=new Date(2026
  if(sk&&!SOPT)last.items.unshift({t:'Choose your exam option: interview (21 Dec) or presentation (28 Dec)',go:'mock'});
  return out.filter(x=>x.items.length)}
 function renderPlanX(){
- const I=SUBJ_INFO[SUBJ],P=planX(),pk='#plan'+SUBJ,pd=prog[pk]||{},hist=prog[MKEY()]||[],days=daysTo(I.d);
+ const I=SUBJ_INFO[SUBJ],P=planX(),pk='#plan'+SUBJ,pd=prog[pk]||{},hist=prog[MKEY()]||[],days=daysTo(I.d),hk=HS(SUBJ);
  const lessons=LS().map(l=>{const Q=W.filter(w=>w.l==l);return{l,n:Q.length,d:Q.filter(w=>isDone(w.h)).length,b:(prog[LCK(l)]||{}).b}});
  const t0=+today0(),PS=planStats(P.map(day=>({d:day.d,items:day.items})));
- $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">${I.e} exam · ${esc(I.lt)}</p><h2>${days>0?days+' days to the exam':days==0?'Exam today — 加油！':'Exam finished'}</h2><p>${SUBJ=='C'?'The plan starts after your listening exam (18 Dec). 30 lessons in 9 days — two steps per lesson, then mock exams. Many HSK 1 words are already in your other subjects, so it goes faster than it looks.':SUBJ=='S'?'The plan starts after your listening exam (18 Dec). Each lesson: learn → write ×15 → shadow the text → lesson check. The last days are for mock exams.':'The plan starts after your listening exam (18 Dec). Each lesson: learn the characters → write ×15 → lesson check; then mock exams in the last days.'} ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>${estNote()}</div></section>
+ $('main').innerHTML=(hk?hHero(P,hist):'')+(hk?'':`<section class="hero"><div><p class="eyebrow">${I.e} exam · ${esc(I.lt)}</p><h2>${days>0?days+' days to the exam':days==0?'Exam today — 加油！':'Exam finished'}</h2><p>${SUBJ=='C'?'The plan starts after your listening exam (18 Dec). 30 lessons in 9 days — two steps per lesson, then mock exams. Many HSK 1 words are already in your other subjects, so it goes faster than it looks.':SUBJ=='S'?'The plan starts after your listening exam (18 Dec). Each lesson: learn → write ×15 → shadow the text → lesson check. The last days are for mock exams.':'The plan starts after your listening exam (18 Dec). Each lesson: learn the characters → write ×15 → lesson check; then mock exams in the last days.'} ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>${estNote()}</div></section>`)+`
  ${progCard(PS)}
  <div class="days">${P.map((day,i)=>{const isT=+day.d==t0,past=+day.d<t0;return `<section class="day${isT?' today':''}${past?' past':''}"><h3>${day.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}${isT?' <span class="tag">Today</span>':''}${dayHead(PS,i)}</h3>${catchUp(PS,i)}${day.items.map((x,j)=>`<label class="step"><input type="checkbox" data-pk="${i}.${j}" ${pd[i+'.'+j]?'checked':''}><span>${esc(x.t)}${stepTime(PS,i,j)}</span><button class="btn sm alt" data-go="${x.go}">Open</button></label>`).join('')}</section>`}).join('')}</div>
- <section class="panel" style="margin-top:18px"><h3 style="margin-top:0">Your lessons</h3><div class="lgrid">${lessons.map(x=>`<button class="lcard" data-go="lib:${x.l}"><b>${SUBJ=='C'?LN(x.l):'Lesson '+x.l}</b><span class="zh">${esc(TITLES[x.l][0])}</span><i class="bar2"><i style="width:${x.n?x.d/x.n*100:0}%"></i></i><small>${x.d}/${x.n} written · check ${x.b!=null?x.b+'/'+x.n:'not taken'}</small></button>`).join('')}</div></section>`;
+ <section class="panel" style="margin-top:18px"><h3 style="margin-top:0">Your ${hk?'units':'lessons'}</h3><div class="lgrid">${lessons.map(x=>`<button class="lcard" data-go="lib:${x.l}"><b>${SUBJ=='C'||hk?LN(x.l):'Lesson '+x.l}</b><span class="zh">${esc(TITLES[x.l][0])}</span><i class="bar2"><i style="width:${x.n?x.d/x.n*100:0}%"></i></i><small>${x.d}/${x.n} written · check ${x.b!=null?x.b+'/'+x.n:'not taken'}</small></button>`).join('')}</div></section>`;
  $('main').querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{const p=prog[pk]||{};p[c.dataset.pk]=c.checked;prog[pk]=p;save()});
  $('main').querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{e.preventDefault();goX(b.dataset.go)});
+ if(hk)hBind();
 }
 function goX(a){const [k,x]=a.split(':');
  if(k=='speak'){setView('speak');lesson=+x||0;render();return}
@@ -289,7 +307,7 @@ function goX(a){const [k,x]=a.split(':');
  if(k=='lc'){startLC(+x);return}
  if(k=='weak'){setView('weak');render();return}
  if(k=='mock'){setView('mock');SM=null;RM=null;render();return}
- if(k=='mockp'||k=='full'){setView('mock');if(SUBJ=='S'){if(k=='full'&&SOPT=='int')startSM('int',true);else if(k=='full')render();else startSM(+x,false)}else if(SUBJ=='R')startRM(k=='full'?0:+x,k=='full');else go('full');return}
+ if(k=='mockp'||k=='full'){setView('mock');if(SUBJ=='S'){if(k=='full'&&SOPT=='int')startSM('int',true);else if(k=='full')render();else startSM(+x,false)}else if(SUBJ=='R'||HS(SUBJ))startRM(k=='full'?0:+x,k=='full');else go('full');return}
  go(a)}
 
 /* ================= WEAK AREAS (all subjects) ================= */
@@ -298,8 +316,8 @@ function renderWeak(){
  for(const [k,I] of Object.entries(SUBJ_INFO)){if(!DATA[k])continue;const D=DATA[k],TT=D.TITLES,WW=D.LIB.filter(w=>w.c!='pic'&&w.c!='ex');
   for(const l of Object.keys(TT)){const n=WW.filter((w,i,a)=>w.l==l&&a.findIndex(x=>x.l==l&&x.e==w.e)==i).length,key=(k=='L'?'#lc':'#lc'+k)+l,b=prog[key];
    const wr=WW.filter(w=>w.l==l),done=wr.filter(w=>isDone(w.h)).length;
-   rows.push({k,what:`${k=='C'?(l>15?'HSK 2 L'+(l-15):'HSK 1 L'+l):'L'+l} lesson check`,v:b?b.last/n:null,sub:b?`last ${b.last}/${n}, best ${b.b}/${n}`:'not taken yet',go:k+'|lc:'+l});
-   const st=wr.filter(w=>prog[w.h]&&prog[w.h].r).length;rows.push({k,what:`${k=='C'?(l>15?'HSK 2 L'+(l-15):'HSK 1 L'+l):'L'+l} writing ×15`,v:st?done/wr.length:null,sub:`${done}/${wr.length} words written ×15`,go:k+'|write:'+l})}
+   rows.push({k,what:`${lnOf(k,l)} lesson check`,v:b?b.last/n:null,sub:b?`last ${b.last}/${n}, best ${b.b}/${n}`:'not taken yet',go:k+'|lc:'+l});
+   const st=wr.filter(w=>prog[w.h]&&prog[w.h].r).length;rows.push({k,what:`${lnOf(k,l)} writing ×15`,v:st?done/wr.length:null,sub:`${done}/${wr.length} words written ×15`,go:k+'|write:'+l})}
   const H=(prog[k=='L'?'#mock':'#mock'+k]||[]).filter(h=>h.pt).slice(-3),acc={};
   H.forEach(h=>h.pt.forEach(p=>{acc[p.p]=acc[p.p]||{s:0,n:0};acc[p.p].s+=p.s;acc[p.p].n+=p.n}));
   for(const [p,a] of Object.entries(acc))rows.push({k,what:`Mock part ${p}`,v:a.s/a.n,sub:`${a.s}/${a.n} in your last mocks`,go:k+'|part:'+p})}
@@ -323,7 +341,7 @@ let DLM='read';
 function renderDlg(){
  const DD=(DATA[SUBJ]&&DATA[SUBJ].DLG)||{},ls=(lesson?[lesson]:LS()).filter(l=>DD[l]&&DD[l].length),dq=prog['#dq']||{};
  const modes=[['read','Read','text, pinyin and English shown'],['listen','Listen first','text hidden — listen, answer, then check'],['role','Role-play','you speak one part']];
- let h=`<section class="hero"><div><p class="eyebrow">Dialogues · 对话 · ${SUBJ_INFO[SUBJ].e}</p><h2>Hear the words in real conversations</h2><p>Textbook dialogues where your files have them, plus everyday practice dialogues that use each lesson's words. Tap a line to hear it. Use <b>Listen first</b> to train your ears, and <b>Role-play</b> to speak one part yourself.</p>
+ let h=`<section class="hero"><div><p class="eyebrow">Dialogues · 对话 · ${SUBJ_INFO[SUBJ].e}</p><h2>Hear the words in real conversations</h2><p>${HS(SUBJ)?'Short everyday dialogues written for this level.':"Textbook dialogues where your files have them, plus everyday practice dialogues that use each lesson's words."} Tap a line to hear it. Use <b>Listen first</b> to train your ears, and <b>Role-play</b> to speak one part yourself.</p>
  <div class="row" role="group" aria-label="Mode">${modes.map(m=>`<button class="btn sm ${DLM==m[0]?'':'alt'}" data-dm="${m[0]}" aria-pressed="${DLM==m[0]}" title="${m[2]}">${m[1]}</button>`).join('')}</div><p class="tip">${modes.find(m=>m[0]==DLM)[2]}</p></div></section>`;
  for(const l of ls){h+=`<section class="lesson"><div class="lhead"><span class="lnum">${l}</span><div><h2 class="zh">${esc(TITLES[l][0])}</h2><p class="py2">${esc(TITLES[l][1])} · ${esc(TITLES[l][2])}</p></div></div>`;
   DD[l].forEach((d,i)=>{const id=l+'.'+i,rs=Object.entries(d.roles);
@@ -972,7 +990,7 @@ try{if(PSTEP&&PSTEP.s&&examOver(PSTEP.s))setPstep(null)}catch(e){}
 var ARON=false,AR=null;try{ARON=localStorage.getItem('w15-ar')==='1'}catch(e){}
 const RLI='\u2067',PDI='\u2069';
 function arData(D){if(!D||!D.LIB)return;const on=ARON&&AR;
- D.LIB.forEach(w=>{if(w.e0==null)w.e0=w.e;const a=on&&AR.w[w.e0];w.e=a?w.e0+' · '+RLI+a+PDI:w.e0});
+ D.LIB.forEach(w=>{if(w.e0==null)w.e0=w.e;const a=on&&(w.ar||AR.w[w.e0]);w.e=a?w.e0+' · '+RLI+a+PDI:w.e0});
  const S=D.SENT||{};Object.keys(S).forEach(h=>S[h].forEach(x=>{if(x.length<3)return;if(x[3]==null)x[3]=x[2];const a=on&&AR.s[x[3]];x[2]=a?x[3]+'\n'+RLI+a+PDI:x[3]}))}
 function arAll(){Object.keys(DATA).forEach(k=>arData(DATA[k]));try{W.forEach(x=>{const l=LIB.find(w=>w.h==x.h&&w.l==x.l)||LIB.find(w=>w.h==x.h);if(l)x.e=l.e})}catch(e){}
  document.documentElement.classList.toggle('ar-on',!!(ARON&&AR));document.querySelectorAll('[data-arset]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.arset=='1')==ARON)))}
@@ -1110,9 +1128,11 @@ function openSettings(){const vb=document.querySelector('[data-voice][aria-press
  ${who?`<section class="xs-sec"><h4>Account</h4><div class="xs-row"><span>${who.innerHTML.replace(/ · <button[\s\S]*$/,'')}</span><button type="button" class="btn sm alt" data-st="logout">Log out</button></div><p class="tip">Your progress is saved to your account and works on any phone after logging in.</p></section>`:''}
  <section class="xs-sec about"><h4>About</h4><p><b>${typeof APPNAME!='undefined'?APPNAME:'中文 Exam prep'}</b> — a free revision app for our class at JUFE (Jiangxi University of Finance and Economics · 江西财经大学). The official textbooks and your teacher are the main reference.</p>
   <p>Made by Harbil Abdelghafour, Oussama Ziane, Ayoub Akacha, Islame Chahboune and Hafasa Mounji.</p>
-  <p class="tip">Character meanings: CC-CEDICT (CC BY-SA 4.0). Pictures and emoji: Microsoft Fluent Emoji (MIT); flags: Twemoji (CC BY 4.0).</p></section>`,e=>{
+  <p class="tip">Character meanings: CC-CEDICT (CC BY-SA 4.0). Pictures and emoji: Microsoft Fluent Emoji (MIT); flags: Twemoji (CC BY 4.0). HSK 1–4 word list: HSK 3.0 syllabus (via hsk30, MIT; complete-hsk-vocabulary, MIT). Some example sentences: Tatoeba (CC BY 2.0 FR), English checked by us. Stroke order: Hanzi Writer data (Arphic Public License).</p>
+  ${new Date()<EXAM_END?`<p><button type="button" class="btn sm alt" data-st="preview">${LAOSHI?'Back to the exam app (hide HSK 1–4)':'Preview My-Laoshi: HSK 1–4 (opens after the exams)'}</button></p>`:''}</section>`,e=>{
   const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
   if(ds.st=='timer'){openTimer();return}
+  if(ds.st=='preview'){try{if(LAOSHI)localStorage.removeItem('w15-preview');else{localStorage.setItem('w15-preview','1');localStorage.removeItem('w15-hsk-seen')}}catch(x){}location.reload();return}
   if(ds.st=='logout'){const lb=document.querySelector('footer.credits .who button');xsClose();if(lb)lb.click();return}
   if(ds.stVoice){const x=document.querySelector(`[data-voice="${ds.stVoice}"]`);if(x)x.click()}
   else if(ds.stSpeed){const x=document.querySelector(`[data-speed="${ds.stSpeed}"]`);if(x)x.click()}
@@ -1152,3 +1172,50 @@ async function spkRecord(btn,h){if(SPKREC&&SPKREC.state=='recording'){SPKREC.sto
    $('spk-res').innerHTML=`<div class="row"><button type="button" class="btn sm alt" data-sp="me" data-u="${u}">▶ My voice</button><button type="button" class="btn sm alt" data-sp="listen">▶ Teacher</button></div><p>Do they sound the same — same tones?</p><div class="row"><button type="button" class="btn sm" data-sp="good">👍 Yes, good</button><button type="button" class="btn sm alt" data-sp="again">🔁 Not yet</button></div>`};
   SPKREC.start();btn.classList.add('rec');btn.textContent='■ Stop (or wait 4 s)';setTimeout(()=>{if(SPKREC&&SPKREC.state=='recording')SPKREC.stop()},4000)}
  catch(e){$('spk-res').innerHTML='<p class="tip">The microphone is not allowed. Allow it in your browser settings and try again.</p>'}}
+
+
+/* ================= My-Laoshi: HSK 1–4 (self-paced plan, level guide, device-voice audio) ================= */
+function hPace(){return Math.max(1,Math.min(4,+(prog['#hp'+SUBJ]||1)))}
+function hStart(){let v=prog['#hs'+SUBJ];if(!v){v=+today0();prog['#hs'+SUBJ]=v;save()}return new Date(v)}
+function planH(){const ls=LS(),pace=hPace(),start=hStart(),T=[],RPH=[1,4,6,2,5,3];
+ ls.forEach((l,i)=>{const n=W.filter(w=>w.l==l).length,hasD=DATA[SUBJ].DLG&&DATA[SUBJ].DLG[l],day=Math.floor(i/pace);
+  T.push({day,t:`${LN(l)}: learn the ${n} words — listen, read the example, say each word (🎙 Speak)`,go:'lib:'+l});
+  T.push({day,t:`${LN(l)}: write every word ×${typeof TOTAL!="undefined"?TOTAL:10}`,go:'write:'+l});
+  if(hasD)T.push({day,t:`${LN(l)}: dialogue — listen first, then role-play`,go:'dlg:'+l});
+  if(i%2==1&&SB){const p=RPH[(i>>1)%6];T.push({day,t:`Mock part ${p}: ${SB.PARTS[p-1].n} (${SB.PARTS[p-1].e})`,go:'mockp:'+p})}
+  T.push({day,t:`${LN(l)}: lesson check (no hints)`,go:'lc:'+l})});
+ const nd=Math.ceil(ls.length/pace),out=[];for(let i=0;i<nd+2;i++)out.push({d:new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),items:[]});
+ T.forEach(x=>out[x.day].items.push({t:x.t,go:x.go}));
+ out[nd].items.push({t:`Full ${SUBJ_INFO[SUBJ].n} practice mock`,go:'full'},{t:'Check Weak areas and revise the lowest part',go:'weak'},{t:'Write your missed words ×15',go:'review'});
+ out[nd+1].items.push({t:'Final full mock — aim for 85%+',go:'full'});
+ return out}
+function guideCard(){const G=(DATA[SUBJ]||{}).GUIDE;if(!G)return'';const f=a=>a[0]==a[1]?a[1]:`${a[0]} new · ${a[1]} total`;
+ return `<details class="panel hguide"${prog['#hg'+SUBJ]?'':' open'}><summary><span class="hg-ic" aria-hidden="true">${emo('open-book')}</span><b>HSK ${G.level} level guide</b><small>exam format · word counts · key grammar${G.hw?' · characters to write':''}</small></summary>
+ <p>${esc(G.about)}</p>
+ <div class="hg-grid"><div><b>${f(G.words)}</b><span>words</span></div><div><b>${f(G.read)}</b><span>characters to read</span></div><div><b>${G.write[1]?f(G.write):'—'}</b><span>characters to write by hand</span></div><div><b>${f(G.gram)}</b><span>grammar points</span></div></div>
+ <h4>The exam (HSK 3.0)</h4><table class="hg-t"><thead><tr><th>Part</th><th>Questions</th><th>Time</th></tr></thead><tbody>${G.parts.map(p=>`<tr><td>${esc(p[0])}</td><td>${esc(p[1])}</td><td>${esc(p[2])}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td></td><td>${esc(G.total)}</td></tr></tbody></table>
+ <p class="tip">From HSK 3.0 (2025 syllabus). The exact number of items can change — check the official notice of your test centre (chinesetest.cn) before you register.</p>
+ <h4>Tips</h4><ul class="hg-tips">${G.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ <h4>Key grammar (${G.grammar.length} patterns — also in the unit notes)</h4><div class="hg-gram">${G.grammar.map(g=>`<div class="hg-g"><b class="zh">${esc(g[0])}</b><span>${esc(g[1])}</span><span class="zh hg-ex">${esc(g[2])} <button type="button" class="ib" data-say="${esc(g[2])}" aria-label="Listen">▶</button></span><small>${esc(g[3])} — ${esc(g[4])}</small></div>`).join('')}</div>
+ ${G.hw?`<h4>Characters to write by hand at HSK ${G.level} (${[...G.hw].length})</h4><p class="zh hg-hw" lang="zh">${[...G.hw].map(c=>`<span>${c}</span>`).join('')}</p><p class="tip">Practise them in Write — every word that uses them is in this level or the levels before.</p>`:''}
+ </details>`}
+function hHero(P,hist){const I=SUBJ_INFO[SUBJ],pace=hPace(),end=P.length?P[P.length-1].d:today0(),nU=LS().length;
+ return `<section class="hero hhero"><div><p class="eyebrow">My-Laoshi · 我的老师 · ${esc(I.lt)}</p><h2>${I.n} — your study plan</h2>
+ <p>${nU} units · ${W.length} words. Each unit: learn → write → ${DATA[SUBJ].DLG&&Object.keys(DATA[SUBJ].DLG).length?'dialogue → ':''}lesson check. A mock part every 2 units, full mock tests at the end. ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>
+ <div class="hpace" role="group" aria-label="Units per day"><span>Speed</span>${[1,2,3].map(n=>`<button type="button" data-hp="${n}" aria-pressed="${pace==n}">${n} unit${n>1?'s':''} a day</button>`).join('')}<button type="button" class="linkbtn" data-hrestart="1">Start again from today</button></div>
+ <p class="tip">Finish: <b>${end.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</b> · changing the speed keeps your time and progress.</p></div></section>${guideCard()}`}
+function hBind(){const m=$('main');
+ m.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{prog['#hp'+SUBJ]=+b.dataset.hp;prog['#plan'+SUBJ]={};save();renderPlanX()});
+ const r=m.querySelector('[data-hrestart]');if(r)r.onclick=()=>{prog['#hs'+SUBJ]=+today0();prog['#plan'+SUBJ]={};save();renderPlanX()};
+ const d=m.querySelector('.hguide');if(d)d.addEventListener('toggle',()=>{prog['#hg'+SUBJ]=d.open?0:1;save()});
+ m.querySelectorAll('.hguide [data-say]').forEach(b=>b.onclick=e=>{e.preventDefault();sayEnd(b.dataset.say)})}
+/* audio: a recording if there is one, otherwise the device voice (HSK sections have no recordings) */
+function hasRec(k,t){try{return !!(IDX&&IDX[k]&&((IDX[k].f||{})[t]||(IDX[k].m||{})[t]))}catch(e){return false}}
+function sayEnd(t,slow){return new Promise(async res=>{let done=false;const fin=()=>{if(!done){done=true;clearTimeout(tm);clearInterval(iv);res()}};let iv=0;const tm=setTimeout(fin,Math.max(4000,[...t].length*650));
+ try{if(typeof TT!='undefined'&&TT){await TT.speak(t,{language:'zh-CN',rate:slow?0.7:0.9});fin();return}}catch(e){}
+ try{if(!speakDev(t,slow)){fin();return}let seen=false;iv=setInterval(()=>{const sp=speechSynthesis.speaking||speechSynthesis.pending;if(sp)seen=true;else if(seen)setTimeout(fin,120)},150);setTimeout(()=>{if(!seen)fin()},2500)}catch(e){fin()}})}
+function auPlay(k,t,v,slow){return hasRec(k,t)?playEnd(k,t,v,slow):sayEnd(t,slow)}
+/* after the exams: the closed plan page points to the HSK levels */
+const _rpc=renderPlanClosed;renderPlanClosed=function(){_rpc();if(!LAOSHI)return;const sec=document.querySelector('.pclosed');if(!sec)return;
+ const d=document.createElement('div');d.className='pc-hsk';d.innerHTML=`<h3>Keep going with My-Laoshi · HSK 1–4</h3><p>Library, plan, writing, dialogues, mock tests and weak areas for each HSK level.</p><div class="pc-next">${['H1','H2','H3','H4'].map(k=>`<button type="button" class="pc-sub" data-pcs="${k}"><span class="zh">${SUBJ_INFO[k].n}</span><b>${SUBJ_INFO[k].nw} words</b><small>HSK 3.0</small></button>`).join('')}</div>`;
+ sec.insertBefore(d,sec.querySelector('.pc-rev'))};

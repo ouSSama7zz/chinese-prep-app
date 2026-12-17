@@ -10,7 +10,7 @@ module.exports = route(['POST'], async (req, res) => {
   const rating = Math.round(Number(b && b.rating));
   const ctx = String((b && b.ctx) || '');
   if (!token || !(rating >= 1 && rating <= 5) || !/^[A-Za-z0-9:_.-]{1,60}$/.test(ctx)) return send(res, 400, { error: 'Bad request' });
-  const subject = ['L', 'S', 'R', 'C'].includes(b.subject) ? b.subject : 'L';
+  const subject = ['L', 'S', 'R', 'C', 'H1', 'H2', 'H3', 'H4'].includes(b.subject) ? b.subject : 'L';
   const tags = Array.isArray(b.tags) ? [...new Set(b.tags.filter(x => TAGS.includes(x)))] : [];
   const h = tokenHash(token);
   if (await limited('fb:' + h.slice(0, 20), 60, 3600)) return send(res, 429, { error: 'Too many messages. Try again later.' });

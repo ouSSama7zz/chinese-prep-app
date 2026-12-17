@@ -65,6 +65,31 @@ WORD_PIC = {
 '猫':'cat-face','狗':'dog-face','零':'keycap-0','一':'keycap-1','二':'keycap-2','三':'keycap-3','四':'keycap-4','五':'keycap-5','六':'keycap-6','七':'keycap-7',
 '八':'keycap-8','九':'keycap-9','十':'keycap-10','百':'hundred-points','一百':'hundred-points',
 }
+
+# HSK 1–4 (My-Laoshi) concrete words
+WORD_PIC.update({'冰箱':'ice','冰激凌':'soft-ice-cream','啤酒':'beer-mug','面包':'bread','包子':'dumpling','饺子':'dumpling','蛋糕':'birthday-cake','巧克力':'chocolate-bar',
+'饼干':'cookie','月饼':'moon-cake','奶茶':'bubble-tea','汤':'pot-of-food','盐':'salt','糖':'candy','葡萄':'grapes','葡萄酒':'wine-glass','西红柿':'tomato','鸡':'chicken',
+'羊':'ewe','熊':'bear','大熊猫':'panda','鸟':'bird','动物':'paw-prints','动物园':'paw-prints','花':'cherry-blossom','鲜花':'bouquet','草':'herb','植物':'potted-plant',
+'叶子':'leaf-fluttering-in-wind','云':'cloud','风':'wind-face','冰':'ice','月亮':'crescent-moon','地球':'globe-showing-europe-africa','河':'water-wave','江':'water-wave',
+'海洋':'water-wave','桥':'bridge-at-night','船':'ship','地铁':'metro','高铁':'high-speed-train','动车':'high-speed-train','公交车':'bus','大巴':'bus','电动车':'motor-scooter',
+'护照':'passport-control','签证':'passport-control','行李':'luggage','箱子':'luggage','背包':'backpack','书包':'backpack','雨伞':'umbrella','伞':'umbrella','钥匙':'key',
+'镜子':'mirror','沙发':'couch-and-lamp','电梯':'elevator','楼梯':'ladder','灯':'light-bulb','空调':'snowflake','洗衣机':'soap','牙刷':'toothbrush','牙膏':'toothbrush',
+'毛巾':'roll-of-paper','纸巾':'roll-of-paper','垃圾':'wastebasket','盒子':'package','袋子':'shopping-bags','瓶子':'baby-bottle','杯子':'cup-with-straw','勺子':'spoon',
+'刀':'kitchen-knife','眼镜':'glasses','帽子':'billed-cap','外套':'coat','大衣':'coat','雨衣':'coat','皮鞋':'mans-shoe','袜子':'socks','短裤':'shorts','衣服':'t-shirt',
+'足球':'soccer-ball','排球':'volleyball','网球':'tennis','乒乓球':'ping-pong','钢琴':'musical-keyboard','琴':'violin','歌手':'singer','画家':'artist','警察':'police-officer',
+'护士':'health-worker','律师':'judge','厨师':'cook','司机':'automobile','记者':'newspaper','头':'bust-in-silhouette','眼睛':'eyes','耳朵':'ear','鼻子':'nose','嘴':'mouth',
+'牙':'tooth','脚':'footprints','腿':'leg','胳膊':'flexed-biceps','头发':'woman-curly-hair','手机':'mobile-phone','电脑':'laptop','相机':'camera','打印机':'printer',
+'耳机':'headphone','视频':'video-camera','邮件':'e-mail','信':'envelope','短信':'speech-balloon','礼物':'wrapped-gift','红包':'red-envelope','照片':'framed-picture',
+'地图':'world-map','报纸':'newspaper','杂志':'newspaper','小说':'closed-book','词典':'blue-book','黑板':'chart-increasing','药':'pill','医院':'hospital','药店':'pill',
+'银行卡':'credit-card','信用卡':'credit-card','现金':'dollar-banknote','钱':'money-with-wings','超市':'shopping-cart','商店':'convenience-store','餐厅':'fork-and-knife-with-plate',
+'饭馆':'fork-and-knife-with-plate','宾馆':'hotel','酒店':'hotel','旅馆':'hotel','机场':'airplane-departure','飞机':'airplane','火车':'locomotive','自行车':'bicycle',
+'出租车':'taxi','汽车':'automobile','红绿灯':'vertical-traffic-light','加油站':'fuel-pump','房子':'house','家':'house','村':'house-with-garden','城市':'cityscape',
+'公园':'national-park','花园':'house-with-garden','学校':'school','操场':'stadium','体育馆':'stadium','电影院':'cinema','电影':'clapper-board','音乐':'musical-notes',
+'京剧':'performing-arts','话剧':'performing-arts','跑步':'person-running','游泳':'person-swimming','爬':'person-climbing','骑':'person-biking','跳舞':'woman-dancing',
+'哭':'crying-face','笑':'grinning-face','生气':'angry-face','害怕':'fearful-face','累':'tired-face','困':'sleepy-face','饿':'face-savoring-food','渴':'cup-with-straw',
+'发烧':'face-with-thermometer','感冒':'face-with-thermometer','咳嗽':'face-with-medical-mask','头痛':'face-with-head-bandage','打针':'syringe','睡觉':'sleeping-face',
+'太阳':'sun','雨':'cloud-with-rain','雪':'snowflake','春天':'blossom','夏天':'sun','秋天':'maple-leaf','冬天':'snowman','时间':'alarm-clock','秒':'stopwatch',
+'生日':'birthday-cake','新年':'fireworks','过年':'firecracker','节日':'party-popper','聚会':'party-popper','干杯':'clinking-glasses','电视':'television','电话':'telephone'})
 # emoji used in the interface (topics, buttons, assistant)
 UI = ['waving-hand','name-badge','people-hugging','person-raising-hand','red-question-mark','input-numbers','straight-ruler','money-bag','alarm-clock','compass',
  'cityscape','globe-showing-asia-australia','red-apple','steaming-bowl','t-shirt','backpack','bus','panda','sun-behind-rain-cloud','red-heart','soccer-ball',
@@ -91,8 +116,8 @@ def use(key, ref):
 for k, ref in PIC.items(): use(k, ref)
 for n in UI: use('u:' + n, n)
 added = 0
-for f in ('data.json', 'data_S.json', 'data_R.json', 'data_C.json'):
-    p = os.path.join(ROOT, 'src', 'data', f); d = json.load(open(p, encoding='utf-8')); ch = False
+for f in ('data.json', 'data_S.json', 'data_R.json', 'data_C.json', 'H1', 'H2', 'H3', 'H4'):
+    p = os.path.join(ROOT, 'hsk', f'data_{f}.json') if f[0] == 'H' else os.path.join(ROOT, 'src', 'data', f); d = json.load(open(p, encoding='utf-8')); ch = False
     for w in d['LIB']:
         if w.get('ic') or w.get('c') == 'ex': continue
         ref = WORD_PIC.get(w['h'])
@@ -107,7 +132,7 @@ js = ('/*EMOJI-START*/\n/* Emoji: Microsoft Fluent Emoji Flat (MIT), flags: Twem
 ip = os.path.join(ROOT, 'src', 'vendor', 'icons.js'); t = open(ip, encoding='utf-8').read()
 t = re.sub(r'/\*EMOJI-START\*/.*?/\*EMOJI-END\*/\n', '', t, flags=re.S)
 old = "function svgPic(id){const b=IC[id]"
-assert old in t, 'svgPic not found in icons.js'
+assert old in t or 'EMOK[id]' in t, 'svgPic not found in icons.js'
 if 'EMOK[id]' not in t:
     t = t.replace(old, "function svgPic(id){if(typeof EMOK!='undefined'&&EMOK[id]!=null)return EMOB[EMOK[id]];const b=IC[id]")
 t = js + t
