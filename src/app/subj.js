@@ -115,7 +115,7 @@ function spItems(part,topic){const B=SB,lines=Object.values(B.TEXTS).flat(),it=[
  if(part=='int'){shuffle(B.SHORT).slice(0,3).forEach(q=>it.push(shortIt(q)));shuffle(B.LONG).slice(0,2).forEach(q=>it.push(longIt(q)));return it}
  if(part==7){shuffle(B.SHORT).slice(0,6).forEach(q=>it.push(shortIt(q)));return it}
  if(part==8){shuffle(B.LONG).slice(0,3).forEach(q=>it.push(longIt(q)));return it}
- if(part==9){const T=B.PRES[topic||0];it.push({part:9,topic:T,model:[T[4][0][0],T[4][0][1],T[4][0][2]],lines:T[4],kind:'s'});return it}
+ if(part==9){const T=B.PRES[topic||0],ML=myTalk(topic||0,true)||T[4];it.push({part:9,topic:T,model:[ML[0][0],ML[0][1],ML[0][2]],lines:ML,kind:'s'});return it}
  const pick=(a,n)=>shuffle(a).slice(0,n);
  if(!part||part==1)pick(W.filter(w=>!/[A-Za-z]/.test(w.h)),8).forEach(w=>it.push({part:1,show:w.h,tg:w.h,model:[w.h,w.p,w.e],kind:'w',kw:w.h}));
  if(!part||part==2)pick(lines.filter(x=>x[1].length>=6),4).forEach(x=>it.push({part:2,show:x[1],tg:x[1],model:[x[1],x[2],x[3]],kind:'s'}));
@@ -127,7 +127,7 @@ function spItems(part,topic){const B=SB,lines=Object.values(B.TEXTS).flat(),it=[
 function startSM(part,exam,topic){SM={part,exam,topic,items:spItems(part,topic),i:0,sc:[],got:[]};renderSMQ()}
 function picHTML(p){if(Array.isArray(p)){if(p[0]=='clock')return svgPic(clockPic(p[1],p[2]));if(p[0]=='cal')return svgPic(calPage(p[1]+'月',String(p[2]),p[2]+' '+['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]]))}return svgPic(p)}
 function renderMockS(){
- if(SM)return renderSMQ();const hist=prog[MKEY()]||[],pb=prog['#pres']||{},B=SB;
+ if(SM)return renderSMQ();if(PC&&SUBJ=='S'&&SOPT=='pre')return renderCoach();const hist=prog[MKEY()]||[],pb=prog['#pres']||{},B=SB;
  const sav=()=>{try{localStorage.setItem('w15-mk',JSON.stringify(mkSet))}catch(x){}};
  const generic=`<div class="pgrid">${SPARTS.slice(1,7).map((p,i)=>`<article class="pcard"><span class="pn">${i+1}</span><div><b class="zh">${p.n}</b><p>${p.e}</p><p class="tip">${p.k} item${p.k>1?'s':''} · ${p.t}s to answer · ${p.pts} pts each</p></div><div class="row"><button class="btn sm" data-sp="${i+1}">Practise</button></div></article>`).join('')}</div>`;
  const slw=`<label class="auto"><input type="checkbox" id="slw"${mkSet.slow?' checked':''}> Slow teacher voice for the questions</label>`;
@@ -147,8 +147,8 @@ function renderMockS(){
   <details class="panel"><summary><b>More practice</b> — the 6 general speaking parts</summary>${generic}</details>`;
  } else {
   const o=SOPT_INFO.pre,n=daysTo(o.d);
-  h=`<section class="hero"><div><p class="eyebrow">Your option: <span class="zh">演讲</span> Presentation · ${o.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${n>0?n+' days left':n==0?'today':'done'}</p><h2>Presentation mock exam</h2>
-  <p>Choose a topic: you get 60 s to prepare (an outline helps you), then up to 2½ minutes to talk. Scored 0–6 on length, words from your lessons, and covering the topic. ${mic}</p>
+  h=`<section class="hero"><div><p class="eyebrow">Your option: <span class="zh">演讲</span> Presentation · ${o.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${n>0?n+' days left':n==0?'today':'done'}</p><h2>Prepare your presentation</h2>
+  <p>Pick your topic and follow the <b>5-step coach</b>: listen → build your own talk → memorize → say it all → exam practice. In the exam you get 60 s to prepare, then up to 2½ minutes to talk. Scored 0–6 on length, words from your lessons, and covering the topic. ${mic}</p>
   ${B.PRES.length?'':`<div class="panel warn"><b>The 10 presentation topics are coming soon.</b> They will be added here as soon as the teacher gives them. Until then, practise <b>Part 6 · 成段表达</b> (one-minute talk) below — it trains the same skill.</div>`}
   <button class="linkbtn" id="chg">Change my exam option</button></div></section>
   ${B.PRES.length?'':`<div class="row" style="margin:12px 0"><button class="btn" data-sp="6">Practise a one-minute talk (Part 6)</button></div>`}${B.PRES.length?presHelp(B,pb):''}
@@ -1230,16 +1230,128 @@ function presHelp(B,pb){const G=B.PRESG||{},op=prog['#presOpen'];
   <h4>Linking words</h4><div class="pr-w">${G.links.map(w=>`<span class="pr-chip"><b class="zh">${esc(w[0])}</b> ${esc(w[1])} · ${esc(w[2])}${A(w[2])}</span>`).join('')}</div>
   <h4>6 steps to prepare</h4><ol class="pr-ol">${G.steps.map(x=>`<li>${esc(x)}${A(x)}</li>`).join('')}</ol>
   <h4>On the exam day</h4><ul class="pr-ol">${G.day.map(x=>`<li>${esc(x)}${A(x)}</li>`).join('')}</ul></details>`:'';
- return gen+`<h3 class="pr-h">The 10 topics <small>— the presentation is in Chinese. Open a topic to prepare, then press 🎙 Practise.</small></h3><div class="pr-trans" role="group" aria-label="Translation"><span>Translation</span><button type="button" data-prar="0" aria-pressed="${!ARON}">English</button><button type="button" data-prar="1" aria-pressed="${!!ARON}">English + العربية</button></div><div class="pr-list">${B.PRES.map((t,i)=>{const X=t[5]||{};return `<details class="panel pr-t" data-pi="${i}"${op===i?' open':''}><summary><span class="tn">${i+1}</span><span class="pr-ti"><b class="zh">${esc(t[0])}</b><small>${esc(t[2])}${X.ls?' · '+esc(X.ls):''}</small>${A(t[2])}</span>${pb[i]!=null?`<i class="pr-best">best ${pb[i]}/6</i>`:''}</summary>
+ return pcPlan()+gen+`<h3 class="pr-h">The 10 topics <small>— the presentation is in Chinese. Open a topic to prepare, then press 🎙 Practise.</small></h3><div class="pr-trans" role="group" aria-label="Translation"><span>Translation</span><button type="button" data-prar="0" aria-pressed="${!ARON}">English</button><button type="button" data-prar="1" aria-pressed="${!!ARON}">English + العربية</button></div><div class="pr-list">${B.PRES.map((t,i)=>{const X=t[5]||{};return `<details class="panel pr-t" data-pi="${i}"${op===i?' open':''}><summary><span class="tn">${i+1}</span><span class="pr-ti"><b class="zh">${esc(t[0])}${prog['#myTopic']===i?' <span class="pr-pin">📌 my topic</span>':''}</b><small>${esc(t[2])}${X.ls?' · '+esc(X.ls):''}</small>${A(t[2])}</span><span class="pr-stars" aria-label="${pcStars(i).n} of 5 steps done">${pcStars(i).html}</span></summary>
+  <div class="pr-start"><button class="btn" data-coach="${i}">${pcStars(i).n?'▶ Continue':'▶ Start'} the 5-step coach</button><button type="button" class="linkbtn" data-pin="${i}">${prog['#myTopic']===i?'Unpin':'📌 This is my topic'}</button></div>
   <h4>What to say — the 5 points</h4><ol class="pr-ol pr-pts">${(X.ol||t[3].map(x=>[x,'',''])).map(o=>`<li><span class="zh">${esc(o[0])}</span> ${say(o[0])}${o[1]?`<span class="sp">${esc(o[1])}</span>`:''}${o[2]?`<small>${esc(o[2])}</small>`:''}${A(o[2])}</li>`).join('')}</ol>
   ${X.w?`<h4>Key words</h4><div class="pr-w">${X.w.map(w=>`<button type="button" class="pr-chip" data-psay="${esc(w[0])}"><b class="zh">${esc(w[0])}</b> ${esc(w[1])} · ${esc(w[2])}${A(w[2])}</button>`).join('')}</div>`:''}
   ${X.f?`<h4>Sentence patterns — fill in your own information</h4><div class="pr-f">${X.f.map(f=>`<div><span class="zh">${esc(f[0])}</span><span class="sp">${esc(f[1])}</span><small>${esc(f[2])}</small>${A(f[2])}</div>`).join('')}</div>`:''}
   <h4>Model talk <button type="button" class="btn sm alt" data-pall="${i}">▶ Listen to all</button></h4><div class="pr-m">${t[4].map(x=>`<div class="pr-l"><div><span class="zh">${esc(x[0])}</span><span class="sp">${esc(x[1])}</span><small>${esc(x[2])}</small>${A(x[2])}</div>${say(x[0])}</div>`).join('')}</div>
   ${X.tip?`<p class="tip pr-tip">💡 ${esc(X.tip)}${A(X.tip)}</p>`:''}
   <p class="tip">Make it yours: change the names, numbers, places and food to your real life. Keep the same sentence patterns.${ARON?'<small class="pr-ar" dir="rtl" lang="ar">اجعله خاصًّا بك: غيّر الأسماء والأرقام والأماكن والطعام حسب حياتك الحقيقية، واحتفظ بنفس أنماط الجمل.</small>':''}</p>
-  <div class="row"><button class="btn" data-tp="${i}">🎙 Practise this topic (scored)</button></div></details>`}).join('')}</div>`}
+  <div class="row"><button class="btn" data-coach="${i}">${pcStars(i).n?'Continue':'Start'} the 5-step coach</button><button class="btn alt" data-tp="${i}">🎙 Exam practice (scored)</button></div></details>`}).join('')}</div>`}
 function presBind(){const m=$('main');
+ m.querySelectorAll('[data-coach]').forEach(b=>b.onclick=e=>{e.preventDefault();const i=+b.dataset.coach;PC={i,s:pcNext(i),k:0};renderCoach();window.scrollTo(0,0)});
+ m.querySelectorAll('[data-pin]').forEach(b=>b.onclick=e=>{e.preventDefault();const i=+b.dataset.pin;prog['#myTopic']=prog['#myTopic']===i?null:i;save();const y=window.scrollY;renderMockS();window.scrollTo(0,y)});
  m.querySelectorAll('[data-prar]').forEach(b=>b.onclick=()=>setAr(b.dataset.prar=='1'));
  m.querySelectorAll('[data-psay]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();++tok;auPlay('s',b.dataset.psay,VOICE)});
  m.querySelectorAll('[data-pall]').forEach(b=>b.onclick=e=>{e.preventDefault();const t=SB.PRES[+b.dataset.pall];(async()=>{const tt=++tok;for(const x of t[4]){if(tt!==tok)return;await auPlay('s',x[0],VOICE);await wait(250)}})()});
  m.querySelectorAll('.pr-t').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){prog['#presOpen']=+d.dataset.pi;save();m.querySelectorAll('.pr-t').forEach(o=>{if(o!==d)o.open=false})}}))}
+
+
+/* ================= Presentation coach: 5 steps for beginners (listen → build → memorize → say → exam) ================= */
+var PC=null;
+const PSTEPS=[null,{z:'听',n:'Listen & repeat',d:'Hear each sentence of the model talk and say it after the voice.'},{z:'编',n:'Build my talk',d:'Tap choices to turn the model into YOUR talk — your name, family, food, city…'},
+ {z:'记',n:'Memorize',d:'Read your talk aloud while the text slowly disappears.'},{z:'说',n:'Say it all',d:'Say your whole talk with only the 5 questions in front of you.'},{z:'考',n:'Exam practice',d:'Like the real exam: 60 s to prepare, then talk. Scored 0–6.'}];
+const pcStrip=t=>String(t).replace(/[\s，。？！、：；“”‘’,.?!:;"'（）()…—]/g,'');
+function pcData(i){const P=prog['#pc']||{};return P[i]||(P[i]={st:[0,0,0,0,0,0],ln:{},reads:0,say:0})}
+function pcSave(i,d){const P=prog['#pc']||{};P[i]=d;prog['#pc']=P;save()}
+function pcDone(i,n){const d=pcData(i);if(n==5)return (prog['#pres']||{})[i]>=4;return !!d.st[n]}
+function pcStars(i){let n=0,h='';for(let k=1;k<=5;k++){const ok=pcDone(i,k);n+=ok?1:0;h+=`<span class="${ok?'on':''}">★</span>`}return {n,html:h}}
+function pcNext(i){for(let k=1;k<=5;k++)if(!pcDone(i,k))return k;return 4}
+function pcStar(i,n){const d=pcData(i);if(!d.st[n]){d.st[n]=1;pcSave(i,d);pcToast(`★ Step ${n} done — ${PSTEPS[n].n}!`)}else pcSave(i,d)}
+function pcToast(t){let el=document.getElementById('pc-toast');if(!el){el=document.createElement('div');el.id='pc-toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',2600)}
+function pcSlots(i){const b=(SB.PRES[i][5]||{}).b||[],S={};b.forEach(l=>Object.entries(l[3]||{}).forEach(([k,v])=>{if(!S[k])S[k]=v}));return S}
+function pcVals(i){const V=prog['#ptalk']||{};return V[i]||{}}
+function pcVal(i,k){const S=pcSlots(i),v=pcVals(i)[k];if(v&&typeof v=='object')return [v.z,v.p||'',v.p||v.z];return (S[k]||[])[+v||0]||['','','']}
+function pcFill(i,line,hl){const f=(t,j)=>t.replace(/\{(\w)\}/g,(m,k)=>{const v=pcVal(i,k)[j];return hl?`\u0001${v}\u0002`:v});return [f(line[0],0),f(line[1],1),f(line[2],2)]}
+function myTalk(i,onlyIfBuilt){const b=(SB.PRES[i][5]||{}).b;if(!b)return null;if(onlyIfBuilt&&!pcData(i).st[2])return null;return b.map(l=>pcFill(i,l))}
+const pcHL=t=>esc(t).replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>');
+function pcPlan(){const n=daysTo(SOPT_INFO.pre.d);if(n==null||n<0)return'';
+ const rows=n>=8?[['Day 1','①听 Listen & repeat + ②编 Build my talk'],['Days 2–4','③记 Memorize — 10 min, twice a day'],['Days 5–7','④说 Say it all — 3 times a day'],['Last days','⑤考 Exam practice — morning and evening']]:
+  n>=3?[['Today','①听 + ②编 — build your talk'],['Next day','③记 Memorize'],['Then','④说 Say it all, 3 times a day'],['Last day','⑤考 Exam practice twice']]:[['Today','②编 Build → ③记 Memorize → ④说 Say it all'],['Tomorrow','⑤考 Exam practice twice, then rest']];
+ const my=prog['#myTopic'];
+ return `<section class="panel pc-plan"><div class="pc-plan-h"><span class="pc-big">${n}</span><div><b>${n==1?'day':'days'} to your presentation</b><small>10 minutes a day is enough if you follow the 5 steps.</small></div></div>
+ <ol class="pc-days">${rows.map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ol>
+ ${my!=null&&SB.PRES[my]?`<button class="btn" data-coach="${my}">▶ Continue my topic: <span class="zh">${esc(SB.PRES[my][0])}</span> ${pcStars(my).html}</button>`:'<p class="tip">Open a topic below and tap <b>📌 This is my topic</b>, so the app remembers it.</p>'}</section>`}
+function renderCoach(){const i=PC.i,T=SB.PRES[i],X=T[5]||{},st=PC.s,A=e=>{const a=ARON&&(SB.PRESAR||{})[e];return a?`<small class="pr-ar" dir="rtl" lang="ar">${esc(a)}</small>`:''};
+ let body='';
+ if(st==1){const L=T[4],k=Math.min(PC.k,L.length-1),x=L[k],best=pcData(i).ln[k];
+  body=`<div class="pc-dots">${L.map((_,j)=>`<button type="button" class="${j==k?'cur':''} ${pcData(i).ln[j]!=null?'done':''}" data-ck="${j}" aria-label="Sentence ${j+1}"></button>`).join('')}</div>
+  <div class="pc-card"><p class="eyebrow">Sentence ${k+1} of ${L.length}</p><div class="zh pc-zh" id="pc-zh">${esc(x[0])}</div><div class="sp">${esc(x[1])}</div><small>${esc(x[2])}</small>${A(x[2])}
+  <div class="row pc-btns"><button type="button" class="btn alt" data-pa="play">▶ Listen</button><button type="button" class="btn alt" data-pa="slow">🐢 Slow</button>
+  ${DICT?`<button type="button" class="btn rb" id="pc-rec">🎙 Repeat</button>`:`<button type="button" class="btn" data-pa="self">✓ I said it</button>`}</div>
+  <div class="zh pc-heard" id="pc-heard"></div><div id="pc-res">${best!=null?`<p class="tip">Best: <b>${best}%</b></p>`:''}</div>
+  <p class="tip">Tip: listen once, then say it <b>with</b> the voice (shadowing), then alone.</p></div>
+  <div class="row pc-nav"><button type="button" class="btn alt" data-pk="${k-1}" ${k?'':'disabled'}>‹ Back</button>${k<L.length-1?`<button type="button" class="btn" data-pk="${k+1}">Next sentence ›</button>`:`<button type="button" class="btn" data-pfin="1">Done — go to step 2 ›</button>`}</div>`}
+ if(st==2){const b=X.b||[],seen={};
+  body=`<p class="tip">Tap the choices. The <mark>coloured</mark> words change. Not your situation? Tap <b>✎ My own</b> and type it in Chinese.</p>
+  <div class="pc-build">${b.map((l,j)=>{const f=pcFill(i,l,true),ks=[...new Set([...l[0].matchAll(/\{(\w)\}/g)].map(m=>m[1]))].filter(k=>!seen[k]&&(seen[k]=1));
+   return `<div class="pc-bl"><div class="pc-bs"><span class="pc-n">${j+1}</span><div><div class="zh pc-zh2">${pcHL(f[0])}</div><div class="sp">${pcHL(f[1])}</div><small>${pcHL(f[2])}</small></div><button type="button" class="ib" data-psay="${esc(pcFill(i,l)[0])}" aria-label="Listen">▶</button></div>
+   ${ks.map(k=>{const S=pcSlots(i)[k],v=pcVals(i)[k],cust=v&&typeof v=='object';return `<div class="pc-opts" role="group">${S.map((o,n)=>`<button type="button" class="pc-op" data-sk="${k}" data-sv="${n}" aria-pressed="${!cust&&(+v||0)==n}"><b class="zh">${esc(o[0])}</b><small>${esc(o[2])}</small></button>`).join('')}<button type="button" class="pc-op own" data-own="${k}" aria-pressed="${!!cust}">✎ My own</button>
+    <div class="pc-ownf" id="pc-own-${k}" ${cust?'':'hidden'}><input class="zh" id="pc-oz-${k}" placeholder="中文 (Chinese)" value="${cust?esc(v.z):''}" lang="zh"><input id="pc-op-${k}" placeholder="pinyin (optional)" value="${cust?esc(v.p||''):''}"><button type="button" class="btn sm" data-ownok="${k}">OK</button></div></div>`}).join('')}</div>`}).join('')}</div>
+  <div class="row pc-nav"><button type="button" class="btn alt" data-pall2="1">▶ Listen to my whole talk</button><button type="button" class="btn" data-pfin="2">Save my talk — go to step 3 ›</button></div>`}
+ if(st==3){const L=myTalk(i)||T[4],lv=PC.lv||1,d=pcData(i),cues=X.ol||[];
+  const hint=t=>{let c=0;return [...t].map(ch=>/[\u4e00-\u9fff]/.test(ch)?(c++<2?ch:'＿'):(c=0,ch)).join('')};
+  body=`<div class="pc-lv" role="group" aria-label="How much text">${['Full text','No pinyin','Hints only','Questions only'].map((n,j)=>`<button type="button" data-lv="${j+1}" aria-pressed="${lv==j+1}">${j+1} · ${n}</button>`).join('')}</div>
+  <p class="tip">Read aloud from level 1 to level 4. Stuck? Tap a line to see it for 3 seconds.</p>
+  ${lv<4?`<div class="pc-mem">${L.map((x,j)=>`<button type="button" class="pc-ml" data-rv="${j}"><span class="zh">${esc(lv>=3?hint(x[0]):x[0])}</span>${lv==1?`<span class="sp">${esc(x[1])}</span>`:''}</button>`).join('')}</div>`
+   :`<ol class="pc-cues">${cues.map(o=>`<li class="zh">${esc(o[0])}</li>`).join('')}</ol><p class="tip">Start with 大家好！ — answer each question with 1–2 sentences — finish with 谢谢大家！</p>`}
+  <div class="pc-count"><button type="button" class="btn" data-read="1">✓ I said it aloud (${d.reads||0})</button><small>Goal: 3 times at level 3 or 4</small></div>
+  <div class="row pc-nav"><button type="button" class="btn alt" data-pall2="1">▶ Listen to my talk</button><button type="button" class="btn ${pcDone(i,3)?'':'alt'}" data-go4="1">Go to step 4 ›</button></div>`}
+ if(st==4){const L=myTalk(i)||T[4],d=pcData(i),cues=X.ol||[],canRec=navigator.mediaDevices&&window.MediaRecorder;
+  body=`<ol class="pc-cues">${cues.map(o=>`<li><span class="zh">${esc(o[0])}</span><small>${esc(o[2])}</small></li>`).join('')}</ol>
+  <div class="pc-say"><div class="pc-clock" id="pc-clock" style="--p:0"><b id="pc-sec">0:00</b><small>aim 1:00–2:00</small></div>
+  <div>${DICT?`<button type="button" class="btn rb big" id="pc-rec4">🎙 Start my talk</button>`:canRec?`<button type="button" class="btn rb big" id="pc-rec4b">🎙 Record my talk</button>`:`<button type="button" class="btn big" id="pc-t4">⏱ Start the clock</button>`}
+  <p class="tip">${d.say?`Best: <b>${d.say}%</b> · `:''}Say the whole talk without looking at the text. Don't stop — if you forget, say something simpler.</p></div></div>
+  <div class="zh pc-heard" id="pc-heard"></div><div id="pc-res"></div>
+  <div class="row pc-nav"><button type="button" class="btn alt" data-ps="3">‹ Memorize more</button><button type="button" class="btn ${pcDone(i,4)?'':'alt'}" data-ps="5">Go to step 5 ›</button></div>`}
+ if(st==5){const best=(prog['#pres']||{})[i];
+  body=`<div class="pc-card"><p>${esc(PSTEPS[5].d)}</p><ul class="pr-ol"><li>Score: length 0–2, words from your lessons 0–2, covering your talk 0–2.</li><li>Goal: <b>4/6 or more</b> — then this star is yours.</li><li>Do it once in the morning and once in the evening in the last days.</li></ul>
+  ${best!=null?`<p>Your best: <b>${best}/6</b></p>`:''}<div class="row"><button type="button" class="btn big" data-tp5="1">🎙 Start exam practice</button></div></div>
+  <div class="row pc-nav"><button type="button" class="btn alt" data-ps="4">‹ Say it all again</button></div>`}
+ $('main').innerHTML=`<section class="pc-wrap"><button type="button" class="linkbtn" data-pback="1">‹ All topics</button>
+ <div class="pc-head"><span class="tn">${i+1}</span><div><h2 class="zh">${esc(T[0])}</h2><p>${esc(T[2])}${A(T[2])}</p></div><span class="pr-stars">${pcStars(i).html}</span></div>
+ <div class="pc-steps" role="tablist">${[1,2,3,4,5].map(n=>`<button type="button" role="tab" data-ps="${n}" aria-selected="${n==st}" class="${pcDone(i,n)?'ok':''}"><b class="zh">${PSTEPS[n].z}</b><span>${n} · ${PSTEPS[n].n}</span></button>`).join('')}</div>
+ <p class="pc-sd"><b>Step ${st}: ${PSTEPS[st].n}.</b> ${esc(PSTEPS[st].d)}</p>${body}</section>`;
+ pcBind()}
+function pcBind(){const m=$('main'),i=PC.i,T=SB.PRES[i],q=s=>m.querySelector(s);
+ const rr=()=>{const y=window.scrollY;renderCoach();window.scrollTo(0,y)};
+ const playAll=()=>{const L=myTalk(i)||T[4];(async()=>{const tt=++tok;for(const x of L){if(tt!==tok)return;await auPlay('s',x[0],VOICE);await wait(250)}})()};
+ m.querySelectorAll('[data-pback]').forEach(b=>b.onclick=()=>{++tok;PC=null;renderMockS();window.scrollTo(0,0)});
+ m.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{++tok;PC.s=+b.dataset.ps;PC.k=0;renderCoach();window.scrollTo(0,0)});
+ m.querySelectorAll('[data-psay]').forEach(b=>b.onclick=()=>{++tok;auPlay('s',b.dataset.psay,VOICE)});
+ m.querySelectorAll('[data-pall2]').forEach(b=>b.onclick=playAll);
+ if(PC.s==1){const L=T[4],k=Math.min(PC.k,L.length-1),x=L[k],d=pcData(i);
+  const res=(sc,html)=>{d.ln[k]=Math.max(d.ln[k]||0,sc);pcSave(i,d);m.querySelector('#pc-res').innerHTML=html;m.querySelectorAll('.pc-dots button')[k].classList.add('done')};
+  m.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{const a=b.dataset.pa;if(a=='play'||a=='slow'){++tok;auPlay('s',x[0],VOICE,a=='slow')}if(a=='self')res(70,'<p class="tip">Good! Say it twice more, then go to the next sentence.</p>')});
+  const rb=q('#pc-rec');if(rb)rb.onclick=()=>recBtn(rb,q('#pc-heard'),(t,r)=>{if(t==null){q('#pc-res').innerHTML=`<p class="tip">${esc(micNote(r)||'Could not listen. Try again.')}</p>`;return}
+   const R=spkScore(pcStrip(x[0]),t),col=R.s>=85?'ok':R.s>=50?'mid':'low';q('#pc-zh').innerHTML=R.ok?markHTML(x[0],R.ok):esc(x[0]);
+   res(R.s,`<div class="pc-sc ${col}"><b>${R.s}%</b> <span>${esc(R.m)}</span></div>`)},20);
+  m.querySelectorAll('[data-ck],[data-pk]').forEach(b=>b.onclick=()=>{++tok;PC.k=+(b.dataset.ck??b.dataset.pk);renderCoach()});
+  const f=q('[data-pfin="1"]');if(f)f.onclick=()=>{pcStar(i,1);PC.s=2;PC.k=0;renderCoach();window.scrollTo(0,0)}}
+ if(PC.s==2){const set=(k,v)=>{const V=prog['#ptalk']||{};V[i]=Object.assign({},V[i]||{},{[k]:v});prog['#ptalk']=V;save();rr()};
+  m.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>set(b.dataset.sk,+b.dataset.sv));
+  m.querySelectorAll('[data-own]').forEach(b=>b.onclick=()=>{const f=q('#pc-own-'+b.dataset.own);f.hidden=false;f.querySelector('input').focus()});
+  m.querySelectorAll('[data-ownok]').forEach(b=>b.onclick=()=>{const k=b.dataset.ownok,z=q('#pc-oz-'+k).value.trim(),p=q('#pc-op-'+k).value.trim();if(!z){q('#pc-oz-'+k).focus();return}set(k,{z,p})});
+  const f=q('[data-pfin="2"]');if(f)f.onclick=()=>{pcStar(i,2);PC.s=3;PC.lv=1;renderCoach();window.scrollTo(0,0)}}
+ if(PC.s==3){m.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{PC.lv=+b.dataset.lv;rr()});
+  const L=myTalk(i)||T[4];
+  m.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.rv];const old=b.innerHTML;b.innerHTML=`<span class="zh">${esc(x[0])}</span><span class="sp">${esc(x[1])}</span>`;b.classList.add('rv');setTimeout(()=>{b.innerHTML=old;b.classList.remove('rv')},3000)});
+  q('[data-read]').onclick=()=>{const d=pcData(i);d.reads=(d.reads||0)+1;if((PC.lv||1)>=3)d.hard=(d.hard||0)+1;pcSave(i,d);if((d.hard||0)>=3)pcStar(i,3);else pcToast(`${d.reads} × — ${(PC.lv||1)<3?'now try level 3':'keep going!'}`);rr()};
+  q('[data-go4]').onclick=()=>{PC.s=4;renderCoach();window.scrollTo(0,0)}}
+ if(PC.s==4){const L=myTalk(i)||T[4],all=L.map(x=>x[0]).join(''),d=pcData(i);let t0=0,iv=0;
+  const clock=on=>{clearInterval(iv);if(on){t0=Date.now();iv=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);const c=q('#pc-clock');if(!c){clearInterval(iv);return}q('#pc-sec').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');c.style.setProperty('--p',Math.min(100,s/1.2));c.classList.toggle('good',s>=60&&s<=150);c.classList.toggle('long',s>150)},250)}return Math.round((Date.now()-t0)/1000)};
+  const tnote=s=>s<45?'A bit short — add 1–2 sentences for each question.':s<=150?'Good length!':'A bit long — the exam gives about 2½ minutes.';
+  const rb=q('#pc-rec4');if(rb)rb.onclick=()=>{if(!(DICT&&DICT.active()))clock(true);recBtn(rb,q('#pc-heard'),(t,r)=>{const sec=clock(false);if(t==null){q('#pc-res').innerHTML=`<p class="tip">${esc(micNote(r)||'Could not listen. Try again.')}</p>`;return}
+   const R=spkScore(pcStrip(all),t),sc=Math.round(R.s*0.8+(sec>=45&&sec<=150?20:sec>=30?10:0));d.say=Math.max(d.say||0,sc);pcSave(i,d);if(sc>=60)pcStar(i,4);
+   q('#pc-res').innerHTML=`<div class="pc-sc ${sc>=75?'ok':sc>=50?'mid':'low'}"><b>${sc}%</b><span>${esc(tnote(sec))} ${R.s>=70?'You said most of your talk.':'Some parts were missing or unclear — see the red characters.'}</span></div><div class="zh pc-markt">${R.ok?markHTML(all,R.ok):esc(all)}</div><p class="tip">Green = I heard it · red = missing or unclear.</p>`},150)};
+  const rb2=q('#pc-rec4b');let REC=null;if(rb2)rb2.onclick=async()=>{if(REC&&REC.state=='recording'){REC.stop();return}
+   try{const stm=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];REC=new MediaRecorder(stm);REC.ondataavailable=e=>ch.push(e.data);
+    REC.onstop=()=>{const sec=clock(false);stm.getTracks().forEach(t=>t.stop());rb2.textContent='🎙 Record again';rb2.classList.remove('rec');const u=URL.createObjectURL(new Blob(ch,{type:REC.mimeType||'audio/webm'}));
+     q('#pc-res').innerHTML=`<p><b>${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</b> — ${esc(tnote(sec))}</p><div class="row"><button type="button" class="btn sm alt" id="pc-me">▶ My voice</button><button type="button" class="btn sm alt" data-pall2="1">▶ Model</button></div>
+     <p>Check yourself:</p><div class="pc-chk">${['I answered all 5 questions','I spoke for 1 minute or more','I did not stop for long','My tones sounded like the model'].map((c,j)=>`<label><input type="checkbox" data-chk="${j}"> ${c}</label>`).join('')}</div>`;
+     q('#pc-me').onclick=()=>{try{AU.el.pause()}catch(x){}new Audio(u).play().catch(()=>{})};q('#pc-res [data-pall2]').onclick=playAll;
+     m.querySelectorAll('[data-chk]').forEach(c=>c.onchange=()=>{const n=m.querySelectorAll('[data-chk]:checked').length;if(n>=3){d.say=Math.max(d.say||0,n*25);pcSave(i,d);pcStar(i,4)}})};
+    REC.start();clock(true);rb2.textContent='■ Stop';rb2.classList.add('rec');setTimeout(()=>{if(REC&&REC.state=='recording')REC.stop()},180000)}catch(e){q('#pc-res').innerHTML='<p class="tip">The microphone is not allowed. Use ⏱ and say it aloud.</p>'}};
+  const tb=q('#pc-t4');if(tb)tb.onclick=()=>{if(tb.dataset.on){const sec=clock(false);delete tb.dataset.on;tb.textContent='⏱ Start again';q('#pc-res').innerHTML=`<p>${esc(tnote(sec))}</p>`;if(sec>=45){pcStar(i,4)}}else{tb.dataset.on=1;tb.textContent='■ Stop';clock(true)}}}
+ if(PC.s==5){const b=q('[data-tp5]');if(b)b.onclick=()=>startSM(9,false,i)}}

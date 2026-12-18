@@ -111,6 +111,8 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
 - Speaking presentation: the teacher's 10 topics + model talks, key words, sentence patterns and preparation tips are in data_S.json BANK.PRES / PRESG,
   written by `python tools/data/speaking/pres_topics.py` (edit the topics there). Arabic: pres_en.txt ↔ pres_ar.txt (same line order) → BANK.PRESAR,
   shown with the English + العربية switch. Audio = device voice.
+  5-step coach (renderCoach/pcBind in subj.js; templates BUILD in pres_topics.py): listen & repeat → build my talk (slot choices, prog['#ptalk']) →
+  memorize (fading text) → say it all (timer + speech score) → exam practice (startSM(9) scores against the student's own talk). Stars in prog['#pc'].
 - Pending ideas: possibly remove the textbook dialogues (promised to the supervisor); run the latest schema.sql (feedback + progress stats in admin).
 
 ## Secrets

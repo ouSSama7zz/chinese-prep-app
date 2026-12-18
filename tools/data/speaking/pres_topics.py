@@ -225,3 +225,134 @@ if __name__ == '__main__':
     D['BANK']['PRESAR'] = dict(zip(en, ar))  # English → Arabic for the presentation section
     json.dump(D, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(len(T), 'topics written to data_S.json')
+
+
+# ---------- "Build my talk": the model talk as templates; {slot} = a choice the student makes ----------
+def o(s):  # 'zh|py|en; zh|py|en' → options
+    return [x.strip().split('|') for x in s.split(';')]
+N_ME = o('阿明|Āmíng|Amin;法蒂玛|Fǎdìmǎ|Fatima;优素福|Yōusùfú|Youssef;萨拉|Sàlā|Sara;穆罕默德|Mùhǎnmòdé|Mohammed;阿伊莎|Āyīshā|Aisha;大卫|Dàwèi|David')
+CTRY = o('摩洛哥|Móluògē|Moroccan;埃及|Āijí|Egyptian;阿尔及利亚|Ā\'ěrjílìyà|Algerian;突尼斯|Tūnísī|Tunisian;俄罗斯|Éluósī|Russian;巴基斯坦|Bājīsītǎn|Pakistani;泰国|Tàiguó|Thai;法国|Fǎguó|French')
+HOBBY = o('喝茶|hē chá|drinking tea;踢足球|tī zúqiú|playing football;看电影|kàn diànyǐng|watching films;听音乐|tīng yīnyuè|listening to music;打篮球|dǎ lánqiú|playing basketball;看书|kàn shū|reading;做饭|zuò fàn|cooking;唱歌|chàng gē|singing')
+TIME_AM = o('六点|liù diǎn|6:00;六点半|liù diǎn bàn|6:30;七点|qī diǎn|7:00;七点半|qī diǎn bàn|7:30;八点|bā diǎn|8:00')
+JOB = o('医生|yīshēng|a doctor;老师|lǎoshī|a teacher;司机|sījī|a driver;商人|shāngrén|a businessman;工程师|gōngchéngshī|an engineer;警察|jǐngchá|a police officer;护士|hùshi|a nurse')
+AGE_P = o('四十五|sìshíwǔ|45;四十八|sìshíbā|48;五十|wǔshí|50;五十五|wǔshíwǔ|55;六十|liùshí|60')
+NUM = o('三|sān|3;四|sì|4;五|wǔ|5;六|liù|6;七|qī|7;八|bā|8')
+FRUIT = o('苹果|píngguǒ|apples;香蕉|xiāngjiāo|bananas;橙子|chéngzi|oranges;葡萄|pútao|grapes;西瓜|xīguā|watermelon;草莓|cǎoméi|strawberries')
+FRIEND = o('我的朋友大卫|wǒ de péngyou Dàwèi|my friend David;我的同学|wǒ de tóngxué|my classmates;我的室友|wǒ de shìyǒu|my roommate;我的中国朋友|wǒ de Zhōngguó péngyou|my Chinese friend')
+F = lambda zh, py, en, **s: [zh, py, en, s]
+BUILD = [
+ [F('大家好！', 'Dàjiā hǎo!', 'Hello everyone!'), F('我叫{n}，我是{c}人。', 'Wǒ jiào {n}, wǒ shì {c} rén.', 'My name is {n}, I am {c}.', n=N_ME, c=CTRY),
+  F('我今年{a}岁。', 'Wǒ jīnnián {a} suì.', 'I am {a} this year.', a=o('十八|shíbā|18;十九|shíjiǔ|19;二十|èrshí|20;二十一|èrshíyī|21;二十二|èrshí\'èr|22;二十五|èrshíwǔ|25')),
+  F('我是学生，不是老师。', 'Wǒ shì xuésheng, bú shì lǎoshī.', 'I am a student, not a teacher.'), F('我在南昌学习汉语。', 'Wǒ zài Nánchāng xuéxí Hànyǔ.', 'I study Chinese in Nanchang.'),
+  F('我喜欢{x}，也喜欢{y}。', 'Wǒ xǐhuan {x}, yě xǐhuan {y}.', 'I like {x}, and I also like {y}.', x=HOBBY, y=HOBBY[1:] + HOBBY[:1]),
+  F('我会说{l}。', 'Wǒ huì shuō {l}.', 'I can speak {l}.', l=o('阿拉伯语、法语和英语|Ālābóyǔ, Fǎyǔ hé Yīngyǔ|Arabic, French and English;阿拉伯语和法语|Ālābóyǔ hé Fǎyǔ|Arabic and French;阿拉伯语和英语|Ālābóyǔ hé Yīngyǔ|Arabic and English;俄语和英语|Éyǔ hé Yīngyǔ|Russian and English;乌尔都语和英语|Wū\'ěrdūyǔ hé Yīngyǔ|Urdu and English;法语和英语|Fǎyǔ hé Yīngyǔ|French and English')),
+  F('现在我也会说一点儿汉语。', 'Xiànzài wǒ yě huì shuō yìdiǎnr Hànyǔ.', 'Now I can also speak a little Chinese.'), F('很高兴认识大家！谢谢大家！', 'Hěn gāoxìng rènshi dàjiā! Xièxie dàjiā!', 'Nice to meet you all! Thank you!')],
+ [F('大家好！今天我介绍一下我的家。', 'Dàjiā hǎo! Jīntiān wǒ jièshào yíxià wǒ de jiā.', 'Hello everyone! Today I will introduce my family.'),
+  F('我家有{n}口人。', 'Wǒ jiā yǒu {n} kǒu rén.', 'There are {n} people in my family.', n=o('三|sān|3;四|sì|4;五|wǔ|5;六|liù|6;七|qī|7')),
+  F('我有{s}。', 'Wǒ yǒu {s}.', 'I have {s}.', s=o('一个哥哥和一个妹妹|yí ge gēge hé yí ge mèimei|an older brother and a younger sister;两个姐姐|liǎng ge jiějie|two older sisters;一个弟弟|yí ge dìdi|a younger brother;两个哥哥和一个弟弟|liǎng ge gēge hé yí ge dìdi|two older brothers and a younger brother;一个姐姐和两个弟弟|yí ge jiějie hé liǎng ge dìdi|an older sister and two younger brothers')),
+  F('我爸爸叫{f}，我妈妈叫{m}。', 'Wǒ bàba jiào {f}, wǒ māma jiào {m}.', 'My dad is called {f}, my mum is called {m}.',
+    f=o('卡里姆|Kǎlǐmǔ|Karim;穆罕默德|Mùhǎnmòdé|Mohammed;艾哈迈德|Àihāmàidé|Ahmed;哈桑|Hāsāng|Hassan;阿里|Ālǐ|Ali'), m=o('法蒂玛|Fǎdìmǎ|Fatima;阿伊莎|Āyīshā|Aisha;玛丽亚姆|Mǎlìyàmǔ|Maryam;萨拉|Sàlā|Sara;娜迪亚|Nàdíyà|Nadia')),
+  F('我爸爸今年{a}岁，他是{j}。', 'Wǒ bàba jīnnián {a} suì, tā shì {j}.', 'My dad is {a} this year; he is {j}.', a=AGE_P, j=JOB),
+  F('我妈妈今年{b}岁，她是{k}。', 'Wǒ māma jīnnián {b} suì, tā shì {k}.', 'My mum is {b} this year; she is {k}.', b=AGE_P, k=JOB[1:] + JOB[:1] + o('家庭主妇|jiātíng zhǔfù|a housewife')),
+  F('周末我喜欢和家人一起{x}。', 'Zhōumò wǒ xǐhuan hé jiārén yìqǐ {x}.', 'At the weekend I like {x} with my family.',
+    x=o('吃饭、看电视|chī fàn, kàn diànshì|eating and watching TV;去公园|qù gōngyuán|going to the park;喝茶、聊天|hē chá, liáotiān|drinking tea and chatting;做饭|zuò fàn|cooking;去海边|qù hǎibiān|going to the beach')),
+  F('我爱我的家！谢谢大家！', 'Wǒ ài wǒ de jiā! Xièxie dàjiā!', 'I love my family! Thank you!')],
+ [F('大家好！我在江西财经大学学习。', 'Dàjiā hǎo! Wǒ zài Jiāngxī Cáijīng Dàxué xuéxí.', 'Hello everyone! I study at Jiangxi University of Finance and Economics.'),
+  F('我们的学校很大，也很漂亮。', 'Wǒmen de xuéxiào hěn dà, yě hěn piàoliang.', 'Our school is big and also very beautiful.'),
+  F('我们有听力课、口语课、阅读课和综合课。', 'Wǒmen yǒu tīnglì kè, kǒuyǔ kè, yuèdú kè hé zōnghé kè.', 'We have listening, speaking, reading and comprehensive classes.'),
+  F('我的{k}老师姓{t}。', 'Wǒ de {k} lǎoshī xìng {t}.', 'My {k} teacher is surnamed {t}.', k=o('口语|kǒuyǔ|speaking;听力|tīnglì|listening;阅读|yuèdú|reading;综合|zōnghé|comprehensive'), t=o('王|Wáng|Wang;李|Lǐ|Li;张|Zhāng|Zhang;刘|Liú|Liu;陈|Chén|Chen;杨|Yáng|Yang;黄|Huáng|Huang')),
+  F('{t}老师很好，我们都喜欢上{k}课。', '{t} lǎoshī hěn hǎo, wǒmen dōu xǐhuan shàng {k} kè.', 'Teacher {t} is very nice; we all like {k} class.'),
+  F('我最喜欢{c}课，因为{r}。', 'Wǒ zuì xǐhuan {c} kè, yīnwèi {r}.', 'I like {c} class best, because {r}.', c=o('口语|kǒuyǔ|speaking;听力|tīnglì|listening;阅读|yuèdú|reading;综合|zōnghé|comprehensive'),
+    r=o('很有意思|hěn yǒu yìsi|it is interesting;老师很好|lǎoshī hěn hǎo|the teacher is very nice;我喜欢说汉语|wǒ xǐhuan shuō Hànyǔ|I like speaking Chinese;不太难|bú tài nán|it is not too difficult')),
+  F('汉字有点儿难，但是我每天都写。', 'Hànzì yǒudiǎnr nán, dànshì wǒ měitiān dōu xiě.', 'Characters are a bit difficult, but I write them every day.'),
+  F('现在我会写{x}个汉字。', 'Xiànzài wǒ huì xiě {x} ge Hànzì.', 'Now I can write {x} characters.', x=o('一百多|yìbǎi duō|more than 100;两百多|liǎngbǎi duō|more than 200;五十多|wǔshí duō|more than 50;三百多|sānbǎi duō|more than 300')),
+  F('谢谢大家！', 'Xièxie dàjiā!', 'Thank you!')],
+ [F('大家好！我说一下我的一天。', 'Dàjiā hǎo! Wǒ shuō yíxià wǒ de yì tiān.', 'Hello everyone! Let me talk about my day.'),
+  F('我每天早上{a}起床。', 'Wǒ měitiān zǎoshang {a} qǐchuáng.', 'Every day I get up at {a}.', a=TIME_AM),
+  F('{b}我吃早饭，我常常吃{f}。', '{b} wǒ chī zǎofàn, wǒ chángcháng chī {f}.', 'At {b} I have breakfast; I often eat {f}.', b=TIME_AM[1:] + TIME_AM[:1],
+    f=o('包子，喝牛奶|bāozi, hē niúnǎi|steamed buns and drink milk;面包和鸡蛋|miànbāo hé jīdàn|bread and eggs;面条|miàntiáo|noodles;水果|shuǐguǒ|fruit')),
+  F('{c}我去上课，{d}下课。', '{c} wǒ qù shàng kè, {d} xià kè.', 'At {c} I go to class; class ends at {d}.', c=o('八点|bā diǎn|8:00;八点半|bā diǎn bàn|8:30;九点|jiǔ diǎn|9:00'), d=o('十二点|shí\'èr diǎn|12:00;十一点半|shíyī diǎn bàn|11:30;十二点半|shí\'èr diǎn bàn|12:30')),
+  F('中午我和朋友去食堂吃午饭。', 'Zhōngwǔ wǒ hé péngyou qù shítáng chī wǔfàn.', 'At noon my friends and I go to the canteen for lunch.'),
+  F('下午我{x}。', 'Xiàwǔ wǒ {x}.', 'In the afternoon I {x}.', x=o('在宿舍学习汉语，写汉字|zài sùshè xuéxí Hànyǔ, xiě Hànzì|study Chinese and write characters in my dorm;去图书馆看书|qù túshūguǎn kàn shū|go to the library to read;去打篮球|qù dǎ lánqiú|go and play basketball;在宿舍休息|zài sùshè xiūxi|rest in my dorm')),
+  F('晚上{e}我吃晚饭，然后{y}。', 'Wǎnshang {e} wǒ chī wǎnfàn, ránhòu {y}.', 'At {e} in the evening I have dinner, then I {y}.', e=o('六点|liù diǎn|6:00;五点半|wǔ diǎn bàn|5:30;六点半|liù diǎn bàn|6:30;七点|qī diǎn|7:00'),
+    y=o('去跑步|qù pǎobù|go running;看电影|kàn diànyǐng|watch a film;给家人打电话|gěi jiārén dǎ diànhuà|phone my family;做作业|zuò zuòyè|do my homework')),
+  F('我{z}睡觉。', 'Wǒ {z} shuìjiào.', 'I go to bed at {z}.', z=o('十一点|shíyī diǎn|11:00;十点|shí diǎn|10:00;十点半|shí diǎn bàn|10:30;十一点半|shíyī diǎn bàn|11:30;十二点|shí\'èr diǎn|12:00')),
+  F('这就是我的一天。谢谢大家！', 'Zhè jiù shì wǒ de yì tiān. Xièxie dàjiā!', 'That is my day. Thank you!')],
+ [F('大家好！我很喜欢吃东西。', 'Dàjiā hǎo! Wǒ hěn xǐhuan chī dōngxi.', 'Hello everyone! I really like eating.'),
+  F('我最喜欢吃{f}。', 'Wǒ zuì xǐhuan chī {f}.', 'I like eating {f} best.', f=o('米饭和鸡肉|mǐfàn hé jīròu|rice and chicken;面条|miàntiáo|noodles;饺子|jiǎozi|dumplings;牛肉|niúròu|beef;鱼|yú|fish;水果|shuǐguǒ|fruit')),
+  F('我喜欢喝{d}，不喜欢喝{e}。', 'Wǒ xǐhuan hē {d}, bù xǐhuan hē {e}.', "I like {d}; I don't like {e}.", d=o('茶|chá|tea;咖啡|kāfēi|coffee;牛奶|niúnǎi|milk;果汁|guǒzhī|juice;热水|rè shuǐ|hot water'), e=o('咖啡|kāfēi|coffee;茶|chá|tea;牛奶|niúnǎi|milk;可乐|kělè|cola;热水|rè shuǐ|hot water')),
+  F('早上我吃{b}，中午吃{l}，晚上吃{n}。', 'Zǎoshang wǒ chī {b}, zhōngwǔ chī {l}, wǎnshang chī {n}.', 'In the morning I eat {b}, at noon {l}, and in the evening {n}.',
+    b=o('面包和鸡蛋|miànbāo hé jīdàn|bread and eggs;包子|bāozi|steamed buns;面条|miàntiáo|noodles;水果|shuǐguǒ|fruit'), l=o('米饭|mǐfàn|rice;面条|miàntiáo|noodles;饺子|jiǎozi|dumplings;炒饭|chǎofàn|fried rice'), n=o('面条|miàntiáo|noodles;米饭|mǐfàn|rice;饺子|jiǎozi|dumplings;炒饭|chǎofàn|fried rice')),
+  F('我很喜欢中国菜，中国菜很好吃。', 'Wǒ hěn xǐhuan Zhōngguó cài, Zhōngguó cài hěn hǎochī.', 'I really like Chinese food; Chinese food is delicious.'),
+  F('可是有的菜太辣了。', 'Kěshì yǒude cài tài là le.', 'But some dishes are too spicy.'),
+  F('我会做{c}，我做的{x}很好吃！', 'Wǒ huì zuò {c}, wǒ zuò de {x} hěn hǎochī!', 'I can cook {c}; the {x} I make is delicious!', c=o('摩洛哥菜|Móluògē cài|Moroccan food;埃及菜|Āijí cài|Egyptian food;俄罗斯菜|Éluósī cài|Russian food;中国菜|Zhōngguó cài|Chinese food'),
+    x=o('塔吉锅|tǎjíguō|tagine;古斯古斯|gǔsīgǔsī|couscous;汤|tāng|soup;蛋炒饭|dàn chǎofàn|egg fried rice;沙拉|shālā|salad')),
+  F('欢迎大家来吃！谢谢大家！', 'Huānyíng dàjiā lái chī! Xièxie dàjiā!', 'You are all welcome to come and eat! Thank you!')],
+ [F('大家好！我很喜欢吃水果。', 'Dàjiā hǎo! Wǒ hěn xǐhuan chī shuǐguǒ.', 'Hello everyone! I really like fruit.'),
+  F('我最喜欢吃{a}和{b}。', 'Wǒ zuì xǐhuan chī {a} hé {b}.', 'I like {a} and {b} best.', a=FRUIT, b=FRUIT[1:] + FRUIT[:1]),
+  F('我常常去{p}买水果。', 'Wǒ chángcháng qù {p} mǎi shuǐguǒ.', 'I often buy fruit at {p}.', p=o('学校里的水果店|xuéxiào li de shuǐguǒ diàn|the fruit shop in our school;超市|chāoshì|the supermarket;学校外面的水果店|xuéxiào wàimiàn de shuǐguǒ diàn|the fruit shop outside the school')),
+  F('那儿的水果很新鲜，也不贵。', 'Nàr de shuǐguǒ hěn xīnxiān, yě bú guì.', 'The fruit there is fresh and not expensive.'),
+  F('苹果{x}块钱一斤，香蕉{y}块钱一斤。', 'Píngguǒ {x} kuài qián yì jīn, xiāngjiāo {y} kuài qián yì jīn.', 'Apples are {x} yuan a jin, bananas {y} yuan a jin.', x=NUM[2:] + NUM[:2], y=NUM[1:] + NUM[:1]),
+  F('昨天我买了{q}个苹果和两斤香蕉。', 'Zuótiān wǒ mǎile {q} ge píngguǒ hé liǎng jīn xiāngjiāo.', 'Yesterday I bought {q} apples and two jin of bananas.', q=o('六|liù|six;两|liǎng|two;三|sān|three;五|wǔ|five;十|shí|ten')),
+  F('一共{t}块钱。', 'Yígòng {t} kuài qián.', 'It was {t} yuan altogether.', t=o('二十三|èrshísān|23;十五|shíwǔ|15;二十|èrshí|20;二十五|èrshíwǔ|25;三十|sānshí|30')),
+  F('我问老板：“可以便宜一点儿吗？”老板说：“好吧！”', 'Wǒ wèn lǎobǎn: “Kěyǐ piányi yìdiǎnr ma?” Lǎobǎn shuō: “Hǎo ba!”', 'I asked the owner, "Can it be a bit cheaper?" He said, "OK!"'),
+  F('谢谢大家！', 'Xièxie dàjiā!', 'Thank you!')],
+ [F('大家好！我说一下我的周末计划。', 'Dàjiā hǎo! Wǒ shuō yíxià wǒ de zhōumò jìhuà.', 'Hello everyone! Let me tell you my weekend plan.'),
+  F('星期六上午，我{x}。', 'Xīngqīliù shàngwǔ, wǒ {x}.', 'On Saturday morning I {x}.', x=o('在宿舍休息，洗衣服|zài sùshè xiūxi, xǐ yīfu|rest in my dorm and wash clothes;去图书馆学习|qù túshūguǎn xuéxí|study in the library;去打篮球|qù dǎ lánqiú|play basketball;睡懒觉|shuì lǎnjiào|sleep late')),
+  F('星期六下午我有时间，我想去{p}看看。', 'Xīngqīliù xiàwǔ wǒ yǒu shíjiān, wǒ xiǎng qù {p} kànkan.', 'On Saturday afternoon I am free; I want to go and see {p}.',
+    p=o('八一广场|Bāyī Guǎngchǎng|Bayi Square;滕王阁|Téngwáng Gé|the Tengwang Pavilion;秋水广场|Qiūshuǐ Guǎngchǎng|Qiushui Square;万达广场|Wàndá Guǎngchǎng|Wanda Plaza;公园|gōngyuán|the park')),
+  F('我想和{w}一起去。', 'Wǒ xiǎng hé {w} yìqǐ qù.', 'I want to go with {w}.', w=FRIEND),
+  F('我问：“星期六下午你有时间吗？我们一起去吧！”', 'Wǒ wèn: “Xīngqīliù xiàwǔ nǐ yǒu shíjiān ma? Wǒmen yìqǐ qù ba!”', 'I ask, "Are you free on Saturday afternoon? Let\'s go together!"'),
+  F('晚上我们想去饭馆吃{f}。', 'Wǎnshang wǒmen xiǎng qù fànguǎn chī {f}.', 'In the evening we want to eat {f} at a restaurant.', f=o('火锅|huǒguō|hotpot;饺子|jiǎozi|dumplings;烤肉|kǎoròu|barbecue;面条|miàntiáo|noodles;清真菜|qīngzhēn cài|halal food')),
+  F('星期天我想{y}。', 'Xīngqītiān wǒ xiǎng {y}.', 'On Sunday I want to {y}.', y=o('在宿舍看电影，学习汉语|zài sùshè kàn diànyǐng, xuéxí Hànyǔ|watch a film and study Chinese in my dorm;给家人打电话|gěi jiārén dǎ diànhuà|phone my family;去超市买东西|qù chāoshì mǎi dōngxi|go shopping at the supermarket;好好休息|hǎohǎo xiūxi|have a good rest')),
+  F('这就是我的周末计划。谢谢大家！', 'Zhè jiù shì wǒ de zhōumò jìhuà. Xièxie dàjiā!', 'That is my weekend plan. Thank you!')],
+ [F('大家好！下个月我想去{c}旅行。', 'Dàjiā hǎo! Xià ge yuè wǒ xiǎng qù {c} lǚxíng.', 'Hello everyone! Next month I want to travel to {c}.', c=o('北京|Běijīng|Beijing;上海|Shànghǎi|Shanghai;西安|Xī\'ān|Xi\'an;成都|Chéngdū|Chengdu;杭州|Hángzhōu|Hangzhou;广州|Guǎngzhōu|Guangzhou')),
+  F('{c}很有名，也很漂亮。', '{c} hěn yǒumíng, yě hěn piàoliang.', '{c} is very famous and also very beautiful.'),
+  F('我想坐{v}去，因为{v}很快。', 'Wǒ xiǎng zuò {v} qù, yīnwèi {v} hěn kuài.', 'I want to go by {v}, because the {v} is fast.', v=o('飞机|fēijī|plane;高铁|gāotiě|high-speed train')),
+  F('我{m}{d}出发。', 'Wǒ {m} {d} chūfā.', 'I leave on {m} {d}.', m=o('一月|yī yuè|January;二月|èr yuè|February;七月|qī yuè|July'), d=o('十号|shí hào|10th;五号|wǔ hào|5th;十五号|shíwǔ hào|15th;二十号|èrshí hào|20th')),
+  F('我早上{t}上{v}，下午{u}到{c}。', 'Wǒ zǎoshang {t} shàng {v}, xiàwǔ {u} dào {c}.', 'I get on the {v} at {t} in the morning and arrive in {c} at {u} in the afternoon.',
+    t=o('十一点|shíyī diǎn|11:00;八点|bā diǎn|8:00;九点|jiǔ diǎn|9:00;十点|shí diǎn|10:00'), u=o('两点|liǎng diǎn|2:00;一点|yī diǎn|1:00;三点|sān diǎn|3:00;五点|wǔ diǎn|5:00')),
+  F('我想和{w}一起去。', 'Wǒ xiǎng hé {w} yìqǐ qù.', 'I want to go with {w}.', w=o('我的同学|wǒ de tóngxué|my classmates;我的朋友|wǒ de péngyou|my friends;我的家人|wǒ de jiārén|my family;我的室友|wǒ de shìyǒu|my roommate')),
+  F('我们想去{s}，还想吃{f}。', 'Wǒmen xiǎng qù {s}, hái xiǎng chī {f}.', 'We want to visit {s}, and also eat {f}.',
+    s=o('长城|Chángchéng|the Great Wall;外滩|Wàitān|the Bund;兵马俑|Bīngmǎyǒng|the Terracotta Army;西湖|Xī Hú|West Lake;大熊猫基地|dàxióngmāo jīdì|the panda base'), f=o('北京烤鸭|Běijīng kǎoyā|Peking duck;小笼包|xiǎolóngbāo|soup dumplings;火锅|huǒguō|hotpot;面条|miàntiáo|noodles')),
+  F('我觉得这次旅行会很有意思！谢谢大家！', 'Wǒ juéde zhè cì lǚxíng huì hěn yǒu yìsi! Xièxie dàjiā!', 'I think this trip will be very interesting! Thank you!')],
+ [F('大家好！{w}我生病了。', 'Dàjiā hǎo! {w} wǒ shēngbìng le.', 'Hello everyone! {w} I got sick.', w=o('上个星期|Shàng ge xīngqī|Last week;上个月|Shàng ge yuè|Last month;前天|Qiántiān|The day before yesterday;昨天|Zuótiān|Yesterday')),
+  F('那天天气很冷，我穿的衣服太少了。', 'Nà tiān tiānqì hěn lěng, wǒ chuān de yīfu tài shǎo le.', 'That day it was very cold, and I wore too few clothes.'),
+  F('第二天早上，我{s}。', 'Dì-èr tiān zǎoshang, wǒ {s}.', 'The next morning I {s}.', s=o('头疼，也发烧了|tóu téng, yě fāshāo le|had a headache and a fever;肚子疼|dùzi téng|had a stomach ache;感冒了，咳嗽|gǎnmào le, késou|had a cold and a cough;嗓子疼|sǎngzi téng|had a sore throat')),
+  F('我很不舒服，没去上课。', 'Wǒ hěn bù shūfu, méi qù shàng kè.', "I felt very unwell and didn't go to class."),
+  F('{p}带我去医院。', '{p} dài wǒ qù yīyuàn.', '{p} took me to the hospital.', p=o('我的朋友|Wǒ de péngyou|My friend;我的同学|Wǒ de tóngxué|My classmate;我的室友|Wǒ de shìyǒu|My roommate;老师|Lǎoshī|My teacher')),
+  F('医生说：“你感冒了，要多喝水，多休息。”', 'Yīshēng shuō: “Nǐ gǎnmào le, yào duō hē shuǐ, duō xiūxi.”', 'The doctor said, "You have a cold. Drink lots of water and rest a lot."'),
+  F('{h}给我打电话，{g}帮我买药。', '{h} gěi wǒ dǎ diànhuà, {g} bāng wǒ mǎi yào.', '{h} phoned me, and {g} bought medicine for me.', h=o('妈妈|Māma|My mum;爸爸|Bàba|My dad;我的家人|Wǒ de jiārén|My family'), g=o('我的同学|wǒ de tóngxué|my classmate;我的室友|wǒ de shìyǒu|my roommate;我的朋友|wǒ de péngyou|my friend')),
+  F('{d}以后，我的身体好了。', '{d} yǐhòu, wǒ de shēntǐ hǎo le.', '{d} later, I was well again.', d=o('三天|Sān tiān|Three days;两天|Liǎng tiān|Two days;一个星期|Yí ge xīngqī|A week')),
+  F('谢谢大家！', 'Xièxie dàjiā!', 'Thank you!')],
+ [F('大家好！这个{d}，我想请朋友来我家吃饭。', 'Dàjiā hǎo! Zhège {d}, wǒ xiǎng qǐng péngyou lái wǒ jiā chī fàn.', 'Hello everyone! This {d} I want to invite friends to my home for dinner.', d=o('星期六|xīngqīliù|Saturday;星期五|xīngqīwǔ|Friday;星期天|xīngqītiān|Sunday')),
+  F('我想请{f}，他们是我的好朋友。', 'Wǒ xiǎng qǐng {f}, tāmen shì wǒ de hǎo péngyou.', 'I want to invite {f}; they are my good friends.', f=o('大卫和玛丽|Dàwèi hé Mǎlì|David and Mary;我的同学|wǒ de tóngxué|my classmates;我的室友|wǒ de shìyǒu|my roommates;我的中国朋友|wǒ de Zhōngguó péngyou|my Chinese friends')),
+  F('我问他们：“{d}晚上你们有时间吗？”', 'Wǒ wèn tāmen: “{d} wǎnshang nǐmen yǒu shíjiān ma?”', 'I ask them, "Are you free on {d} evening?"'),
+  F('他们说：“有时间，我们一定去！”', 'Tāmen shuō: “Yǒu shíjiān, wǒmen yídìng qù!”', 'They say, "Yes, we will definitely come!"'),
+  F('我们晚上{t}吃饭。', 'Wǒmen wǎnshang {t} chī fàn.', 'We will eat at {t} in the evening.', t=o('六点|liù diǎn|6:00;六点半|liù diǎn bàn|6:30;七点|qī diǎn|7:00')),
+  F('我想做{c}，还想买一些{b}。', 'Wǒ xiǎng zuò {c}, hái xiǎng mǎi yìxiē {b}.', 'I want to cook {c}, and also buy some {b}.', c=o('摩洛哥菜|Móluògē cài|Moroccan food;塔吉锅|tǎjíguō|tagine;古斯古斯|gǔsīgǔsī|couscous;饺子|jiǎozi|dumplings;炒饭|chǎofàn|fried rice'),
+    b=o('水果和饮料|shuǐguǒ hé yǐnliào|fruit and drinks;蛋糕|dàngāo|cake;水果|shuǐguǒ|fruit;饮料|yǐnliào|drinks')),
+  F('我家的{x}很好吃。', 'Wǒ jiā de {x} hěn hǎochī.', 'The {x} at my home is delicious.', x=o('塔吉锅|tǎjíguō|tagine;古斯古斯|gǔsīgǔsī|couscous;蛋糕|dàngāo|cake;面包|miànbāo|bread;鸡肉|jīròu|chicken')),
+  F('我很喜欢和朋友一起吃饭，因为很快乐。', 'Wǒ hěn xǐhuan hé péngyou yìqǐ chī fàn, yīnwèi hěn kuàilè.', 'I really like eating with friends, because it is a lot of fun.'),
+  F('欢迎你们来我家！谢谢大家！', 'Huānyíng nǐmen lái wǒ jiā! Xièxie dàjiā!', 'You are welcome at my home! Thank you!')],
+]
+
+if __name__ == '__main__':
+    assert len(BUILD) == len(T)
+    for t, b in zip(T, BUILD):
+        slots = {}
+        for line in b:
+            for k, v in line[3].items(): slots[k] = v
+            for k in __import__('re').findall(r'\{(\w)\}', line[0]): assert k in slots, (line[0], k)
+        t[5]['b'] = b
+    import pypinyin
+    from pypinyin import Style
+    D = json.load(open(p, encoding='utf-8'))
+    D['BANK']['PRES'] = T
+    P0 = json.load(open(os.path.join(ROOT, 'src', 'data', 'data.json'), encoding='utf-8')).get('PYM', {})
+    txt = json.dumps(T, ensure_ascii=False); PYM = {}
+    for c in txt:
+        if '\u4e00' <= c <= '\u9fff' and c not in P0 and c not in PYM: PYM[c] = list(dict.fromkeys(pypinyin.pinyin(c, style=Style.NORMAL, heteronym=True)[0]))
+    D['PYM'] = PYM
+    json.dump(D, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('talk builder added;', len(PYM), 'pinyin entries for speech scoring')
