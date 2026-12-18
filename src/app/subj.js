@@ -867,10 +867,10 @@ function strokeDone(xi,k){const b=document.querySelectorAll('#bx .bx')[xi];if(!b
   speak:'<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/>',
   mock:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',
   weak:'<path d="M12 3l10 18H2L12 3zM12 10v5M12 18h.01"/>',
-  cal:'<path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4"/>'};
+  cal:'<path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'};
  const ico=k=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
  const MAIN=[['plan','Plan'],['lib','Library'],['write','Write'],['track','Tracker']];
- const MORE=[['quiz','Quizzes','Lesson checks and quick quizzes'],['dlg','Dialogues','Listen to real conversations'],['speak','Speak','Repeat after the teacher'],['mock','Mock exam','Practise the real exam'],['weak','Weak areas','What to revise first'],['cal','Calendar','All exam dates']];
+ const MORE=[['quiz','Quizzes','Lesson checks and quick quizzes'],['dlg','Dialogues','Listen to real conversations'],['speak','Speak','Repeat after the teacher'],['mock','Mock exam','Practise the real exam'],['weak','Weak areas','What to revise first'],['cal','Calendar','All exam dates'],['me','Dashboard','Your time, progress, notes and account']];
  const go=v=>{const b=document.querySelector(`nav [data-v="${v}"]`);if(b)b.click()};
  const bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Sections');
  bar.innerHTML=MAIN.map(([v,l])=>`<button type="button" data-tv="${v}">${ico(v)}<span>${l}</span></button>`).join('')+`<button type="button" data-tv="more" aria-haspopup="dialog">${ico('more')}<span>More</span></button>`;
@@ -1069,8 +1069,8 @@ function sessCheck(){const st=sessState();if(!st||SESS.pausedAt)return st;
 
 /* ---- header: clock + today's time + settings ---- */
 (function(){const w=document.querySelector('header .wrap');if(!w||$('htools'))return;const d=document.createElement('div');d.id='htools';d.className='htools';
- d.innerHTML=`<button type="button" class="hclk" id="hclk" aria-label="Clock and study timer">${ICO.clock}<span><b id="hclk-t">--:--</b><small id="hclk-s">today 0 min</small></span></button><button type="button" class="hset" id="hset" aria-label="Settings">${ICO.gear}</button>`;
- w.appendChild(d);$('hclk').onclick=openTimer;$('hset').onclick=openSettings;
+ d.innerHTML=`<button type="button" class="hclk" id="hclk" aria-label="Clock and study timer">${ICO.clock}<span><b id="hclk-t">--:--</b><small id="hclk-s">today 0 min</small></span></button><button type="button" class="hset hme" id="hme" aria-label="My dashboard"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><button type="button" class="hset" id="hset" aria-label="Settings">${ICO.gear}</button>`;
+ w.appendChild(d);$('hclk').onclick=openTimer;$('hset').onclick=openSettings;$('hme').onclick=()=>{const b=document.querySelector('nav [data-v="me"]');if(b)b.click()};
  const p=document.createElement('button');p.type='button';p.id='tpill';p.hidden=true;p.onclick=openTimer;document.body.appendChild(p);
  try{const io=new IntersectionObserver(es=>{document.documentElement.classList.toggle('hdr-off',!es[0].isIntersecting)});io.observe(document.querySelector('header'))}catch(e){}})();
 function tickClock(){const st=sessCheck(),now=new Date(),t=$('hclk-t'),s=$('hclk-s'),p=$('tpill'),c=$('hclk');if(!t)return;
@@ -1390,3 +1390,61 @@ function wxFab(){let f=$('wxfab');if(!WX){if(f)f.hidden=true;return}
  if(location.protocol.startsWith('http')&&!/claude|claudeusercontent/.test(location.hostname))add('manifest','manifest.webmanifest');
  let m=h.querySelector('meta[name="theme-color"]');if(m)m.content='#c8161d';
  let t=h.querySelector('meta[name="apple-mobile-web-app-title"]');if(!t){t=document.createElement('meta');t.name='apple-mobile-web-app-title';h.appendChild(t)}t.content='My-Laoshi'}catch(e){}})();
+
+
+/* ================= Dashboard (我的): account, time, tracker, notes, appearance ================= */
+function themeGet(){try{return localStorage.getItem('w15-theme')||'auto'}catch(e){return 'auto'}}
+function themeSet(t){try{localStorage.setItem('w15-theme',t)}catch(e){}themeApply()}
+function themeApply(){const t=themeGet(),r=document.documentElement;if(t=='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t)}
+themeApply();
+const meFmt=s=>{s=Math.round(s||0);if(s<60)return s+' s';const m=Math.round(s/60);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r+' min':'')};
+async function meData(k){if(DATA[k])return DATA[k];try{const D=await fetch(SUBJ_INFO[k].f).then(r=>{if(!r.ok)throw 0;return r.json()});if(D.PYM)Object.assign(PYM,D.PYM);DATA[k]=D;return D}catch(e){return null}}
+function meAgo(t){if(!t)return 'never';const s=(Date.now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})}
+async function renderMe(){const t0=tok;
+ const name=(()=>{try{return localStorage.getItem('w15-name')||''}catch(e){return ''}})(),logged=(()=>{try{return !!localStorage.getItem('w15-tok')}catch(e){return false}})(),saved=(()=>{try{return +localStorage.getItem('w15-savedAt')||0}catch(e){return 0}})();
+ const days=[],today=dkey(new Date());for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5);days.push({k:dkey(d),d,s:APPT[dkey(d)]||0})}
+ const total=Object.values(APPT).reduce((a,b)=>a+b,0),week=days.slice(-7).reduce((a,x)=>a+x.s,0),todayS=APPT[today]||0,mx=Math.max(600,...days.map(x=>x.s));
+ let streak=0;for(let i=0;;i++){const v=APPT[dkey(new Date(Date.now()-i*864e5))]||0;if(v>=60)streak++;else if(i>0||v>=60)break;else continue;if(i>400)break}
+ const bySub={},byAct={};Object.entries(TIME).forEach(([k,v])=>{const [sb,ac]=k.split(':');bySub[sb]=(bySub[sb]||0)+v;const a={lib:'Library',write:'Writing',review:'Writing',quiz:'Quizzes',lc:'Lesson checks',mock:'Mock exams',dlg:'Dialogues',speak:'Speaking',plan:'Plan',track:'Tracker'}[ac]||'Other';byAct[a]=(byAct[a]||0)+v});
+ const studyTot=Object.values(bySub).reduce((a,b)=>a+b,0)||1;
+ const notes=Object.entries(nbAll()).sort((a,b)=>(b[1].u||0)-(a[1].u||0));
+ const subs=LAOSHI?['H1','H2','H3','H4','L','S','C','R']:['L','S','C','R'];
+ const th=themeGet(),init=(name||'?').trim().charAt(0).toUpperCase();
+ const bar=(lab,v,max,extra)=>`<div class="me-bar"><span>${lab}</span><div><i style="width:${Math.max(2,Math.round(v/max*100))}%"></i></div><b>${extra}</b></div>`;
+ $('main').innerHTML=`<section class="me">
+ <div class="me-head panel"><div class="me-av" aria-hidden="true">${esc(init)}</div><div class="me-id"><p class="eyebrow">Dashboard · 我的</p><h2>${name?esc(name):'My dashboard'}</h2>
+  <p>${logged?`Signed in with your WeChat ID · progress saved to your account <b>${meAgo(saved)}</b>`:'Not signed in on this copy — your progress is saved on this device only.'}</p></div>
+  <div class="me-acts">${logged?'<button type="button" class="btn alt sm" data-me="logout">Log out</button>':''}<button type="button" class="btn alt sm" data-me="settings">${ICO.gear} Settings</button></div></div>
+
+ <div class="me-stats"><div><b>${meFmt(todayS)}</b><span>today in the app</span></div><div><b>${meFmt(week)}</b><span>last 7 days</span></div><div><b>${meFmt(total)}</b><span>total (last 60 days)</span></div><div><b>${streak} ${streak==1?'day':'days'}</b><span>streak 🔥</span></div></div>
+
+ <section class="panel"><h3>Time in the app · last 14 days</h3><div class="me-chart" role="img" aria-label="Minutes in the app per day">${days.map(x=>`<div class="me-col${x.k==today?' on':''}" title="${x.d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}: ${meFmt(x.s)}"><small>${x.s>=60?Math.round(x.s/60):''}</small><i style="height:${Math.max(2,Math.round(x.s/mx*100))}%"></i><span>${x.d.toLocaleDateString(undefined,{weekday:'narrow'})}</span></div>`).join('')}</div><p class="tip">Minutes per day. Time counts while the app is open and you are active.</p></section>
+
+ <div class="me-two"><section class="panel"><h3>Study time by subject</h3>${Object.keys(bySub).length?subs.filter(k=>bySub[k]).map(k=>bar(`<span class="zh">${SUBJ_INFO[k].n}</span> ${HS(k)?'':SUBJ_INFO[k].e}`,bySub[k],Math.max(...Object.values(bySub)),meFmt(bySub[k]))).join(''):'<p class="tip">No study time yet — open a plan step to start.</p>'}</section>
+ <section class="panel"><h3>What you spend time on</h3>${Object.keys(byAct).length?Object.entries(byAct).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([a,v])=>bar(a,v,Math.max(...Object.values(byAct)),Math.round(v/studyTot*100)+'%')).join(''):'<p class="tip">Nothing yet.</p>'}</section></div>
+
+ <section class="panel"><h3>Tracker · all subjects</h3><div class="me-subs" id="me-subs">${subs.map(k=>`<div class="me-sub" data-k="${k}"><p class="zh">${SUBJ_INFO[k].n}</p><small>${HS(k)?'HSK 3.0':SUBJ_INFO[k].e}</small><div class="me-ld">…</div></div>`).join('')}</div></section>
+
+ <section class="panel"><div class="me-nh"><h3>My notes (${notes.length})</h3><div class="row"><button type="button" class="btn sm" data-me="nb">Open notebook</button>${notes.length?'<button type="button" class="btn alt sm" data-me="nbdl">Download all (.txt)</button>':''}</div></div>
+  ${notes.length?`<div class="me-notes">${notes.slice(0,8).map(([c,n])=>`<button type="button" class="me-note" data-nb="${esc(c)}"><b>${esc(n.l||c)}</b><span>${esc((n.t||'').slice(0,140))}${(n.t||'').length>140?'…':''}</span><small>${meAgo(n.u)}</small></button>`).join('')}</div>${notes.length>8?`<p class="tip">+ ${notes.length-8} more in the notebook.</p>`:''}`:'<p class="tip">No notes yet. Tap the red notebook button on any page to write notes for that part.</p>'}</section>
+
+ <section class="panel"><h3>Appearance</h3><div class="me-theme" role="group" aria-label="Theme">${[['auto','Auto','Follows your phone'],['light','Light','Always light'],['dark','Dark','Easier at night']].map(([v,l,d])=>`<button type="button" data-theme-set="${v}" aria-pressed="${th==v}"><span class="me-sw ${v}"></span><b>${l}</b><small>${d}</small></button>`).join('')}</div>
+  <p class="tip">Sound, Arabic meanings, pinyin and writing repetitions are in <button type="button" class="linkbtn" data-me="settings">Settings</button>.</p></section>
+ </section>`;
+ const m=$('main');
+ m.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{themeSet(b.dataset.themeSet);m.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ m.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{const a=b.dataset.me;
+  if(a=='settings')openSettings();
+  if(a=='logout'){const lo=document.querySelector('footer .who .linkbtn, footer .who button');if(lo)lo.click()}
+  if(a=='nb')nbOpen();
+  if(a=='nbdl'){const txt=notes.map(([c,n])=>`== ${n.l||c} ==\n${new Date(n.u||0).toLocaleString()}\n\n${n.t||''}\n`).join('\n');const u=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download='my-notes.txt';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},1000)}});
+ m.querySelectorAll('[data-nb]').forEach(b=>b.onclick=()=>{nbOpen();const n=nbAll()[b.dataset.nb]||{};nbSwitch(b.dataset.nb,n.l)});
+ // tracker per subject (loads each subject's word list)
+ const stats=(()=>{try{return JSON.parse(localStorage.getItem('w15-stats')||'{}')}catch(e){return {}}})();
+ for(const k of subs){const D=await meData(k);if(t0!==tok||view!='me')return;const el=m.querySelector(`.me-sub[data-k="${k}"] .me-ld`);if(!el)continue;
+  if(!D){el.innerHTML='<small>Could not load</small>';continue}
+  const ws=[...new Set((D.LIB||[]).filter(w=>w.c!='pic'&&w.c!='ex').map(w=>w.h))],N=ws.length,mem=ws.filter(isMem).length,wr=ws.filter(h=>isDone(h)).length;
+  const hist=prog[k=='L'?'#mock':'#mock'+k]||[],best=hist.length?Math.round(Math.max(...hist.map(x=>x.p||0))):null,pl=stats[k]&&stats[k].all;
+  el.innerHTML=`${bar('Memorized',mem,N||1,mem+'/'+N)}${bar('Written',wr,N||1,wr+'/'+N)}<div class="me-mini">${pl!=null?`<span>Plan <b>${pl}%</b></span>`:''}${best!=null?`<span>Best mock <b>${best}%</b></span>`:''}<button type="button" class="linkbtn" data-open="${k}">Open ›</button></div>`;
+  el.querySelector('[data-open]').onclick=()=>{setSubj(k);setTimeout(()=>{const b=document.querySelector('nav [data-v="track"]');if(b)b.click()},400)}}
+}

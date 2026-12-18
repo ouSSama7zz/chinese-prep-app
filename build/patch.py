@@ -16,7 +16,7 @@ R('<title>听力 Exam prep — Lessons 1–9</title>', '<title>中文 Exam prep 
 t = re.sub(r'<meta name="claude:search" content="[^"]*">', '<meta name="claude:search" content="A Chinese exam trainer for four subjects — listening, speaking, reading and comprehensive Chinese: day-by-day revision plans by exam date, illustrated word libraries with teacher-voice audio (normal and slow) and three everyday sentences per word, write-each-word-15-times practice, lesson checks, speaking practice with speech checking, scored mock exams for each subject and a weak-areas report.">', t)
 R('</div></header>', '</div><div class="wrap"><div class="subj" id="subj" role="group" aria-label="Subject"></div></div></header>')
 R(' <button data-v="mock" aria-current="false">Mock exam</button>',
-  ' <button data-v="track" aria-current="false">Tracker</button>\n <button data-v="speak" data-only="S" aria-current="false" hidden>Speak</button>\n <button data-v="dlg" data-only="LSRCH" aria-current="false">Dialogues</button>\n <button data-v="mock" aria-current="false">Mock exam</button>\n <button data-v="weak" aria-current="false">Weak areas</button>\n <button data-v="cal" aria-current="false">Calendar</button>')
+  ' <button data-v="track" aria-current="false">Tracker</button>\n <button data-v="speak" data-only="S" aria-current="false" hidden>Speak</button>\n <button data-v="dlg" data-only="LSRCH" aria-current="false">Dialogues</button>\n <button data-v="mock" aria-current="false">Mock exam</button>\n <button data-v="weak" aria-current="false">Weak areas</button>\n <button data-v="cal" aria-current="false">Calendar</button>\n <button data-v="me" aria-current="false">Dashboard</button>')
 # audio: true slow clips + new bundle names
 R("function loadB(kind,v){const k=kind+v;if(!AU.buf[k])AU.buf[k]=fetch((kind=='w'?'words_':'sent_')+v+'.mp3')",
   "const BN={w:'a2_words_',ws:'a2_wslow_',s:'a2_sent_',ss:'a2_sslow_'};\nfunction loadB(kind,v,c){if(c==null){const n=(IDX.n&&IDX.n[kind+v])||0;return Promise.all(Array.from({length:n},(_,i)=>loadB(kind,v,i))).then(a=>a.every(Boolean)?a:null)}const k=kind+v+c;if(!AU.buf[k])AU.buf[k]=fetch(BN[kind]+v+'_'+c+'.mp3')")
@@ -26,7 +26,7 @@ R(" const b=await loadB(kind,v);if(!b)"," const b=await loadB(kind,v,e[2]||0);if
 R("const a=AU.el;try{a.pause()}catch(x){}a.src=AU.url[k];const r=slow?0.7:1;", "const a=AU.el;try{a.pause()}catch(x){}a.src=AU.url[k];")
 # chips from the subject's lessons
 R(" const ls=[0,1,2,3,4,5,6,7,8,9];$('chips').parentElement.hidden=(view=='plan'||view=='mock');",
-  " const ls=[0,...LS()];$('chips').parentElement.hidden=(view=='plan'||view=='mock'||view=='weak'||view=='cal');")
+  " const ls=[0,...LS()];$('chips').parentElement.hidden=(view=='plan'||view=='mock'||view=='weak'||view=='cal'||view=='me');")
 R("aria-pressed=\"${!queue&&lesson==l}\">${l?l:'All'}</button>", "aria-pressed=\"${!queue&&lesson==l}\">${l?CHL(l):'All'}</button>")
 R("lesson?'Lesson '+lesson:'Lessons 1–9'}: pick the meaning", "lesson?'Lesson '+lesson:'all lessons'}: pick the meaning")
 R("${[1,2,3,4,5,6,7,8,9].map(l=>`<button class=\"btn alt\" data-lc=", "${LS().map(l=>`<button class=\"btn alt\" data-lc=")
@@ -149,7 +149,7 @@ R('<button class="btn" data-lc="${lesson}">Take the Lesson ${lesson} check</butt
 # render + subject code
 R("function render(){tok++;chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')renderMock();else renderPlan();window.scrollTo(0,0)}",
   "let PYM={};\n" + open(APP + 'subj.js', encoding='utf-8').read() +
-  "\nfunction render(){tok++;chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')(SUBJ=='L'?renderMock:SUBJ=='S'?renderMockS:renderMockR)();else if(view=='speak'&&SUBJ=='S')renderSpeak();else if(view=='dlg')renderDlg();else if(view=='weak')renderWeak();else if(view=='cal')renderCal();else if(view=='track')renderTrack();else (examOver(SUBJ)?renderPlanClosed:SUBJ=='L'?renderPlan:renderPlanX)();window.scrollTo(0,0)}")
+  "\nfunction render(){tok++;chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')(SUBJ=='L'?renderMock:SUBJ=='S'?renderMockS:renderMockR)();else if(view=='speak'&&SUBJ=='S')renderSpeak();else if(view=='dlg')renderDlg();else if(view=='weak')renderWeak();else if(view=='cal')renderCal();else if(view=='track')renderTrack();else if(view=='me')renderMe();else (examOver(SUBJ)?renderPlanClosed:SUBJ=='L'?renderPlan:renderPlanX)();window.scrollTo(0,0)}")
 R("then(([d,D])=>{S=d;LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;",
   "then(([d,D])=>{S=d;DATA.L=D;PYM=D.PYM||{};arData(D);LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;")
 m = re.search(r"if\(!window\.HanziWriter\)throw 1;meter\(\);render\(\)\}\)", t)
