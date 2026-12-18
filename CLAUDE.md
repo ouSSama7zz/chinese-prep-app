@@ -120,6 +120,8 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
 - Dashboard (view 'me', nav "Dashboard", header person button): account + sync, time in app (w15-app) 14-day chart + streak, study time by subject/activity
   (w15-time), tracker per subject (loads each subject's data), notes (the notebook is emptied each time the app opens: drafts in w15-notes move to the archive w15-notes-arch;
   Dashboard → My notes lists both by date, copy/delete/download), theme Auto/Light/Dark (w15-theme → html[data-theme]).
+- Admin: per student time in app (w15-app), last opening + last 20 openings (events 'open'), next exam with days left (uses w15-sopt), Details row,
+  opening-hours chart (D.hours). Needs the latest supabase/schema.sql (app_admin_stats returns app, sopt, savedAt, opensAt, hours).
 - Brand: brand/ (logo.png, mark.png, mark-white.png = header mark (inlined in subj.css as data URI), icon-180/192/512.png full-bleed, favicon-32/64.png,
   icon-round-512.png, header-wide.jpg (computer header; the logo baked into the original artwork was painted out — the real logo is HTML),
   header-phone.jpg (≤900px header + footer background; owner's 'Footer' artwork), logo-white.png (footer)), manifest.webmanifest (home-screen app). Icons are added by a small block at the end of subj.js; gate shows brand/icon-192.png.

@@ -44,6 +44,10 @@ td.mute{color:var(--mute)}.dot{display:inline-block;width:8px;height:8px;border-
 .pchip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.75rem;font-weight:700;margin-right:3px;white-space:nowrap}
 .pchip.good{background:#e5f5ea;color:#127a3e}.pchip.warn{background:#fff3cd;color:#7a5600}.pchip.bad{background:#fde6e5;color:#b3141b}
 @media (prefers-color-scheme:dark){.pchip.good{background:#173d26;color:#7fe0a3}.pchip.warn{background:#3d3215;color:#ffd666}.pchip.bad{background:#4a1c1c;color:#ff9a9a}}
+.det td{background:#fff7f6}.detg{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px;padding:6px 2px}.detg h3{margin:4px 0 8px;font-size:.95rem}
+.chart.mini{height:110px}.chart.hrs{height:120px}table.mini{border-collapse:collapse;width:100%}table.mini td{padding:3px 6px;border-bottom:1px solid #eee;font-size:.85rem}
+ol.ops{margin:0;padding-left:20px;font-size:.85rem;max-height:220px;overflow:auto}ol.ops li{margin:2px 0}
+@media(max-width:800px){.detg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -52,10 +56,19 @@ td.mute{color:var(--mute)}.dot{display:inline-block;width:8px;height:8px;border-
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const SEC={plan:'Plan',lib:'Library',write:'Writing',quiz:'Quizzes',speak:'Speak',dlg:'Dialogues',mock:'Mock exam',weak:'Weak areas',cal:'Calendar'};
-const SUB={L:'Listening',S:'Speaking',R:'Reading',C:'Comprehensive'};
+const SEC={plan:'Plan',lib:'Library',write:'Writing',quiz:'Quizzes',speak:'Speak',dlg:'Dialogues',mock:'Mock exam',weak:'Weak areas',cal:'Calendar',me:'Dashboard',wechat:'Joined WeChat group'};
+const SUB={L:'Listening',S:'Speaking',R:'Reading',C:'Comprehensive',H1:'HSK 1',H2:'HSK 2',H3:'HSK 3',H4:'HSK 4'};
 let KEY='';try{KEY=sessionStorage.getItem('adm-key')||''}catch(e){}
-let D=null,q='',sortBy='lastSeen',timer=null,fbSub='';
+let D=null,q='',sortBy='lastSeen',timer=null,fbSub='',openId=null;
+/* time in the app (w15-app: seconds per day), exam countdown, opening times */
+const EXAMS=[['L','Listening','2026-12-17'],['Sint','Speaking · Interview','2026-12-21'],['Spre','Speaking · Presentation','2026-12-28'],['C','Comprehensive','2026-12-29'],['R','Reading','2026-12-30']];
+const fmin=s=>{const m=Math.round((s||0)/60);return m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'};
+const dkS=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'});
+const hmS=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit'});
+function appT(u){let a={};try{a=JSON.parse(u.app||'{}')||{}}catch(e){}const now=D.now;let wk=0;for(let k=0;k<7;k++)wk+=a[dkS(now-k*864e5)]||0;
+ return{a,today:a[dkS(now)]||0,wk,total:Object.values(a).reduce((x,y)=>x+y,0),has:u.app!=null}}
+function daysLeft(d){const t=new Date(dkS(D.now)+'T00:00:00+08:00'),e=new Date(d+'T00:00:00+08:00');return Math.round((e-t)/864e5)}
+function nextExam(u){const so=u.sopt||'';for(const [k,n,d] of EXAMS){if(k=='Sint'&&so=='pre')continue;if(k=='Spre'&&so=='int')continue;const n2=daysLeft(d);if(n2>=0)return{n,d,left:n2,so}}return null}
 const TAGN={audio:'Audio / pronunciation',content:'Wrong pinyin or meaning',confusing:'Confusing',bug:'Something broke',hard:'Too hard',easy:'Too easy'};
 const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
 
@@ -121,6 +134,8 @@ function draw(){
   <div class="kpi"><b>${new7}</b><span>new sign-ups (7 days)</span></div>
   <div class="kpi"><b>${t.opens||0}</b><span>app opens today</span></div>
   <div class="kpi"><b>${(D.total.opens||0).toLocaleString()}</b><span>app opens in total</span></div>
+  <div class="kpi"><b>${fmin(U.reduce((a,u)=>a+appT(u).today,0))}</b><span>time in the app today (all students)</span></div>
+  <div class="kpi"><b>${(()=>{const L=U.map(u=>appT(u).wk).filter(x=>x>0);return L.length?fmin(L.reduce((a,b)=>a+b,0)/L.length):'—'})()}</b><span>average time per active student (7 days)</span></div>
  </div>
  <section class="card"><h2>Active students per day · last 30 days</h2>
   <div class="chart">${D.daily.map(d=>`<div class="c${d.d==D.today?' today':''}" title="${esc(d.d)}: ${d.active||0} students, ${d.opens||0} opens"><span class="n">${d.active||''}</span><div class="bar" style="height:${(d.active||0)/mx*100}%"></div></div>`).join('')}</div>
@@ -130,23 +145,35 @@ function draw(){
   <section class="card"><h2>Most used sections · 30 days</h2>${bars(sec,SEC)}</section>
   <section class="card"><h2>Subjects · 30 days</h2>${bars(sub,SUB)}</section>
  </div>
+ ${D.hours?`<section class="card"><h2>Opening times · last 30 days (China time)</h2>${(()=>{const H=D.hours||{},mx=Math.max(1,...Object.values(H));let best=Object.entries(H).sort((a,b)=>b[1]-a[1])[0];return `<div class="chart hrs">${Array.from({length:24},(_,h)=>`<div class="c" title="${h}:00–${h}:59: ${H[h]||0} opens"><span class="n">${H[h]||''}</span><div class="bar" style="height:${(H[h]||0)/mx*100}%"></div></div>`).join('')}</div><div class="xl">${Array.from({length:24},(_,h)=>`<span>${h%3==0?h:''}</span>`).join('')}</div>${best?`<p class="mute">Busiest hour: <b>${best[0]}:00–${best[0]}:59</b> (${best[1]} opens).</p>`:''}`})()}</section>`:'<section class="card"><p class="mute">Run the latest <b>supabase/schema.sql</b> in the Supabase SQL Editor to see opening times and time in the app.</p></section>'}
  ${fbHTML()}
  <section class="card"><h2>Students (${U.length})</h2>
   <div class="tools"><input type="search" id="q" placeholder="Search name or WeChat ID" value="${esc(q)}"><button class="btn alt" id="csv">Download CSV</button></div>
-  <div class="tbl"><table><thead><tr><th data-s="name">Name</th><th>WeChat ID</th><th>Device</th><th data-s="created">Signed up</th><th data-s="lastSeen">Last seen ▾</th><th data-s="opens">Opens</th><th>Study today / 7 days</th><th>Progress rate</th><th>Most used</th><th></th></tr></thead>
-  <tbody>${list.map(u=>`<tr><td>${D.now-u.lastSeen<10*60e3?'<span class="dot" title="online in the last 10 min"></span>':''}${esc(u.name)}</td><td>${esc(u.wechat)}</td><td class="mute">${esc(u.device)}</td><td class="mute">${dt(u.created)}</td><td>${ago(u.lastSeen)}</td><td>${u.opens}</td>${(()=>{const P=prog(u);return `<td>${P.today} min / ${P.wk>=60?Math.floor(P.wk/60)+' h '+(P.wk%60)+' min':P.wk+' min'}</td><td>${P.subs.length?P.subs.map(([k,v])=>`<span class="pchip ${v.status}" title="${esc(SUB[k]||k)}: ${PST[v.status]||''}, ${v.all}% of whole plan, ${v.catchUp} min to catch up">${k} ${v.rate==null?'—':v.rate+'%'}</span>`).join('')+(P.catchUp?`<div class="mute" style="font-size:.75rem">${P.catchUp} min to catch up</div>`:''):'<span class="mute">—</span>'}</td>`})()}<td class="mute">${esc(topUse(u.top))}</td><td><button class="btn alt sm" data-del="${esc(u.id)}" data-n="${esc(u.name)}">Delete</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">No students yet</td></tr>'}</tbody></table></div>
+  <div class="tbl"><table><thead><tr><th data-s="name">Name</th><th>WeChat ID</th><th>Device</th><th data-s="created">Signed up</th><th data-s="lastSeen">Last seen ▾</th><th data-s="opens">Opens</th><th>Last opened</th><th>In app today / 7 days / total</th><th>Study today / 7 days</th><th>Next exam</th><th>Progress rate</th><th>Most used</th><th></th></tr></thead>
+  <tbody>${list.map(u=>`<tr><td>${D.now-u.lastSeen<10*60e3?'<span class="dot" title="online in the last 10 min"></span>':''}${esc(u.name)}</td><td>${esc(u.wechat)}</td><td class="mute">${esc(u.device)}</td><td class="mute">${dt(u.created)}</td><td>${ago(u.lastSeen)}</td><td>${u.opens}</td><td>${u.opensAt&&u.opensAt.length?`${dkS(u.opensAt[0])==dkS(D.now)?'today':esc(dkS(u.opensAt[0]).slice(5))} ${hmS(u.opensAt[0])}`:'<span class="mute">—</span>'}</td>${(()=>{const T=appT(u);return T.has?`<td>${fmin(T.today)} / ${fmin(T.wk)} / ${fmin(T.total)}</td>`:'<td class="mute">—</td>'})()}${(()=>{const P=prog(u);const X=nextExam(u);return `<td>${P.today} min / ${P.wk>=60?Math.floor(P.wk/60)+' h '+(P.wk%60)+' min':P.wk+' min'}</td><td>${X?`${esc(X.n)}<div class="mute" style="font-size:.78rem">${X.left==0?'today':X.left==1?'tomorrow':X.left+' days left'}</div>`:'<span class="mute">exams over</span>'}</td><td>${P.subs.length?P.subs.map(([k,v])=>`<span class="pchip ${v.status}" title="${esc(SUB[k]||k)}: ${PST[v.status]||''}, ${v.all}% of whole plan, ${v.catchUp} min to catch up">${k} ${v.rate==null?'—':v.rate+'%'}</span>`).join('')+(P.catchUp?`<div class="mute" style="font-size:.75rem">${P.catchUp} min to catch up</div>`:''):'<span class="mute">—</span>'}</td>`})()}<td class="mute">${esc(topUse(u.top))}</td><td style="white-space:nowrap"><button class="btn alt sm" data-det="${esc(u.id)}">${openId==u.id?'Hide':'Details'}</button> <button class="btn alt sm" data-del="${esc(u.id)}" data-n="${esc(u.name)}">Delete</button></td></tr>${openId==u.id?detHTML(u):''}`).join('')||'<tr><td colspan="13" class="empty">No students yet</td></tr>'}</tbody></table></div>
  </section>`;
  const qi=$('q');qi.oninput=()=>{q=qi.value.trim().toLowerCase();draw();const n=$('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
  document.querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{sortBy=th.dataset.s;draw()});
  $('csv').onclick=csv;
  $('fbs').onchange=e=>{fbSub=e.target.value;draw()};if($('fbcsv'))$('fbcsv').onclick=fbCSV;
+ document.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>{openId=openId==b.dataset.det?null:b.dataset.det;draw()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
   if(!confirm('Delete '+b.dataset.n+' and all their usage data? This cannot be undone.'))return;
   b.disabled=true;try{await api('DELETE','?id='+encodeURIComponent(b.dataset.del));D=await api('GET');draw()}catch(e){alert(e.message);b.disabled=false}});
 }
+function detHTML(u){const T=appT(u),P=prog(u),days=[];for(let i=13;i>=0;i--){const k=dkS(D.now-i*864e5);days.push([k,T.a[k]||0])}
+ const mx=Math.max(600,...days.map(x=>x[1])),so=u.sopt=='pre'?'Presentation (28 Dec)':u.sopt=='int'?'Interview (21 Dec)':'not chosen yet';
+ const op=(u.opensAt||[]);
+ return `<tr class="det"><td colspan="13"><div class="detg">
+  <div><h3>Time in the app · last 14 days</h3>${T.has?`<div class="chart mini">${days.map(([k,v])=>`<div class="c${k==dkS(D.now)?' today':''}" title="${k}: ${fmin(v)}"><span class="n">${v>=60?Math.round(v/60):''}</span><div class="bar" style="height:${v/mx*100}%"></div></div>`).join('')}</div><p class="mute">Today ${fmin(T.today)} · 7 days ${fmin(T.wk)} · total ${fmin(T.total)} (minutes on top of each bar)</p>`:'<p class="mute">No data yet — the student has not synced since the timer update.</p>'}</div>
+  <div><h3>Exams · days left</h3><table class="mini">${EXAMS.filter(([k])=>!(k=='Sint'&&u.sopt=='pre')&&!(k=='Spre'&&u.sopt=='int')).map(([k,n,d])=>{const l=daysLeft(d);return `<tr><td>${esc(n)}</td><td class="mute">${d.slice(5)}</td><td><b>${l<0?'done':l==0?'today':l+' d'}</b></td></tr>`}).join('')}</table><p class="mute">Speaking option: ${so}</p>
+   ${P.subs.length?`<h3>Plan</h3>${P.subs.map(([k,v])=>`<div>${esc(SUB[k]||k)}: <b>${v.all}%</b> of plan · ${PST[v.status]||''}${v.catchUp?' · '+v.catchUp+' min to catch up':''}</div>`).join('')}`:''}</div>
+  <div><h3>Last ${op.length} openings (China time)</h3>${op.length?`<ol class="ops">${op.map(t=>`<li>${esc(new Date(t).toLocaleDateString('en-GB',{timeZone:'Asia/Shanghai',weekday:'short',day:'numeric',month:'short'}))} · <b>${hmS(t)}</b></li>`).join('')}</ol>`:'<p class="mute">No openings recorded.</p>'}
+   <p class="mute">Signed up ${dt(u.created)} · last saved ${u.savedAt?ago(u.savedAt):'—'}</p></div>
+ </div></td></tr>`}
 function csv(){
  const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
- const rows=[['Name','WeChat ID','Device','Signed up','Last seen','Opens','Study today (min)','Study 7 days (min)','Progress','Catch-up (min)','Most used']].concat(D.users.map(u=>{const P=prog(u);return[u.name,u.wechat,u.device,new Date(u.created).toISOString(),new Date(u.lastSeen).toISOString(),u.opens,P.today,P.wk,P.subs.map(([k,v])=>k+' '+(v.rate==null?'-':v.rate+'%')+' '+(PST[v.status]||'')).join('; '),P.catchUp,topUse(u.top)]}));
+ const rows=[['Name','WeChat ID','Device','Signed up','Last seen','Opens','Last opened (China time)','In app today (min)','In app 7 days (min)','In app total (min)','Next exam','Days left','Speaking option','Study today (min)','Study 7 days (min)','Progress','Catch-up (min)','Most used']].concat(D.users.map(u=>{const P=prog(u),T=appT(u),X=nextExam(u),o=(u.opensAt||[])[0];return[u.name,u.wechat,u.device,new Date(u.created).toISOString(),new Date(u.lastSeen).toISOString(),u.opens,o?dkS(o)+' '+hmS(o):'',Math.round(T.today/60),Math.round(T.wk/60),Math.round(T.total/60),X?X.n:'',X?X.left:'',u.sopt||'',P.today,P.wk,P.subs.map(([k,v])=>k+' '+(v.rate==null?'-':v.rate+'%')+' '+(PST[v.status]||'')).join('; '),P.catchUp,topUse(u.top)]}));
  const blob=new Blob(['﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='students-'+D.today+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }

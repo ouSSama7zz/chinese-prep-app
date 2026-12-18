@@ -150,6 +150,9 @@ returns json language sql security definer set search_path = '' as $$
     'daily', (select coalesce(json_agg(json_build_object('d', day, 'active', active, 'opens', opens, 'views', views) order by day), '[]') from daily),
     'sections', (select coalesce(json_object_agg(section, n), '{}') from (select section, count(*) as n from ed group by section) x),
     'subjects', (select coalesce(json_object_agg(subject, n), '{}') from (select subject, count(*) as n from ed group by subject) x),
+    'hours', (select coalesce(json_object_agg(h, n), '{}') from (
+               select extract(hour from (ev4.at at time zone 'Asia/Shanghai'))::int as h, count(*) as n
+               from app.events ev4 where ev4.ev = 'open' and ev4.at >= now() - make_interval(days => p_days) group by 1) x),
     'users', (select coalesce(json_agg(json_build_object(
                  'id', s.id, 'name', s.name, 'wechat', s.wechat, 'device', s.device,
                  'created', (extract(epoch from s.created_at) * 1000)::bigint,
@@ -157,6 +160,12 @@ returns json language sql security definer set search_path = '' as $$
                  'opens', s.opens,
                  'stats', (select p.data->>'w15-stats' from app.progress p where p.student_id = s.id),
                  'tday', (select p.data->>'w15-tday' from app.progress p where p.student_id = s.id),
+                 'app', (select p.data->>'w15-app' from app.progress p where p.student_id = s.id),
+                 'sopt', (select p.data->>'w15-sopt' from app.progress p where p.student_id = s.id),
+                 'savedAt', (select p.saved_at from app.progress p where p.student_id = s.id),
+                 'opensAt', (select coalesce(json_agg(t order by t desc), '[]') from (
+                              select (extract(epoch from ev3.at) * 1000)::bigint as t from app.events ev3
+                              where ev3.student_id = s.id and ev3.ev = 'open' order by ev3.at desc limit 20) o),
                  'top', (select ev2.subject || ':' || ev2.section from app.events ev2 where ev2.student_id = s.id
                          group by ev2.subject, ev2.section order by count(*) desc limit 1)
                ) order by s.last_seen desc), '[]') from app.students s),
