@@ -119,7 +119,7 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
   To update: crop the new QR screenshot to the code only (no member avatars) → wechat/group.png; check it scans (pip install zxing-cpp); set "until" in group.json. (No direct-join link — QR code only, on request.)
 - Brand: brand/ (logo.png, mark.png, mark-white.png = header mark (inlined in subj.css as data URI), icon-180/192/512.png full-bleed, favicon-32/64.png,
   icon-round-512.png, header-wide.jpg (computer header; the logo baked into the original artwork was painted out — the real logo is HTML),
-  header-phone.jpg (≤900px; from the owner's 'Footer' artwork)), manifest.webmanifest (home-screen app). Icons are added by a small block at the end of subj.js; gate shows brand/icon-192.png.
+  header-phone.jpg (≤900px header + footer background; owner's 'Footer' artwork), logo-white.png (footer)), manifest.webmanifest (home-screen app). Icons are added by a small block at the end of subj.js; gate shows brand/icon-192.png.
 - Pending ideas: possibly remove the textbook dialogues (promised to the supervisor); run the latest schema.sql (feedback + progress stats in admin).
 
 ## Secrets

@@ -640,3 +640,13 @@ header h1::before{content:'';display:inline-block;flex:none;width:1.05em;height:
 /* ---------- Brand: header artwork (computer: wide banner · phone/tablet: tall version with clouds at the bottom) ---------- */
 body>header{background:#c8161d url("brand/header-wide.jpg") center bottom/cover no-repeat}
 @media(max-width:900px){body>header{background-image:url("brand/header-phone.jpg");background-position:center bottom}}
+
+/* ---------- Brand: footer artwork (clouds at the bottom) ---------- */
+footer.credits{background:#a8111a url("brand/header-phone.jpg") center bottom/cover no-repeat;color:rgba(255,255,255,.88);border-top:0;margin-top:40px;padding:30px 16px 120px}
+footer.credits b{color:#fff}
+footer.credits .linkbtn,footer.credits a{color:#fff}
+footer.credits .ft-logo{display:block;margin:0 auto 14px;width:224px;max-width:70%;height:auto}
+@media(min-width:901px){footer.credits{padding:34px 16px 150px;background-size:100% auto}}
+@media(max-width:600px){footer.credits{padding-bottom:calc(140px + env(safe-area-inset-bottom))}}
+@media(max-width:900px){footer.credits{background:url("brand/header-phone.jpg") center bottom 58px/100% auto no-repeat,linear-gradient(to bottom,#c9151e calc(100% - 62px),#8f0f16 calc(100% - 62px))}}
+@media(max-width:900px) and (min-width:601px){footer.credits{background-position:center bottom,0 0;background-image:url("brand/header-phone.jpg"),linear-gradient(#c9151e,#c9151e)}}
