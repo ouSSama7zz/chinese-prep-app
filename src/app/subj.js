@@ -151,7 +151,7 @@ function renderMockS(){
   <p>Choose a topic: you get 60 s to prepare (an outline helps you), then up to 2½ minutes to talk. Scored 0–6 on length, words from your lessons, and covering the topic. ${mic}</p>
   ${B.PRES.length?'':`<div class="panel warn"><b>The 10 presentation topics are coming soon.</b> They will be added here as soon as the teacher gives them. Until then, practise <b>Part 6 · 成段表达</b> (one-minute talk) below — it trains the same skill.</div>`}
   <button class="linkbtn" id="chg">Change my exam option</button></div></section>
-  ${B.PRES.length?'':`<div class="row" style="margin:12px 0"><button class="btn" data-sp="6">Practise a one-minute talk (Part 6)</button></div>`}<div class="topics">${B.PRES.map((t,i)=>`<button class="topic" data-tp="${i}"><span class="tn">${i+1}</span><span><b class="zh">${esc(t[0])}</b><small>${esc(t[2])}</small></span>${pb[i]!=null?`<i>best ${pb[i]}/6</i>`:''}</button>`).join('')}</div>
+  ${B.PRES.length?'':`<div class="row" style="margin:12px 0"><button class="btn" data-sp="6">Practise a one-minute talk (Part 6)</button></div>`}${B.PRES.length?presHelp(B,pb):''}
   <details class="panel"><summary><b>More practice</b> — the 6 general speaking parts</summary>${generic}</details>`;
  }
  $('main').innerHTML=h+histHTML(hist);
@@ -160,6 +160,7 @@ function renderMockS(){
  if($('intx'))$('intx').onclick=()=>startSM('int',true);
  if($('slw'))$('slw').onchange=e=>{mkSet.slow=e.target.checked;sav()};
  $('main').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>startSM(9,false,+b.dataset.tp));
+ presBind();
  $('main').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>startSM(+b.dataset.sp,false));
 }
 function histHTML(hist){return hist.length?`<section class="panel"><h3>Your results</h3>${hist.slice().reverse().slice(0,8).map(x=>`<div class="hrow"><span>${esc(x.d)}</span><span>${esc(x.m)}</span><b>${Math.round(x.p)}%</b></div>`).join('')}</section>`:''}
@@ -186,7 +187,7 @@ async function renderSMQ(){
  $('rec').onclick=()=>{const b=$('rec');recBtn(b,$('heard'),(got,r)=>{clearInterval(iv);if(got==null){$('heard').innerHTML=`<span class="tip">${micNote(r)}</span>`;selfMark();return}doneItem(scoreS(it,got),got)},P.t);
   if(DICT){left=P.t;tick();clearInterval(iv);iv=setInterval(()=>{left--;tick();if(left<=0)clearInterval(iv)},1000)}};
 }
-function playModel(it){if(it.part==8||it.part==9){(async()=>{const tt=++tok;for(const x of it.lines){if(tt!==tok)return;await playEnd('s',x[0],VOICE);await wait(250)}})();return}if(it.part==6){(async()=>{const tt=++tok;for(const x of it.topic[3]){if(tt!==tok)return;await playEnd('s',x[0],VOICE);await wait(250)}})()}else play(it.kind,it.model[0],false)}
+function playModel(it){if(it.part==8||it.part==9){(async()=>{const tt=++tok;for(const x of it.lines){if(tt!==tok)return;await auPlay('s',x[0],VOICE);await wait(250)}})();return}if(it.part==6){(async()=>{const tt=++tok;for(const x of it.topic[3]){if(tt!==tok)return;await playEnd('s',x[0],VOICE);await wait(250)}})()}else play(it.kind,it.model[0],false)}
 function modelHTML(it){if(it.part==8||it.part==9)return `<div class="model"><b>${it.part==9?'Model presentation':'Model answer'}</b>${it.lines.map(x=>`<div class="zh">${esc(x[0])}</div><div class="sp">${esc(x[1])}</div><div class="se">${esc(x[2])}</div>`).join('')}<button class="btn sm alt" data-pm="1">▶ Listen</button></div>`;if(it.part==6)return `<div class="model"><b>Model talk</b>${it.topic[3].map(x=>`<div class="zh">${esc(x[0])}</div><div class="sp">${esc(x[1])}</div><div class="se">${esc(x[2])}</div>`).join('')}<button class="btn sm alt" data-pm="1">▶ Listen</button></div>`;
  return `<div class="model"><b>${it.part<=2?'Teacher reading':'Model answer'}</b><div class="zh big3">${esc(it.model[0])}</div><div class="sp">${esc(it.model[1])}</div><div class="se">${esc(it.model[2])}</div><button class="btn sm alt" data-pm="1">▶ Listen</button> <button class="btn sm alt" data-pm="2">Slow</button></div>`}
 function scoreS(it,got){
@@ -1219,3 +1220,25 @@ function auPlay(k,t,v,slow){return hasRec(k,t)?playEnd(k,t,v,slow):sayEnd(t,slow
 const _rpc=renderPlanClosed;renderPlanClosed=function(){_rpc();if(!LAOSHI)return;const sec=document.querySelector('.pclosed');if(!sec)return;
  const d=document.createElement('div');d.className='pc-hsk';d.innerHTML=`<h3>Keep going with My-Laoshi · HSK 1–4</h3><p>Library, plan, writing, dialogues, mock tests and weak areas for each HSK level.</p><div class="pc-next">${['H1','H2','H3','H4'].map(k=>`<button type="button" class="pc-sub" data-pcs="${k}"><span class="zh">${SUBJ_INFO[k].n}</span><b>${SUBJ_INFO[k].nw} words</b><small>HSK 3.0</small></button>`).join('')}</div>`;
  sec.insertBefore(d,sec.querySelector('.pc-rev'))};
+
+
+/* ================= Speaking · presentation: the teacher's 10 topics with preparation help ================= */
+function presHelp(B,pb){const G=B.PRESG||{},op=prog['#presOpen'];
+ const say=(t,l)=>`<button type="button" class="ib" data-psay="${esc(t)}" aria-label="Listen${l?' to '+esc(l):''}">▶</button>`;
+ const gen=G.structure?`<details class="panel pr-gen"><summary><b>How to prepare</b> <small>structure · linking words · steps · on the exam day</small></summary>
+  <h4>Structure of your talk (1–2 minutes)</h4><div class="pr-st">${G.structure.map(x=>`<div><b>${esc(x[0])}</b><span class="zh">${esc(x[1])}</span>${x[2]?`<span class="sp">${esc(x[2])}</span>`:''}<small>${esc(x[3])}</small></div>`).join('')}</div>
+  <h4>Linking words</h4><div class="pr-w">${G.links.map(w=>`<span class="pr-chip"><b class="zh">${esc(w[0])}</b> ${esc(w[1])} · ${esc(w[2])}</span>`).join('')}</div>
+  <h4>6 steps to prepare</h4><ol class="pr-ol">${G.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  <h4>On the exam day</h4><ul class="pr-ol">${G.day.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:'';
+ return gen+`<h3 class="pr-h">The 10 topics <small>— the presentation is in Chinese. Open a topic to prepare, then press 🎙 Practise.</small></h3><div class="pr-list">${B.PRES.map((t,i)=>{const X=t[5]||{};return `<details class="panel pr-t" data-pi="${i}"${op===i?' open':''}><summary><span class="tn">${i+1}</span><span class="pr-ti"><b class="zh">${esc(t[0])}</b><small>${esc(t[2])}${X.ls?' · '+esc(X.ls):''}</small></span>${pb[i]!=null?`<i class="pr-best">best ${pb[i]}/6</i>`:''}</summary>
+  <h4>What to say — the 5 points</h4><ol class="pr-ol pr-pts">${(X.ol||t[3].map(x=>[x,'',''])).map(o=>`<li><span class="zh">${esc(o[0])}</span> ${say(o[0])}${o[1]?`<span class="sp">${esc(o[1])}</span>`:''}${o[2]?`<small>${esc(o[2])}</small>`:''}</li>`).join('')}</ol>
+  ${X.w?`<h4>Key words</h4><div class="pr-w">${X.w.map(w=>`<button type="button" class="pr-chip" data-psay="${esc(w[0])}"><b class="zh">${esc(w[0])}</b> ${esc(w[1])} · ${esc(w[2])}</button>`).join('')}</div>`:''}
+  ${X.f?`<h4>Sentence patterns — fill in your own information</h4><div class="pr-f">${X.f.map(f=>`<div><span class="zh">${esc(f[0])}</span><span class="sp">${esc(f[1])}</span><small>${esc(f[2])}</small></div>`).join('')}</div>`:''}
+  <h4>Model talk <button type="button" class="btn sm alt" data-pall="${i}">▶ Listen to all</button></h4><div class="pr-m">${t[4].map(x=>`<div class="pr-l"><div><span class="zh">${esc(x[0])}</span><span class="sp">${esc(x[1])}</span><small>${esc(x[2])}</small></div>${say(x[0])}</div>`).join('')}</div>
+  ${X.tip?`<p class="tip pr-tip">💡 ${esc(X.tip)}</p>`:''}
+  <p class="tip">Make it yours: change the names, numbers, places and food to your real life. Keep the same sentence patterns.</p>
+  <div class="row"><button class="btn" data-tp="${i}">🎙 Practise this topic (scored)</button></div></details>`}).join('')}</div>`}
+function presBind(){const m=$('main');
+ m.querySelectorAll('[data-psay]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();++tok;auPlay('s',b.dataset.psay,VOICE)});
+ m.querySelectorAll('[data-pall]').forEach(b=>b.onclick=e=>{e.preventDefault();const t=SB.PRES[+b.dataset.pall];(async()=>{const tt=++tok;for(const x of t[4]){if(tt!==tok)return;await auPlay('s',x[0],VOICE);await wait(250)}})()});
+ m.querySelectorAll('.pr-t').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){prog['#presOpen']=+d.dataset.pi;save();m.querySelectorAll('.pr-t').forEach(o=>{if(o!==d)o.open=false})}}))}

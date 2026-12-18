@@ -108,8 +108,9 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
 - Audio for them is in `audio/` bundles indexed by `IDX` in data.json; new text has no recording
   unless audio is generated (the original pipeline in tools/audio used local TTS models, not included — 3.4 GB). Without a recording the app falls back to the device voice.
 - Copyright: the official textbooks are the main reference; do NOT add textbook scans/PDFs to this PUBLIC repo. The supervisor asked that the link not be posted in the official class group.
-- Pending ideas: Speaking presentation topics (waiting for the teacher's 10 topics: part-split sentences with hanzi + pinyin + English + audio);
-  possibly remove the textbook dialogues (promised to the supervisor); run the latest schema.sql (feedback + progress stats in admin).
+- Speaking presentation: the teacher's 10 topics + model talks, key words, sentence patterns and preparation tips are in data_S.json BANK.PRES / PRESG,
+  written by `python tools/data/speaking/pres_topics.py` (edit the topics there). Audio = device voice.
+- Pending ideas: possibly remove the textbook dialogues (promised to the supervisor); run the latest schema.sql (feedback + progress stats in admin).
 
 ## Secrets
 
