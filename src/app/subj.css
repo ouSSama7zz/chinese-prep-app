@@ -610,9 +610,14 @@ header h1 .h1zh{font-size:.6em;color:var(--mute);margin-left:6px;font-weight:600
 .pc-ownf[hidden]{display:none}
 
 /* ---------- WeChat group ---------- */
-#wxfab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));z-index:899;width:48px;height:48px;border-radius:50%;border:0;background:#07c160;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:inherit;line-height:1}
-#wxfab span{font-size:16px}#wxfab b{font-size:11px;font-weight:800;margin-top:1px}
-#wxfab.done{width:40px;height:40px;opacity:.85;right:max(22px,env(safe-area-inset-right))}
+#wxfab{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));z-index:899;width:56px;height:56px;border-radius:50%;border:0;padding:0;
+ background:linear-gradient(145deg,#2bd47a,#07a650);color:#fff;box-shadow:0 6px 18px rgba(7,166,80,.35),0 2px 6px rgba(0,0,0,.18);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+#wxfab:active{transform:scale(.94)}#wxfab:focus-visible{outline:3px solid #07a650;outline-offset:3px}
+#wxfab svg{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
+#wxfab .wx-dot{position:absolute;top:3px;right:3px;width:12px;height:12px;border-radius:50%;background:var(--gold,#f5b301);border:2px solid #fff;animation:wxp 2s ease-in-out infinite}
+#wxfab.done .wx-dot{display:none}
+@keyframes wxp{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){#wxfab .wx-dot{animation:none}}
 #wxfab[hidden]{display:none}
 html.nb-open #wxfab,html.xs-open #wxfab{display:none}
 .wx-body{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
@@ -622,8 +627,8 @@ html.nb-open #wxfab,html.xs-open #wxfab{display:none}
 .wx-btns .btn{text-decoration:none}
 .wx-end .btn:first-child{background:#07c160;border-color:#07c160;color:#fff}
 @media(max-width:600px){
- #wxfab{bottom:calc(128px + env(safe-area-inset-bottom));right:max(17px,env(safe-area-inset-right));width:44px;height:44px}
- #wxfab.done{width:38px;height:38px;right:max(20px,env(safe-area-inset-right))}
- #pbar.one{bottom:calc(180px + env(safe-area-inset-bottom))!important}
+ #wxfab{bottom:calc(130px + env(safe-area-inset-bottom));width:50px;height:50px}
+ #wxfab svg{width:30px;height:30px}
+ #pbar.one{bottom:calc(190px + env(safe-area-inset-bottom))!important}
 }
 .wx-btns .btn{display:inline-flex;align-items:center;justify-content:center}

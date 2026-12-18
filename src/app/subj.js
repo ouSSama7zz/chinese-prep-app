@@ -1375,7 +1375,7 @@ function wxOpen(auto){if(!WX)return;const st=wxState();
   if(a=='joined'){wxSet({j:Date.now()});try{window.__trk&&window.__trk('wechat')}catch(x){}xsClose();wxFab();if(typeof pcToast=='function')pcToast('Thank you — see you in the group! 👋')}
   if(a=='link')wxSet({t:Date.now()})})}
 function wxFab(){let f=$('wxfab');if(!WX){if(f)f.hidden=true;return}
- if(!f){f=document.createElement('button');f.id='wxfab';f.type='button';f.setAttribute('aria-label','WeChat group — QR code');f.innerHTML='<span aria-hidden="true">💬</span><b>群</b>';f.onclick=()=>wxOpen(false);document.body.appendChild(f)}
+ if(!f){f=document.createElement('button');f.id='wxfab';f.type='button';f.setAttribute('aria-label','WeChat group — QR code');f.title='WeChat group';f.innerHTML='<svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M5 7.5A4.5 4.5 0 0 1 9.5 3h13A4.5 4.5 0 0 1 27 7.5v9a4.5 4.5 0 0 1-4.5 4.5H15l-5.6 4.6c-.7.6-1.7.1-1.7-.8V21h0A3.7 3.7 0 0 1 5 17.3z" fill="#fff"/><circle cx="12.4" cy="10.3" r="2.3" fill="#07a650"/><path d="M8.3 17.2c.4-2.3 2.1-3.7 4.1-3.7s3.7 1.4 4.1 3.7" stroke="#07a650" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="20" cy="9.6" r="2" fill="#07a650" opacity=".75"/><path d="M17.6 13.9c.7-.6 1.5-.9 2.4-.9 1.8 0 3.3 1.3 3.6 3.4" stroke="#07a650" stroke-width="2" fill="none" stroke-linecap="round" opacity=".75"/></svg><i class="wx-dot" aria-hidden="true"></i>';f.onclick=()=>wxOpen(false);document.body.appendChild(f)}
  f.hidden=false;f.classList.toggle('done',!!wxState().j)}
 (async()=>{try{const c=await fetch('wechat/group.json',{cache:'no-store'}).then(r=>r.ok?r.json():null);
   if(!c||!c.qr)return;if(c.until&&new Date()>new Date(c.until+'T23:59:59'))return;WX=c;wxFab();
