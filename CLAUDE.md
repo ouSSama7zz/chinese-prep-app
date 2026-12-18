@@ -116,6 +116,7 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
 - WeChat group: put the group QR as `wechat/group.png` and `wechat/group.json` {"qr":"wechat/group.png","link":"<URL inside the QR>","until":"YYYY-MM-DD","name":"…"}
   (repo root; also upload both to the artifact). No file or past `until` = hidden. Green 群 button above the notebook + welcome card (until the student taps
   "I joined", max once a day, 3 times; state in synced `w15-wx`; "I joined" is counted as section `wechat` in admin). WeChat group QR codes expire after 7 days.
+  To update: crop the new QR screenshot to the code only (no member avatars) → wechat/group.png; decode the link (pip install zxing-cpp) → group.json; set "until".
 - Pending ideas: possibly remove the textbook dialogues (promised to the supervisor); run the latest schema.sql (feedback + progress stats in admin).
 
 ## Secrets
