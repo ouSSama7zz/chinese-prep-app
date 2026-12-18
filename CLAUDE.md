@@ -113,6 +113,9 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
   shown with the English + العربية switch. Audio = device voice.
   5-step coach (renderCoach/pcBind in subj.js; templates BUILD in pres_topics.py): listen & repeat → build my talk (slot choices, prog['#ptalk']) →
   memorize (fading text) → say it all (timer + speech score) → exam practice (startSM(9) scores against the student's own talk). Stars in prog['#pc'].
+- WeChat group: put the group QR as `wechat/group.png` and `wechat/group.json` {"qr":"wechat/group.png","link":"<URL inside the QR>","until":"YYYY-MM-DD","name":"…"}
+  (repo root; also upload both to the artifact). No file or past `until` = hidden. Green 群 button above the notebook + welcome card (until the student taps
+  "I joined", max once a day, 3 times; state in synced `w15-wx`; "I joined" is counted as section `wechat` in admin). WeChat group QR codes expire after 7 days.
 - Pending ideas: possibly remove the textbook dialogues (promised to the supervisor); run the latest schema.sql (feedback + progress stats in admin).
 
 ## Secrets

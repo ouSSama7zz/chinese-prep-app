@@ -1,7 +1,7 @@
 // POST /api/track  {token, ev:'open'|'view', v:<section>, s:<subject>}  ->  204  (401 = log in again)
 const { rpc, tokenHash, body, send, route } = require('../lib/db');
 
-const VIEWS = ['plan', 'lib', 'write', 'quiz', 'speak', 'dlg', 'mock', 'weak', 'cal'];
+const VIEWS = ['plan', 'lib', 'write', 'quiz', 'speak', 'dlg', 'mock', 'weak', 'cal', 'wechat'];
 const SUBJ = ['L', 'S', 'R', 'C', 'H1', 'H2', 'H3', 'H4'];
 
 module.exports = route(['POST'], async (req, res) => {

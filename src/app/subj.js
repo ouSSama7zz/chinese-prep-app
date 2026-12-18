@@ -1355,3 +1355,30 @@ function pcBind(){const m=$('main'),i=PC.i,T=SB.PRES[i],q=s=>m.querySelector(s);
     REC.start();clock(true);rb2.textContent='■ Stop';rb2.classList.add('rec');setTimeout(()=>{if(REC&&REC.state=='recording')REC.stop()},180000)}catch(e){q('#pc-res').innerHTML='<p class="tip">The microphone is not allowed. Use ⏱ and say it aloud.</p>'}};
   const tb=q('#pc-t4');if(tb)tb.onclick=()=>{if(tb.dataset.on){const sec=clock(false);delete tb.dataset.on;tb.textContent='⏱ Start again';q('#pc-res').innerHTML=`<p>${esc(tnote(sec))}</p>`;if(sec>=45){pcStar(i,4)}}else{tb.dataset.on=1;tb.textContent='■ Stop';clock(true)}}}
  if(PC.s==5){const b=q('[data-tp5]');if(b)b.onclick=()=>startSM(9,false,i)}}
+
+/* ================= WeChat group: floating button above the notebook + a one-time welcome card =================
+   Turned on by the file wechat/group.json: {"qr":"wechat/group.png","link":"","until":"YYYY-MM-DD","name":"…"}.
+   No file (or past "until") = the feature stays hidden. Group QR codes from WeChat expire after 7 days: replace the image and "until". */
+var WX=null;
+function wxState(){try{return JSON.parse(localStorage.getItem('w15-wx')||'{}')}catch(e){return {}}}
+function wxSet(o){try{localStorage.setItem('w15-wx',JSON.stringify(Object.assign(wxState(),o)))}catch(e){}}
+const inWeChat=/MicroMessenger/i.test(navigator.userAgent||'');
+function wxOpen(auto){if(!WX)return;const st=wxState();
+ xsOpen('wx',`${xsHead('💬','Join our WeChat group')}
+ <div class="wx-body"><p>${auto?'Welcome! ':''}Join the class group for <b>${esc(WX.name||'My-Laoshi / 中文 Exam prep')}</b>: news about the app, exam tips, and help from classmates.</p>
+ <img class="wx-qr" src="${esc(WX.qr)}" alt="QR code of the WeChat group" width="240" height="240">
+ <ol class="wx-how">${inWeChat?'<li><b>Press and hold</b> the QR code → <span class="zh">识别图中二维码</span> (Identify QR code) → <b>Join</b>.</li>':'<li>Open <b>WeChat → ＋ → Scan</b> and scan this code (or show it on another phone).</li><li>On this phone: take a screenshot, then WeChat → Scan → <b>Album</b> (picture icon) → choose the screenshot.</li>'}</ol>
+ <div class="row wx-btns">${WX.link?`<a class="btn" href="${esc(WX.link)}" target="_blank" rel="noopener" data-wx="link">Open in WeChat</a>`:''}<a class="btn alt" href="${esc(WX.qr)}" download="wechat-group-qr.png" data-wx="save">Save the QR image</a></div>
+ ${WX.until?`<p class="tip">This QR code works until ${esc(new Date(WX.until+'T23:59:00').toLocaleDateString(undefined,{day:'numeric',month:'long'}))}.</p>`:''}
+ <div class="row wx-end"><button type="button" class="btn" data-wx="joined">${st.j?'✓ I am in the group':'✓ I joined the group'}</button><button type="button" class="btn alt" data-xs="close">${auto?'Later':'Close'}</button></div></div>`,
+ e=>{const b=e.target.closest('[data-wx]');if(!b)return;const a=b.dataset.wx;
+  if(a=='joined'){wxSet({j:Date.now()});try{window.__trk&&window.__trk('wechat')}catch(x){}xsClose();wxFab();if(typeof pcToast=='function')pcToast('Thank you — see you in the group! 👋')}
+  if(a=='link')wxSet({t:Date.now()})})}
+function wxFab(){let f=$('wxfab');if(!WX){if(f)f.hidden=true;return}
+ if(!f){f=document.createElement('button');f.id='wxfab';f.type='button';f.setAttribute('aria-label','WeChat group — QR code');f.innerHTML='<span aria-hidden="true">💬</span><b>群</b>';f.onclick=()=>wxOpen(false);document.body.appendChild(f)}
+ f.hidden=false;f.classList.toggle('done',!!wxState().j)}
+(async()=>{try{const c=await fetch('wechat/group.json',{cache:'no-store'}).then(r=>r.ok?r.json():null);
+  if(!c||!c.qr)return;if(c.until&&new Date()>new Date(c.until+'T23:59:59'))return;WX=c;wxFab();
+  const st=wxState(),today=new Date().toDateString();
+  /* the welcome card: until the student says they joined — at most once a day, 3 times in total */
+  if(!st.j&&(st.n||0)<3&&st.d!==today)setTimeout(()=>{if($('xs')&&!$('xs').hidden)return;const s2=wxState();wxSet({n:(s2.n||0)+1,d:today});wxOpen(true)},1800)}catch(e){}})();
