@@ -688,3 +688,9 @@ footer.credits .ft-logo{display:block;margin:0 auto 14px;width:224px;max-width:7
 .me-sw.light{background:#fff}.me-sw.dark{background:#141011}.me-sw.auto{background:linear-gradient(135deg,#fff 50%,#141011 50%)}
 .hme{margin-right:-2px}
 @media(max-width:600px){.me-stats{grid-template-columns:1fr 1fr}.me-two{grid-template-columns:1fr}.me-av{width:52px;height:52px;font-size:1.5rem}.me-chart{gap:3px;height:130px}.me-col small{font-size:.6rem}}
+.nbkeep{margin:4px 0 0;font-size:.8rem;color:var(--mute)}.nbkeep .linkbtn{font-size:inherit}
+.me-day{margin:16px 0 6px;font-size:.9rem;color:var(--red)}
+.me-note{cursor:default}.me-nt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.me-note p{margin:2px 0 0;font-size:.92rem;color:var(--ink);white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.me-note.open p{display:block;-webkit-line-clamp:unset}
+.me-na{display:flex;gap:14px;margin-top:6px;font-size:.85rem}.me-na .linkbtn{font-size:inherit}

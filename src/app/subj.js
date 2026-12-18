@@ -577,8 +577,10 @@ function nbOpen(){
   <div class="nbcand" id="nbcand" aria-live="polite"></div>
   <textarea id="nbta" spellcheck="false" autocapitalize="off" placeholder="Write your notes for this part…&#10;Type pinyin with tones (nǐ hǎo or ni3 hao3) to get Hanzi."></textarea>
   <div class="nbfoot"><label class="nbauto"><input type="checkbox" id="nbautoc"${nbAuto?' checked':''}> Pinyin → Hanzi</label><span id="nbsaved" class="nbsaved" role="status"></span></div>
+  <p class="nbkeep">Fresh page each visit — your notes are kept in <button type="button" class="linkbtn" id="nbtome">Dashboard → My notes</button>, sorted by date.</p>
   <div class="nbbtns"><button type="button" class="btn sm" id="nbsave1">Save this note (.txt)</button><button type="button" class="btn sm alt" id="nbsaveall">Save all notes</button><button type="button" class="btn sm alt" id="nbcopy">Copy</button></div>`;
   document.body.appendChild(p);
+  $('nbtome').onclick=()=>{nbClose();const b=document.querySelector('nav [data-v="me"]');if(b)b.click()};
   const ta=$('nbta');
   ta.addEventListener('input',()=>{if(nbAuto&&NBD)nbAutoSpace(ta);nbChanged();nbCandBar()});
   ['click','keyup','select'].forEach(ev=>ta.addEventListener(ev,()=>{if(ev!='keyup'||1)nbCandBar()}));
@@ -1407,7 +1409,7 @@ async function renderMe(){const t0=tok;
  let streak=0;for(let i=0;;i++){const v=APPT[dkey(new Date(Date.now()-i*864e5))]||0;if(v>=60)streak++;else if(i>0||v>=60)break;else continue;if(i>400)break}
  const bySub={},byAct={};Object.entries(TIME).forEach(([k,v])=>{const [sb,ac]=k.split(':');bySub[sb]=(bySub[sb]||0)+v;const a={lib:'Library',write:'Writing',review:'Writing',quiz:'Quizzes',lc:'Lesson checks',mock:'Mock exams',dlg:'Dialogues',speak:'Speaking',plan:'Plan',track:'Tracker'}[ac]||'Other';byAct[a]=(byAct[a]||0)+v});
  const studyTot=Object.values(bySub).reduce((a,b)=>a+b,0)||1;
- const notes=Object.entries(nbAll()).sort((a,b)=>(b[1].u||0)-(a[1].u||0));
+ 
  const subs=LAOSHI?['H1','H2','H3','H4','L','S','C','R']:['L','S','C','R'];
  const th=themeGet(),init=(name||'?').trim().charAt(0).toUpperCase();
  const bar=(lab,v,max,extra)=>`<div class="me-bar"><span>${lab}</span><div><i style="width:${Math.max(2,Math.round(v/max*100))}%"></i></div><b>${extra}</b></div>`;
@@ -1425,8 +1427,7 @@ async function renderMe(){const t0=tok;
 
  <section class="panel"><h3>Tracker · all subjects</h3><div class="me-subs" id="me-subs">${subs.map(k=>`<div class="me-sub" data-k="${k}"><p class="zh">${SUBJ_INFO[k].n}</p><small>${HS(k)?'HSK 3.0':SUBJ_INFO[k].e}</small><div class="me-ld">…</div></div>`).join('')}</div></section>
 
- <section class="panel"><div class="me-nh"><h3>My notes (${notes.length})</h3><div class="row"><button type="button" class="btn sm" data-me="nb">Open notebook</button>${notes.length?'<button type="button" class="btn alt sm" data-me="nbdl">Download all (.txt)</button>':''}</div></div>
-  ${notes.length?`<div class="me-notes">${notes.slice(0,8).map(([c,n])=>`<button type="button" class="me-note" data-nb="${esc(c)}"><b>${esc(n.l||c)}</b><span>${esc((n.t||'').slice(0,140))}${(n.t||'').length>140?'…':''}</span><small>${meAgo(n.u)}</small></button>`).join('')}</div>${notes.length>8?`<p class="tip">+ ${notes.length-8} more in the notebook.</p>`:''}`:'<p class="tip">No notes yet. Tap the red notebook button on any page to write notes for that part.</p>'}</section>
+ <section class="panel" id="me-notes"></section>
 
  <section class="panel"><h3>Appearance</h3><div class="me-theme" role="group" aria-label="Theme">${[['auto','Auto','Follows your phone'],['light','Light','Always light'],['dark','Dark','Easier at night']].map(([v,l,d])=>`<button type="button" data-theme-set="${v}" aria-pressed="${th==v}"><span class="me-sw ${v}"></span><b>${l}</b><small>${d}</small></button>`).join('')}</div>
   <p class="tip">Sound, Arabic meanings, pinyin and writing repetitions are in <button type="button" class="linkbtn" data-me="settings">Settings</button>.</p></section>
@@ -1435,10 +1436,8 @@ async function renderMe(){const t0=tok;
  m.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{themeSet(b.dataset.themeSet);m.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  m.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{const a=b.dataset.me;
   if(a=='settings')openSettings();
-  if(a=='logout'){const lo=document.querySelector('footer .who .linkbtn, footer .who button');if(lo)lo.click()}
-  if(a=='nb')nbOpen();
-  if(a=='nbdl'){const txt=notes.map(([c,n])=>`== ${n.l||c} ==\n${new Date(n.u||0).toLocaleString()}\n\n${n.t||''}\n`).join('\n');const u=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download='my-notes.txt';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},1000)}});
- m.querySelectorAll('[data-nb]').forEach(b=>b.onclick=()=>{nbOpen();const n=nbAll()[b.dataset.nb]||{};nbSwitch(b.dataset.nb,n.l)});
+  if(a=='logout'){const lo=document.querySelector('footer .who .linkbtn, footer .who button');if(lo)lo.click()}});
+ meNotes();
  // tracker per subject (loads each subject's word list)
  const stats=(()=>{try{return JSON.parse(localStorage.getItem('w15-stats')||'{}')}catch(e){return {}}})();
  for(const k of subs){const D=await meData(k);if(t0!==tok||view!='me')return;const el=m.querySelector(`.me-sub[data-k="${k}"] .me-ld`);if(!el)continue;
@@ -1448,3 +1447,33 @@ async function renderMe(){const t0=tok;
   el.innerHTML=`${bar('Memorized',mem,N||1,mem+'/'+N)}${bar('Written',wr,N||1,wr+'/'+N)}<div class="me-mini">${pl!=null?`<span>Plan <b>${pl}%</b></span>`:''}${best!=null?`<span>Best mock <b>${best}%</b></span>`:''}<button type="button" class="linkbtn" data-open="${k}">Open ›</button></div>`;
   el.querySelector('[data-open]').onclick=()=>{setSubj(k);setTimeout(()=>{const b=document.querySelector('nav [data-v="track"]');if(b)b.click()},400)}}
 }
+
+
+/* ================= Notes archive: the notebook starts empty on every visit; old notes are kept here, by date ================= */
+const NBA='w15-notes-arch';
+function nbArch(){try{return JSON.parse(localStorage.getItem(NBA))||[]}catch(e){return []}}
+function nbArchSave(a){try{localStorage.setItem(NBA,JSON.stringify(a.slice(-600)))}catch(e){}}
+(function nbRollover(){/* runs when the app opens: move last visit's notes into the archive, then clear the notebook */
+ const cur=nbAll(),A=nbArch(),ids=new Set(A.map(x=>x.id));let moved=0;
+ Object.entries(cur).forEach(([c,n])=>{if(!n||!(n.t||'').trim())return;const id=c+'@'+(n.u||0);if(!ids.has(id)){A.push({id,c,l:n.l||c,t:n.t,u:n.u||Date.now()});moved++}});
+ if(moved)nbArchSave(A);try{localStorage.setItem('w15-notes','{}')}catch(e){}
+ try{nbFab()}catch(e){}})();
+function meNoteList(){const out=nbArch().map(x=>Object.assign({k:'a'},x));Object.entries(nbAll()).forEach(([c,n])=>{if(n&&(n.t||'').trim())out.push({k:'d',id:c,c,l:n.l||c,t:n.t,u:n.u||Date.now()})});return out.sort((a,b)=>(b.u||0)-(a.u||0))}
+let ME_NMAX=20;
+function meNotes(){const box=$('me-notes');if(!box)return;const L=meNoteList(),today=new Date().toDateString(),yest=new Date(Date.now()-864e5).toDateString();
+ const day=u=>{const d=new Date(u),s=d.toDateString();return s==today?'Today':s==yest?'Yesterday':d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})};
+ let last='',html='';L.slice(0,ME_NMAX).forEach((n,i)=>{const d=day(n.u);if(d!==last){html+=`${last?'</div>':''}<h4 class="me-day">${d}</h4><div class="me-notes">`;last=d}
+  html+=`<article class="me-note" data-i="${i}"><div class="me-nt"><b>${esc(n.l)}</b><small>${new Date(n.u).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}${n.k=='d'?' · this visit':''}</small></div><p class="zh">${esc(n.t)}</p>
+  <div class="me-na"><button type="button" class="linkbtn" data-na="more">Show all</button><button type="button" class="linkbtn" data-na="copy">Copy</button><button type="button" class="linkbtn" data-na="del">Delete</button></div></article>`});
+ if(last)html+='</div>';
+ box.innerHTML=`<div class="me-nh"><h3>My notes (${L.length})</h3><div class="row"><button type="button" class="btn sm" data-mn="nb">✎ New note</button>${L.length?'<button type="button" class="btn alt sm" data-mn="dl">Download all (.txt)</button>':''}</div></div>
+ <p class="tip">The notebook starts empty each time you open the app. Everything you wrote is kept here, newest first.</p>
+ ${L.length?html+(L.length>ME_NMAX?`<div class="row"><button type="button" class="btn alt sm" data-mn="more">Show older notes (${L.length-ME_NMAX})</button></div>`:''):'<p class="tip">No notes yet. Tap the red notebook button on any page to write notes for that part.</p>'}`;
+ box.querySelectorAll('[data-mn]').forEach(b=>b.onclick=()=>{const a=b.dataset.mn;if(a=='nb')nbOpen();if(a=='more'){ME_NMAX+=30;meNotes()}
+  if(a=='dl'){const txt=L.map(n=>`== ${n.l} ==\n${new Date(n.u).toLocaleString()}\n\n${n.t}\n`).join('\n');const u=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download='my-notes.txt';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},1000)}});
+ box.querySelectorAll('.me-note').forEach(el=>{const n=L[+el.dataset.i];
+  el.querySelectorAll('[data-na]').forEach(b=>b.onclick=()=>{const a=b.dataset.na;
+   if(a=='more'){el.classList.toggle('open');b.textContent=el.classList.contains('open')?'Show less':'Show all'}
+   if(a=='copy'){try{navigator.clipboard.writeText(n.t).then(()=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',1500)})}catch(e){}}
+   if(a=='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Delete'}},3000);return}
+    if(n.k=='a')nbArchSave(nbArch().filter(x=>x.id!==n.id));else nbPut(n.c,'','');nbFab();meNotes()}})})}
