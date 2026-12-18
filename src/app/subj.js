@@ -1224,21 +1224,22 @@ const _rpc=renderPlanClosed;renderPlanClosed=function(){_rpc();if(!LAOSHI)return
 
 /* ================= Speaking · presentation: the teacher's 10 topics with preparation help ================= */
 function presHelp(B,pb){const G=B.PRESG||{},op=prog['#presOpen'];
- const say=(t,l)=>`<button type="button" class="ib" data-psay="${esc(t)}" aria-label="Listen${l?' to '+esc(l):''}">▶</button>`;
+ const AR_=B.PRESAR||{},A=e=>{const a=ARON&&AR_[e];return a?`<small class="pr-ar" dir="rtl" lang="ar">${esc(a)}</small>`:''};const say=(t,l)=>`<button type="button" class="ib" data-psay="${esc(t)}" aria-label="Listen${l?' to '+esc(l):''}">▶</button>`;
  const gen=G.structure?`<details class="panel pr-gen"><summary><b>How to prepare</b> <small>structure · linking words · steps · on the exam day</small></summary>
-  <h4>Structure of your talk (1–2 minutes)</h4><div class="pr-st">${G.structure.map(x=>`<div><b>${esc(x[0])}</b><span class="zh">${esc(x[1])}</span>${x[2]?`<span class="sp">${esc(x[2])}</span>`:''}<small>${esc(x[3])}</small></div>`).join('')}</div>
-  <h4>Linking words</h4><div class="pr-w">${G.links.map(w=>`<span class="pr-chip"><b class="zh">${esc(w[0])}</b> ${esc(w[1])} · ${esc(w[2])}</span>`).join('')}</div>
-  <h4>6 steps to prepare</h4><ol class="pr-ol">${G.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
-  <h4>On the exam day</h4><ul class="pr-ol">${G.day.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:'';
- return gen+`<h3 class="pr-h">The 10 topics <small>— the presentation is in Chinese. Open a topic to prepare, then press 🎙 Practise.</small></h3><div class="pr-list">${B.PRES.map((t,i)=>{const X=t[5]||{};return `<details class="panel pr-t" data-pi="${i}"${op===i?' open':''}><summary><span class="tn">${i+1}</span><span class="pr-ti"><b class="zh">${esc(t[0])}</b><small>${esc(t[2])}${X.ls?' · '+esc(X.ls):''}</small></span>${pb[i]!=null?`<i class="pr-best">best ${pb[i]}/6</i>`:''}</summary>
-  <h4>What to say — the 5 points</h4><ol class="pr-ol pr-pts">${(X.ol||t[3].map(x=>[x,'',''])).map(o=>`<li><span class="zh">${esc(o[0])}</span> ${say(o[0])}${o[1]?`<span class="sp">${esc(o[1])}</span>`:''}${o[2]?`<small>${esc(o[2])}</small>`:''}</li>`).join('')}</ol>
-  ${X.w?`<h4>Key words</h4><div class="pr-w">${X.w.map(w=>`<button type="button" class="pr-chip" data-psay="${esc(w[0])}"><b class="zh">${esc(w[0])}</b> ${esc(w[1])} · ${esc(w[2])}</button>`).join('')}</div>`:''}
-  ${X.f?`<h4>Sentence patterns — fill in your own information</h4><div class="pr-f">${X.f.map(f=>`<div><span class="zh">${esc(f[0])}</span><span class="sp">${esc(f[1])}</span><small>${esc(f[2])}</small></div>`).join('')}</div>`:''}
-  <h4>Model talk <button type="button" class="btn sm alt" data-pall="${i}">▶ Listen to all</button></h4><div class="pr-m">${t[4].map(x=>`<div class="pr-l"><div><span class="zh">${esc(x[0])}</span><span class="sp">${esc(x[1])}</span><small>${esc(x[2])}</small></div>${say(x[0])}</div>`).join('')}</div>
-  ${X.tip?`<p class="tip pr-tip">💡 ${esc(X.tip)}</p>`:''}
-  <p class="tip">Make it yours: change the names, numbers, places and food to your real life. Keep the same sentence patterns.</p>
+  <h4>Structure of your talk (1–2 minutes)</h4><div class="pr-st">${G.structure.map(x=>`<div><b>${esc(x[0])}</b><span class="zh">${esc(x[1])}</span>${x[2]?`<span class="sp">${esc(x[2])}</span>`:''}<small>${esc(x[3])}</small>${A(x[0])}${A(x[3])}</div>`).join('')}</div>
+  <h4>Linking words</h4><div class="pr-w">${G.links.map(w=>`<span class="pr-chip"><b class="zh">${esc(w[0])}</b> ${esc(w[1])} · ${esc(w[2])}${A(w[2])}</span>`).join('')}</div>
+  <h4>6 steps to prepare</h4><ol class="pr-ol">${G.steps.map(x=>`<li>${esc(x)}${A(x)}</li>`).join('')}</ol>
+  <h4>On the exam day</h4><ul class="pr-ol">${G.day.map(x=>`<li>${esc(x)}${A(x)}</li>`).join('')}</ul></details>`:'';
+ return gen+`<h3 class="pr-h">The 10 topics <small>— the presentation is in Chinese. Open a topic to prepare, then press 🎙 Practise.</small></h3><div class="pr-trans" role="group" aria-label="Translation"><span>Translation</span><button type="button" data-prar="0" aria-pressed="${!ARON}">English</button><button type="button" data-prar="1" aria-pressed="${!!ARON}">English + العربية</button></div><div class="pr-list">${B.PRES.map((t,i)=>{const X=t[5]||{};return `<details class="panel pr-t" data-pi="${i}"${op===i?' open':''}><summary><span class="tn">${i+1}</span><span class="pr-ti"><b class="zh">${esc(t[0])}</b><small>${esc(t[2])}${X.ls?' · '+esc(X.ls):''}</small>${A(t[2])}</span>${pb[i]!=null?`<i class="pr-best">best ${pb[i]}/6</i>`:''}</summary>
+  <h4>What to say — the 5 points</h4><ol class="pr-ol pr-pts">${(X.ol||t[3].map(x=>[x,'',''])).map(o=>`<li><span class="zh">${esc(o[0])}</span> ${say(o[0])}${o[1]?`<span class="sp">${esc(o[1])}</span>`:''}${o[2]?`<small>${esc(o[2])}</small>`:''}${A(o[2])}</li>`).join('')}</ol>
+  ${X.w?`<h4>Key words</h4><div class="pr-w">${X.w.map(w=>`<button type="button" class="pr-chip" data-psay="${esc(w[0])}"><b class="zh">${esc(w[0])}</b> ${esc(w[1])} · ${esc(w[2])}${A(w[2])}</button>`).join('')}</div>`:''}
+  ${X.f?`<h4>Sentence patterns — fill in your own information</h4><div class="pr-f">${X.f.map(f=>`<div><span class="zh">${esc(f[0])}</span><span class="sp">${esc(f[1])}</span><small>${esc(f[2])}</small>${A(f[2])}</div>`).join('')}</div>`:''}
+  <h4>Model talk <button type="button" class="btn sm alt" data-pall="${i}">▶ Listen to all</button></h4><div class="pr-m">${t[4].map(x=>`<div class="pr-l"><div><span class="zh">${esc(x[0])}</span><span class="sp">${esc(x[1])}</span><small>${esc(x[2])}</small>${A(x[2])}</div>${say(x[0])}</div>`).join('')}</div>
+  ${X.tip?`<p class="tip pr-tip">💡 ${esc(X.tip)}${A(X.tip)}</p>`:''}
+  <p class="tip">Make it yours: change the names, numbers, places and food to your real life. Keep the same sentence patterns.${ARON?'<small class="pr-ar" dir="rtl" lang="ar">اجعله خاصًّا بك: غيّر الأسماء والأرقام والأماكن والطعام حسب حياتك الحقيقية، واحتفظ بنفس أنماط الجمل.</small>':''}</p>
   <div class="row"><button class="btn" data-tp="${i}">🎙 Practise this topic (scored)</button></div></details>`}).join('')}</div>`}
 function presBind(){const m=$('main');
+ m.querySelectorAll('[data-prar]').forEach(b=>b.onclick=()=>setAr(b.dataset.prar=='1'));
  m.querySelectorAll('[data-psay]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();++tok;auPlay('s',b.dataset.psay,VOICE)});
  m.querySelectorAll('[data-pall]').forEach(b=>b.onclick=e=>{e.preventDefault();const t=SB.PRES[+b.dataset.pall];(async()=>{const tt=++tok;for(const x of t[4]){if(tt!==tok)return;await auPlay('s',x[0],VOICE);await wait(250)}})()});
  m.querySelectorAll('.pr-t').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){prog['#presOpen']=+d.dataset.pi;save();m.querySelectorAll('.pr-t').forEach(o=>{if(o!==d)o.open=false})}}))}

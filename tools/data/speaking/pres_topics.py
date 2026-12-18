@@ -219,5 +219,9 @@ if __name__ == '__main__':
     p = os.path.join(ROOT, 'src', 'data', 'data_S.json')
     D = json.load(open(p, encoding='utf-8'))
     D['BANK']['PRES'] = T; D['BANK']['PRESG'] = GEN
+    H = os.path.dirname(os.path.abspath(__file__))
+    en = open(f'{H}/pres_en.txt', encoding='utf-8').read().split('\n'); ar = open(f'{H}/pres_ar.txt', encoding='utf-8').read().strip().split('\n')
+    assert len(en) == len(ar), (len(en), len(ar))
+    D['BANK']['PRESAR'] = dict(zip(en, ar))  # English → Arabic for the presentation section
     json.dump(D, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(len(T), 'topics written to data_S.json')
