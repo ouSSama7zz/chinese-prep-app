@@ -117,6 +117,8 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
   (repo root; also upload both to the artifact). No file or past `until` = hidden. Green 群 button above the notebook + welcome card (until the student taps
   "I joined", max once a day, 3 times; state in synced `w15-wx`; "I joined" is counted as section `wechat` in admin). WeChat group QR codes expire after 7 days.
   To update: crop the new QR screenshot to the code only (no member avatars) → wechat/group.png; check it scans (pip install zxing-cpp); set "until" in group.json. (No direct-join link — QR code only, on request.)
+- Brand: brand/ (logo.png, mark.png, mark-white.png = header mark (inlined in subj.css as data URI), icon-180/192/512.png full-bleed, favicon-32/64.png,
+  icon-round-512.png), manifest.webmanifest (home-screen app). Icons are added by a small block at the end of subj.js; gate shows brand/icon-192.png.
 - Pending ideas: possibly remove the textbook dialogues (promised to the supervisor); run the latest schema.sql (feedback + progress stats in admin).
 
 ## Secrets

@@ -3,7 +3,7 @@ html.gated,html.gated body{overflow:hidden}
 .gate-page{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:max(28px,env(safe-area-inset-top)) 16px 24px;background:linear-gradient(180deg,var(--red) 0,var(--red) 190px,var(--bg) 190px)}
 .gate-brand{display:flex;align-items:center;gap:12px;color:#fff;width:100%;max-width:420px;margin-bottom:22px}
 .gate-brand b{display:block;font-size:1.35rem;line-height:1.2}.gate-brand small{opacity:.85;font-size:.8rem}
-.gate-logo{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--red);display:grid;place-items:center;font-size:1.6rem;font-weight:700;flex:none}
+.gate-logo{width:56px;height:56px;border-radius:14px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 4px 12px rgba(0,0,0,.2);object-fit:cover}
 .gate-card{background:var(--card);color:var(--ink);border-radius:18px;max-width:420px;width:100%;padding:20px 20px 18px;box-shadow:0 12px 40px rgba(0,0,0,.18);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
 .gate-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--tint);border-radius:12px;padding:4px;gap:4px;margin-bottom:4px}
 .gate-tabs button{border:0;background:none;border-radius:9px;min-height:40px;font:inherit;font-weight:700;color:var(--mute);cursor:pointer}
