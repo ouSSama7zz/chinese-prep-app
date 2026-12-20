@@ -29,7 +29,7 @@ const MKEY=()=>SUBJ=='L'?'#mock':'#mock'+SUBJ;
 const daysTo=d=>d?Math.round((d-today0())/864e5):null;
 function subjKeys(){return LAOSHI?['H1','H2','H3','H4',...(SHOWEX||!HS(SUBJ)?['L','S','C','R']:[])]:['L','S','C','R']}
 function subjBar(){SUBJ_INFO.S.d=sDate();
- $('subj').innerHTML=subjKeys().map(k=>{const s=SUBJ_INFO[k],n=daysTo(s.d);return `<button data-s="${k}" aria-pressed="${SUBJ==k}"${HS(k)?' class="hsk"':''}><span class="zh">${s.n}</span> <span class="en">${HS(k)?'Level '+s.hl:s.e}</span><small>${HS(k)?s.nw+' words':s.d?(n>0?n+' days':n==0?'today':'done'):'date TBA'}</small></button>`}).join('')+(LAOSHI&&HS(SUBJ)?`<button type="button" class="exbtn" data-ex="1" aria-pressed="${SHOWEX}"><span class="en">${SHOWEX?'Hide class exams':'Class exams'}</span><small>Dec 2026</small></button>`:'');
+ $('subj').innerHTML=subjKeys().map(k=>{const s=SUBJ_INFO[k],n=daysTo(s.d);return `<button data-s="${k}" aria-pressed="${SUBJ==k}"${HS(k)?' class="hsk"':''}><span class="zh">${s.n}</span> <span class="en">${HS(k)?'Level '+s.hl:s.e}</span><small>${HS(k)?s.nw+' words':s.d?(n==1?'tomorrow':n>0?n+' days':n==0?'today':'done'):'date TBA'}</small></button>`}).join('')+(LAOSHI&&HS(SUBJ)?`<button type="button" class="exbtn" data-ex="1" aria-pressed="${SHOWEX}"><span class="en">${SHOWEX?'Hide class exams':'Class exams'}</span><small>Dec 2026</small></button>`:'');
  const I=SUBJ_INFO[SUBJ];
  if(HS(SUBJ)){document.querySelector('header h1').innerHTML=`<span class="zh">${I.n}</span>My-Laoshi <span class="h1zh zh">我的老师</span>`;document.querySelector('header .sub').textContent=I.lt}
  else{document.querySelector('header h1').innerHTML=`<span class="zh">${I.n}</span>${I.e} exam prep`;
@@ -135,7 +135,7 @@ function renderMockS(){
  let h='';
  if(!SOPT){
   h=`<section class="hero"><div><p class="eyebrow">Speaking exam · choose your option</p><h2>Interview or presentation?</h2><p>Your teacher lets each student choose one option. Pick yours and the mock exam, plan and countdown will follow it. You can change it any time.</p></div></section>
-  <div class="optgrid">${['int','pre'].map(k=>{const o=SOPT_INFO[k],n=daysTo(o.d);return `<article class="optcard"><p class="eyebrow">${o.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${n>0?n+' days':n==0?'today':'done'}</p><h3><span class="zh">${o.n}</span> ${o.e}</h3><p>${k=='int'?'The teacher asks you <b>3 short questions</b> (answer in one sentence) and <b>2 long questions</b> (answer in 4–5 sentences).':'The teacher gives <b>10 topics</b>. You choose one and give a short talk about it (about 1–2 minutes).'}</p><button class="btn" data-opt="${k}">I choose the ${o.e.toLowerCase()}</button></article>`}).join('')}</div>
+  <div class="optgrid">${['int','pre'].map(k=>{const o=SOPT_INFO[k],n=daysTo(o.d);return `<article class="optcard"><p class="eyebrow">${o.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${n==1?'tomorrow':n>0?n+' days':n==0?'today':'done'}</p><h3><span class="zh">${o.n}</span> ${o.e}</h3><p>${k=='int'?'The teacher asks you <b>3 short questions</b> (answer in one sentence) and <b>2 long questions</b> (answer in 4–5 sentences).':'The teacher gives <b>10 topics</b>. You choose one and give a short talk about it (about 1–2 minutes).'}</p><button class="btn" data-opt="${k}">I choose the ${o.e.toLowerCase()}</button></article>`}).join('')}</div>
   <details class="panel"><summary><b>General speaking practice</b> — 6 parts for both options</summary>${generic}</details>`;
  } else if(SOPT=='int'){
   const o=SOPT_INFO.int,n=daysTo(o.d);
@@ -181,7 +181,7 @@ async function renderSMQ(){
  const selfMark=()=>{$('rec').hidden=true;$('skip').hidden=true;$('fb').innerHTML=modelHTML(it)+`<p><b>Mark yourself:</b></p><div class="row">${[0,1,2].map(v=>`<button class="btn sm alt" data-m="${v}">${v} — ${['missed it','partly right','fully right, clear'][v]}</button>`).join('')}${BIGP(it.part)?'<p class="tip">For long answers your mark is ×3 (0, 3 or 6).</p>':''}</div>`;
   $('fb').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const v=+b.dataset.m*(BIGP(it.part)?3:1);SM.sc[SM.i]=v;SM.got[SM.i]=null;next()});playModel(it)};
  $('skip').onclick=()=>{if(DICT){SM.sc[SM.i]=0;SM.got[SM.i]='';if(SM.exam)next();else showFb(it,0,'')}else selfMark()};
- if(it.audio){const pl=async()=>{const tt=++tok;await playEnd('s',it.audio,'f',mkSet.slow);if(SM.exam&&tt===tok){await wait(700);if(tt===tok)await playEnd('s',it.audio,'f',mkSet.slow)}};if($('rpl'))$('rpl').onclick=pl;await wait(300);if(t!==tok)return;await pl()}
+ if(it.audio){const pl=async()=>{const tt=++tok;await playEnd('s',it.audio,'f',mkSet.slow);if(SM.exam&&tt===tok){await wait(700);if(tt===tok)await playEnd('s',it.audio,'f',mkSet.slow)}};if($('rpl'))$('rpl').onclick=pl;await wait(300);if(t!==tok)return;await pl();if(!SM||!$('rec'))return}
  let left=P.t,iv=null;const tick=()=>{if($('tmr'))$('tmr').textContent=left+'s'};
  if($('prep'))$('prep').onclick=()=>{let pl=60;const pt=$('ptm');$('prep').disabled=true;const ti=setInterval(()=>{if(!$('ptm')){clearInterval(ti);return}pl--;pt.textContent='Prepare: '+pl+'s';if(pl<=0){clearInterval(ti);pt.textContent='Time to speak — press Answer';}},1000)};
  $('rec').onclick=()=>{const b=$('rec');recBtn(b,$('heard'),(got,r)=>{clearInterval(iv);if(got==null){$('heard').innerHTML=`<span class="tip">${micNote(r)}</span>`;selfMark();return}doneItem(scoreS(it,got),got)},P.t);
@@ -269,7 +269,19 @@ function endRM(){const R=RM.items.map((it,i)=>({it,ok:RM.ans[i]==it.a,ans:RM.ans
 }
 
 /* ================= PLAN for Speaking / Reading ================= */
-function planX(){if(HS(SUBJ))return planH();const I=SUBJ_INFO[SUBJ],ls=LS(),end=I.d;let start=new Date(2026,11,18);const t0=today0();if(t0>start)start=t0;
+/* Interview students: the last day and the exam day get a short, focused plan instead of every lesson crammed into one day */
+function planIntLast(n){const t0=today0(),D=k=>new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+k),out=[];
+ if(n==1){const it=[];if(!SOPT)it.push({t:'Choose your exam option: interview (tomorrow, 21 Dec) or presentation (28 Dec)',go:'mock'});
+  it.push({t:'Interview short questions — answer each in one full sentence',go:'mockp:7'},
+   {t:'Interview long questions — answer each in 4–5 sentences',go:'mockp:8'},
+   {t:'Shadow the lesson texts out loud once (Speak)',go:'speak:0'},
+   {t:'Full interview mock (exam mode) — aim for 15/18+',go:'full:int'},
+   {t:'Check Weak areas and repeat your lowest part once',go:'weak'},
+   {t:'Last interview mock — then stop and sleep early',go:'full:int'});
+  out.push({d:D(0),items:it})}
+ out.push({d:D(n),items:[{t:'Exam morning: short warm-up — answer 2 or 3 short questions out loud',go:'mockp:7'},{t:'Interview exam today — speak slowly and answer in full sentences. 加油！',go:'mock'}]});
+ return out}
+function planX(){if(HS(SUBJ))return planH();if(SUBJ=='S'&&SOPT!='pre'){const n=daysTo(SOPT_INFO.int.d);if(n==0||n==1)return planIntLast(n)}const I=SUBJ_INFO[SUBJ],ls=LS(),end=I.d;let start=new Date(2026,11,18);const t0=today0();if(t0>start)start=t0;
  const days=[];for(let d=new Date(start);d<end;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))days.push(d);
  if(!days.length)return [];
  const nMock=Math.min(3,Math.max(1,Math.floor(days.length/4))),nL=Math.max(1,days.length-nMock),per=ls.length/nL;
@@ -294,7 +306,7 @@ function renderPlanX(){
  const I=SUBJ_INFO[SUBJ],P=planX(),pk='#plan'+SUBJ,pd=prog[pk]||{},hist=prog[MKEY()]||[],days=daysTo(I.d),hk=HS(SUBJ);
  const lessons=LS().map(l=>{const Q=W.filter(w=>w.l==l);return{l,n:Q.length,d:Q.filter(w=>isDone(w.h)).length,b:(prog[LCK(l)]||{}).b}});
  const t0=+today0(),PS=planStats(P.map(day=>({d:day.d,items:day.items})));
- $('main').innerHTML=(hk?hHero(P,hist):'')+(hk?'':`<section class="hero"><div><p class="eyebrow">${I.e} exam · ${esc(I.lt)}</p><h2>${days>0?days+' days to the exam':days==0?'Exam today — 加油！':'Exam finished'}</h2><p>${SUBJ=='C'?'The plan starts after your listening exam (18 Dec). 30 lessons in 9 days — two steps per lesson, then mock exams. Many HSK 1 words are already in your other subjects, so it goes faster than it looks.':SUBJ=='S'?'The plan starts after your listening exam (18 Dec). Each lesson: learn → write ×15 → shadow the text → lesson check. The last days are for mock exams.':'The plan starts after your listening exam (18 Dec). Each lesson: learn the characters → write ×15 → lesson check; then mock exams in the last days.'} ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>${estNote()}</div></section>`)+`
+ $('main').innerHTML=(hk?hHero(P,hist):'')+(hk?'':`<section class="hero"><div><p class="eyebrow">${I.e} exam · ${esc(I.lt)}</p><h2>${days==1?'Exam tomorrow — 明天考试':days>0?days+' days to the exam':days==0?'Exam today — 加油！':'Exam finished'}</h2><p>${SUBJ=='C'?'The plan starts after your listening exam (18 Dec). 30 lessons in 9 days — two steps per lesson, then mock exams. Many HSK 1 words are already in your other subjects, so it goes faster than it looks.':SUBJ=='S'&&SOPT!='pre'&&(days==0||days==1)?'Last stretch before the interview: no new lessons now. Practise the interview questions, do two full mocks and rest well. On the exam morning, a short warm-up only.':SUBJ=='S'?'The plan starts after your listening exam (18 Dec). Each lesson: learn → write ×15 → shadow the text → lesson check. The last days are for mock exams.':'The plan starts after your listening exam (18 Dec). Each lesson: learn the characters → write ×15 → lesson check; then mock exams in the last days.'} ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>${estNote()}</div></section>`)+`
  ${progCard(PS)}
  <div class="days">${P.map((day,i)=>{const isT=+day.d==t0,past=+day.d<t0;return `<section class="day${isT?' today':''}${past?' past':''}"><h3>${day.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}${isT?' <span class="tag">Today</span>':''}${dayHead(PS,i)}</h3>${catchUp(PS,i)}${day.items.map((x,j)=>`<label class="step"><input type="checkbox" data-pk="${i}.${j}" ${pd[i+'.'+j]?'checked':''}><span>${esc(x.t)}${stepTime(PS,i,j)}</span><button class="btn sm alt" data-go="${x.go}">Open</button></label>`).join('')}</section>`}).join('')}</div>
  <section class="panel" style="margin-top:18px"><h3 style="margin-top:0">Your ${hk?'units':'lessons'}</h3><div class="lgrid">${lessons.map(x=>`<button class="lcard" data-go="lib:${x.l}"><b>${SUBJ=='C'||hk?LN(x.l):'Lesson '+x.l}</b><span class="zh">${esc(TITLES[x.l][0])}</span><i class="bar2"><i style="width:${x.n?x.d/x.n*100:0}%"></i></i><small>${x.d}/${x.n} written · check ${x.b!=null?x.b+'/'+x.n:'not taken'}</small></button>`).join('')}</div></section>`;
@@ -308,7 +320,7 @@ function goX(a){const [k,x]=a.split(':');
  if(k=='lc'){startLC(+x);return}
  if(k=='weak'){setView('weak');render();return}
  if(k=='mock'){setView('mock');SM=null;RM=null;render();return}
- if(k=='mockp'||k=='full'){setView('mock');if(SUBJ=='S'){if(k=='full'&&SOPT=='int')startSM('int',true);else if(k=='full')render();else startSM(+x,false)}else if(SUBJ=='R'||HS(SUBJ))startRM(k=='full'?0:+x,k=='full');else go('full');return}
+ if(k=='mockp'||k=='full'){setView('mock');if(SUBJ=='S'){if(k=='full'&&(SOPT=='int'||x=='int'))startSM('int',true);else if(k=='full')render();else startSM(+x,false)}else if(SUBJ=='R'||HS(SUBJ))startRM(k=='full'?0:+x,k=='full');else go('full');return}
  go(a)}
 
 /* ================= WEAK AREAS (all subjects) ================= */
