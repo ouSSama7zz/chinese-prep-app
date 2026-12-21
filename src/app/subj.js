@@ -2,7 +2,7 @@
 /* ================= SUBJECT HUB ================= */
 const SUBJ_INFO={L:{n:'听力',e:'Listening',d:new Date(2026,11,17),f:null,lt:'初级听力 I · Lessons 1–9'},
  S:{n:'口语',e:'Speaking',d:new Date(2026,11,21),f:'data_S.json',lt:'HSK 1 conversation · Lessons 6–9'},
- R:{n:'阅读',e:'Reading',d:new Date(2026,11,30),f:'data_R.json',lt:'乐读 Book 1 · Lessons 1–9'},
+ R:{n:'阅读',e:'Reading',d:new Date(2026,11,23),f:'data_R.json',lt:'乐读 Book 1 · Lessons 1–9'},
  C:{n:'综合',e:'Comprehensive',d:new Date(2026,11,29),f:'data_C.json',lt:'HSK Standard Course 1–2 · 30 lessons'},
  H1:{n:'HSK 1',e:'HSK 1',d:null,f:'hsk/data_H1.json',lt:'HSK 3.0 · Level 1 · 300 words',hl:1,nw:300},
  H2:{n:'HSK 2',e:'HSK 2',d:null,f:'hsk/data_H2.json',lt:'HSK 3.0 · Level 2 · 197 new words (500 in total)',hl:2,nw:197},
@@ -27,7 +27,7 @@ const lnOf=(k,l)=>k=='C'?(l>15?'HSK 2 L'+(l-15):'HSK 1 L'+l):HS(k)?SUBJ_INFO[k].
 const LCK=l=>(SUBJ=='L'?'#lc':'#lc'+SUBJ)+l;
 const MKEY=()=>SUBJ=='L'?'#mock':'#mock'+SUBJ;
 const daysTo=d=>d?Math.round((d-today0())/864e5):null;
-function subjKeys(){return LAOSHI?['H1','H2','H3','H4',...(SHOWEX||!HS(SUBJ)?['L','S','C','R']:[])]:['L','S','C','R']}
+function subjKeys(){return LAOSHI?['H1','H2','H3','H4',...(SHOWEX||!HS(SUBJ)?['L','S','R','C']:[])]:['L','S','R','C']}
 function subjBar(){SUBJ_INFO.S.d=sDate();
  $('subj').innerHTML=subjKeys().map(k=>{const s=SUBJ_INFO[k],n=daysTo(s.d);return `<button data-s="${k}" aria-pressed="${SUBJ==k}"${HS(k)?' class="hsk"':''}><span class="zh">${s.n}</span> <span class="en">${HS(k)?'Level '+s.hl:s.e}</span><small>${HS(k)?s.nw+' words':s.d?(n==1?'tomorrow':n>0?n+' days':n==0?'today':'done'):'date TBA'}</small></button>`}).join('')+(LAOSHI&&HS(SUBJ)?`<button type="button" class="exbtn" data-ex="1" aria-pressed="${SHOWEX}"><span class="en">${SHOWEX?'Hide class exams':'Class exams'}</span><small>Dec 2026</small></button>`:'');
  const I=SUBJ_INFO[SUBJ];
@@ -294,7 +294,16 @@ function planIntLast(n){const t0=today0(),D=k=>new Date(t0.getFullYear(),t0.getM
   out.push({d:D(0),items:it})}
  out.push({d:D(n),items:[{t:'Exam morning: short warm-up — answer 2 or 3 short questions out loud',go:'mockp:7'},{t:'Interview exam today — speak slowly and answer in full sentences. 加油！',go:'mock'}]});
  return out}
-function planX(){if(HS(SUBJ))return planH();if(SUBJ=='S'&&SOPT!='pre'){const n=daysTo(SOPT_INFO.int.d);if(n==0||n==1)return planIntLast(n)}const I=SUBJ_INFO[SUBJ],ls=LS(),end=I.d;let start=new Date(2026,11,18);const t0=today0();if(t0>start)start=t0;
+/* Reading moved to 23 Dec: the last two days get a focused plan (mock parts) instead of all 9 lessons in one day */
+function planRLast(n){const t0=today0(),D=k=>new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+k),P=SB.PARTS||[],out=[];
+ const pt=i=>({t:`Practise mock part ${i} — ${P[i-1]?P[i-1].e:''}`,go:'mockp:'+i});
+ const d1=[{t:'Full mock exam — find your weak parts first',go:'full'},{t:'Check Weak areas and note your lowest parts',go:'weak'},pt(1),pt(2),pt(3)];
+ const d2=[pt(4),pt(5),pt(6),pt(7),{t:'Write your missed characters/words ×15',go:'review'},{t:'Final full mock — aim for 85%+',go:'full'}];
+ if(n==2){out.push({d:D(0),items:d1},{d:D(1),items:d2})}
+ else if(n==1){out.push({d:D(0),items:[d1[0],d1[1],d1[2],d1[3],d1[4]].concat(d2)})}
+ out.push({d:D(n),items:[{t:'Exam morning: short warm-up — practise your weakest part once',go:'weak'},{t:'Reading exam today — read every question carefully. 加油！',go:'mock'}]});
+ return out}
+function planX(){if(HS(SUBJ))return planH();if(SUBJ=='S'&&SOPT!='pre'){const n=daysTo(SOPT_INFO.int.d);if(n==0||n==1)return planIntLast(n)}if(SUBJ=='R'){const n=daysTo(SUBJ_INFO.R.d);if(n!=null&&n>=0&&n<=2)return planRLast(n)}const I=SUBJ_INFO[SUBJ],ls=LS(),end=I.d;let start=new Date(2026,11,18);const t0=today0();if(t0>start)start=t0;
  const days=[];for(let d=new Date(start);d<end;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))days.push(d);
  if(!days.length)return [];
  const nMock=Math.min(3,Math.max(1,Math.floor(days.length/4))),nL=Math.max(1,days.length-nMock),per=ls.length/nL;
@@ -319,7 +328,7 @@ function renderPlanX(){
  const I=SUBJ_INFO[SUBJ],P=planX(),pk='#plan'+SUBJ,pd=prog[pk]||{},hist=prog[MKEY()]||[],days=daysTo(I.d),hk=HS(SUBJ);
  const lessons=LS().map(l=>{const Q=W.filter(w=>w.l==l);return{l,n:Q.length,d:Q.filter(w=>isDone(w.h)).length,b:(prog[LCK(l)]||{}).b}});
  const t0=+today0(),PS=planStats(P.map(day=>({d:day.d,items:day.items})));
- $('main').innerHTML=(hk?hHero(P,hist):'')+(hk?'':`<section class="hero"><div><p class="eyebrow">${I.e} exam · ${esc(I.lt)}</p><h2>${days==1?'Exam tomorrow — 明天考试':days>0?days+' days to the exam':days==0?'Exam today — 加油！':'Exam finished'}</h2><p>${SUBJ=='C'?'The plan starts after your listening exam (18 Dec). 30 lessons in 9 days — two steps per lesson, then mock exams. Many HSK 1 words are already in your other subjects, so it goes faster than it looks.':SUBJ=='S'&&SOPT!='pre'&&(days==0||days==1)?'Last stretch before the interview: no new lessons now. Practise the interview questions, do two full mocks and rest well. On the exam morning, a short warm-up only.':SUBJ=='S'?'The plan starts after your listening exam (18 Dec). Each lesson: learn → write ×15 → shadow the text → lesson check. The last days are for mock exams.':'The plan starts after your listening exam (18 Dec). Each lesson: learn the characters → write ×15 → lesson check; then mock exams in the last days.'} ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>${estNote()}</div></section>`)+`
+ $('main').innerHTML=(hk?hHero(P,hist):'')+(hk?'':`<section class="hero"><div><p class="eyebrow">${I.e} exam · ${esc(I.lt)}</p><h2>${days==1?'Exam tomorrow — 明天考试':days>0?days+' days to the exam':days==0?'Exam today — 加油！':'Exam finished'}</h2><p>${SUBJ=='C'?'The plan starts after your listening exam (18 Dec). 30 lessons in 9 days — two steps per lesson, then mock exams. Many HSK 1 words are already in your other subjects, so it goes faster than it looks.':SUBJ=='R'&&days>=0&&days<=2?'The Reading exam moved to Wed 23 Dec. Last stretch: no new lessons now — do a full mock, practise each of the 7 parts once, fix your weak parts, and finish with a final mock.':SUBJ=='S'&&SOPT!='pre'&&(days==0||days==1)?'Last stretch before the interview: no new lessons now. Practise the interview questions, do two full mocks and rest well. On the exam morning, a short warm-up only.':SUBJ=='S'?'The plan starts after your listening exam (18 Dec). Each lesson: learn → write ×15 → shadow the text → lesson check. The last days are for mock exams.':'The plan starts after your listening exam (18 Dec). Each lesson: learn the characters → write ×15 → lesson check; then mock exams in the last days.'} ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>${estNote()}</div></section>`)+`
  ${progCard(PS)}
  <div class="days">${P.map((day,i)=>{const isT=+day.d==t0,past=+day.d<t0;return `<section class="day${isT?' today':''}${past?' past':''}"><h3>${day.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}${isT?' <span class="tag">Today</span>':''}${dayHead(PS,i)}</h3>${catchUp(PS,i)}${day.items.map((x,j)=>`<label class="step"><input type="checkbox" data-pk="${i}.${j}" ${pd[i+'.'+j]?'checked':''}><span>${esc(x.t)}${stepTime(PS,i,j)}</span><button class="btn sm alt" data-go="${x.go}">Open</button></label>`).join('')}</section>`}).join('')}</div>
  <section class="panel" style="margin-top:18px"><h3 style="margin-top:0">Your ${hk?'units':'lessons'}</h3><div class="lgrid">${lessons.map(x=>`<button class="lcard" data-go="lib:${x.l}"><b>${SUBJ=='C'||hk?LN(x.l):'Lesson '+x.l}</b><span class="zh">${esc(TITLES[x.l][0])}</span><i class="bar2"><i style="width:${x.n?x.d/x.n*100:0}%"></i></i><small>${x.d}/${x.n} written · check ${x.b!=null?x.b+'/'+x.n:'not taken'}</small></button>`).join('')}</div></section>`;
@@ -429,7 +438,7 @@ function renderCal(){
  const rows=E.map(v=>{const n=daysTo(v.d);return `<div class="cal-row${n<0?' past':''}"><div class="cal-date ev${v.k}"><b>${v.d.getDate()}</b><small>${WD[v.d.getDay()]}</small></div><div class="cal-main"><b><span class="zh">${v.n}</span> ${esc(v.e)}</b><div class="tip">${esc(v.x)}</div></div><div class="cal-side"><span class="cal-left${n>=0&&n<=3?' soon':''}">${left(n)}</span><button class="btn sm alt" data-cal="${v.k}">Open</button></div></div>`}).join('');
  $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">Calendar · 考试日历</p><h2>${nx?`Next exam: ${esc(nx.e)} — ${ds(nx.d)}`:'All exams are done'}</h2><p>${nx?`${left(daysTo(nx.d))[0].toUpperCase()+left(daysTo(nx.d)).slice(1)}. Tap an exam to open its revision plan.`:'Well done.'}</p></div></section>
  <section class="panel"><h3>December 2026</h3><div class="cal"><div class="cw">Mon</div><div class="cw">Tue</div><div class="cw">Wed</div><div class="cw">Thu</div><div class="cw">Fri</div><div class="cw">Sat</div><div class="cw">Sun</div>${cells}</div>
- <div class="cal-key">${['L','S','C','R'].map(k=>`<span><i class="dot ev${k}"></i>${SUBJ_INFO[k].e}</span>`).join('')}</div></section>
+ <div class="cal-key">${['L','S','R','C'].map(k=>`<span><i class="dot ev${k}"></i>${SUBJ_INFO[k].e}</span>`).join('')}</div></section>
  <section class="panel"><h3>All exam dates</h3>${rows}
  ${SOPT?`<p class="tip">Speaking: you chose the <b>${SOPT_INFO[SOPT].e}</b> (${ds(SOPT_INFO[SOPT].d)}). <button class="btn sm alt" id="calopt">Change option</button></p>`:`<p class="tip">Speaking has two options — Interview on ${ds(SOPT_INFO.int.d)} or Presentation on ${ds(SOPT_INFO.pre.d)}. Choose yours in Speaking → Mock exam and the calendar will show only your date.</p>`}</section>`;
  $('main').querySelectorAll('[data-cal]').forEach(b=>b.onclick=async()=>{await setSubj(b.dataset.cal);setView('plan');render()});
@@ -1435,7 +1444,7 @@ async function renderMe(){const t0=tok;
  const bySub={},byAct={};Object.entries(TIME).forEach(([k,v])=>{const [sb,ac]=k.split(':');bySub[sb]=(bySub[sb]||0)+v;const a={lib:'Library',write:'Writing',review:'Writing',quiz:'Quizzes',lc:'Lesson checks',mock:'Mock exams',dlg:'Dialogues',speak:'Speaking',plan:'Plan',track:'Tracker'}[ac]||'Other';byAct[a]=(byAct[a]||0)+v});
  const studyTot=Object.values(bySub).reduce((a,b)=>a+b,0)||1;
  
- const subs=LAOSHI?['H1','H2','H3','H4','L','S','C','R']:['L','S','C','R'];
+ const subs=LAOSHI?['H1','H2','H3','H4','L','S','R','C']:['L','S','R','C'];
  const th=themeGet(),init=(name||'?').trim().charAt(0).toUpperCase();
  const bar=(lab,v,max,extra)=>`<div class="me-bar"><span>${lab}</span><div><i style="width:${Math.max(2,Math.round(v/max*100))}%"></i></div><b>${extra}</b></div>`;
  $('main').innerHTML=`<section class="me">
