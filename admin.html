@@ -68,7 +68,7 @@ const hmS=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Asia/Shanghai',ho
 function appT(u){let a={};try{a=JSON.parse(u.app||'{}')||{}}catch(e){}const now=D.now;let wk=0;for(let k=0;k<7;k++)wk+=a[dkS(now-k*864e5)]||0;
  return{a,today:a[dkS(now)]||0,wk,total:Object.values(a).reduce((x,y)=>x+y,0),has:u.app!=null}}
 function daysLeft(d){const t=new Date(dkS(D.now)+'T00:00:00+08:00'),e=new Date(d+'T00:00:00+08:00');return Math.round((e-t)/864e5)}
-function nextExam(u){const so=u.sopt||'';for(const [k,n,d] of EXAMS){if(k=='Sint'&&so=='pre')continue;if(k=='Spre'&&so=='int')continue;const n2=daysLeft(d);if(n2>=0)return{n,d,left:n2,so}}return null}
+function nextExam(u){const so=u.sopt||'';for(const [k,n,d] of EXAMS){const n2=daysLeft(d);if(n2>=0)return{n,d,left:n2,so}}return null}
 const TAGN={audio:'Audio / pronunciation',content:'Wrong pinyin or meaning',confusing:'Confusing',bug:'Something broke',hard:'Too hard',easy:'Too easy'};
 const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
 
@@ -166,7 +166,7 @@ function detHTML(u){const T=appT(u),P=prog(u),days=[];for(let i=13;i>=0;i--){con
  const op=(u.opensAt||[]);
  return `<tr class="det"><td colspan="13"><div class="detg">
   <div><h3>Time in the app · last 14 days</h3>${T.has?`<div class="chart mini">${days.map(([k,v])=>`<div class="c${k==dkS(D.now)?' today':''}" title="${k}: ${fmin(v)}"><span class="n">${v>=60?Math.round(v/60):''}</span><div class="bar" style="height:${v/mx*100}%"></div></div>`).join('')}</div><p class="mute">Today ${fmin(T.today)} · 7 days ${fmin(T.wk)} · total ${fmin(T.total)} (minutes on top of each bar)</p>`:'<p class="mute">No data yet — the student has not synced since the timer update.</p>'}</div>
-  <div><h3>Exams · days left</h3><table class="mini">${EXAMS.filter(([k])=>!(k=='Sint'&&u.sopt=='pre')&&!(k=='Spre'&&u.sopt=='int')).map(([k,n,d])=>{const l=daysLeft(d);return `<tr><td>${esc(n)}</td><td class="mute">${d.slice(5)}</td><td><b>${l<0?'done':l==0?'today':l+' d'}</b></td></tr>`}).join('')}</table><p class="mute">Speaking option: ${so}</p>
+  <div><h3>Exams · days left</h3><table class="mini">${EXAMS.map(([k,n,d])=>{const l=daysLeft(d);return `<tr><td>${esc(n)}</td><td class="mute">${d.slice(5)}</td><td><b>${l<0?'done':l==0?'today':l+' d'}</b></td></tr>`}).join('')}</table><p class="mute">Speaking: everyone takes both exams (interview 21 Dec + presentation 28 Dec).</p>
    ${P.subs.length?`<h3>Plan</h3>${P.subs.map(([k,v])=>`<div>${esc(SUB[k]||k)}: <b>${v.all}%</b> of plan · ${PST[v.status]||''}${v.catchUp?' · '+v.catchUp+' min to catch up':''}</div>`).join('')}`:''}</div>
   <div><h3>Last ${op.length} openings (China time)</h3>${op.length?`<ol class="ops">${op.map(t=>`<li>${esc(new Date(t).toLocaleDateString('en-GB',{timeZone:'Asia/Shanghai',weekday:'short',day:'numeric',month:'short'}))} · <b>${hmS(t)}</b></li>`).join('')}</ol>`:'<p class="mute">No openings recorded.</p>'}
    <p class="mute">Signed up ${dt(u.created)} · last saved ${u.savedAt?ago(u.savedAt):'—'}</p></div>

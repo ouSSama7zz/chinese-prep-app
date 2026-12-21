@@ -74,7 +74,7 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
 
 - `write15-v1` = `prog` (per-word writing progress `{r,m,x,v(memorized time)}`, plan ticks `#plan2` (Listening) / `#planS|R|C`, lesson checks `#lc<l>` / `#lc<S><l>`, mocks…)
 - Keys starting `w15-` or `write15-` sync to the student's account via /api/progress (except w15-tok, w15-name, w15-pend, w15-savedAt).
-  e.g. `w15-time` (study seconds per part), `w15-tday`, `w15-stats`, `w15-pstep` (current plan step), `w15-lcrun` (lesson check in progress), `w15-sopt` (speaking option).
+  e.g. `w15-time` (study seconds per part), `w15-tday`, `w15-stats`, `w15-pstep` (current plan step), `w15-lcrun` (lesson check in progress), `w15-sopt` (old speaking option — no longer used: everyone takes BOTH speaking exams; SOPT now follows the date: 'int' until 21 Dec, then 'pre'; the Speaking mock page has two tabs, SVIEW).
 - `cfb-queue` (offline feedback) is not synced.
 
 ## Backend (Vercel + Supabase)

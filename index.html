@@ -1560,7 +1560,8 @@ try{if(LAOSHI&&!localStorage.getItem('w15-hsk-seen')){localStorage.setItem('w15-
 if(LAOSHI)try{document.title='My-Laoshi — HSK 1–4 · 我的老师'}catch(e){}
 let SUBJ='L',DATA={},SB=null;
 const SOPT_INFO={int:{n:'面试',e:'Interview',d:new Date(2026,11,21),x:'3 short questions + 2 long questions'},pre:{n:'演讲',e:'Presentation',d:new Date(2026,11,28),x:'choose 1 of 10 topics and talk about it'}};
-let SOPT='';try{SOPT=localStorage.getItem('w15-sopt')||''}catch(e){}
+/* Everyone takes BOTH speaking exams: interview Mon 21 Dec, presentation Mon 28 Dec. SOPT = the next one (by date). */
+let SOPT=(new Date()<new Date(2026,11,22))?'int':'pre',SVIEW='';
 function sDate(){return SOPT?SOPT_INFO[SOPT].d:new Date(2026,11,21)}
 function setSopt(v){SOPT=v;try{localStorage.setItem('w15-sopt',v)}catch(e){}SUBJ_INFO.S.d=sDate();subjBar()}
 const LS=()=>Object.keys(TITLES).map(Number).sort((a,b)=>a-b);
@@ -1576,7 +1577,7 @@ function subjBar(){SUBJ_INFO.S.d=sDate();
  const I=SUBJ_INFO[SUBJ];
  if(HS(SUBJ)){document.querySelector('header h1').innerHTML=`<span class="zh">${I.n}</span>My-Laoshi <span class="h1zh zh">我的老师</span>`;document.querySelector('header .sub').textContent=I.lt}
  else{document.querySelector('header h1').innerHTML=`<span class="zh">${I.n}</span>${I.e} exam prep`;
- document.querySelector('header .sub').textContent=I.lt+(SUBJ=='S'?(SOPT?' · '+SOPT_INFO[SOPT].e:' · Interview 21 Dec or Presentation 28 Dec'):'')+(I.d?' · exam '+I.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}):' · exam date not set yet')}
+ document.querySelector('header .sub').textContent=I.lt+(SUBJ=='S'?' · Interview 21 Dec + Presentation 28 Dec':'')+(I.d?' · exam '+I.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}):' · exam date not set yet')}
  document.querySelectorAll('nav [data-only]').forEach(b=>b.hidden=!(b.dataset.only.includes(SUBJ)||(HS(SUBJ)&&b.dataset.only.includes('H'))));const a=$('subj').querySelector('[aria-pressed="true"]');if(a)try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
 }
 async function setSubj(k){
@@ -1698,36 +1699,31 @@ function spItems(part,topic){const B=SB,lines=Object.values(B.TEXTS).flat(),it=[
 function startSM(part,exam,topic){SM={part,exam,topic,items:spItems(part,topic),i:0,sc:[],got:[]};renderSMQ()}
 function picHTML(p){if(Array.isArray(p)){if(p[0]=='clock')return svgPic(clockPic(p[1],p[2]));if(p[0]=='cal')return svgPic(calPage(p[1]+'月',String(p[2]),p[2]+' '+['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]]))}return svgPic(p)}
 function renderMockS(){
- if(SM)return renderSMQ();if(PC&&SUBJ=='S'&&SOPT=='pre')return renderCoach();const hist=prog[MKEY()]||[],pb=prog['#pres']||{},B=SB;
+ if(SM)return renderSMQ();if(PC&&SUBJ=='S'&&(SVIEW||SOPT)=='pre')return renderCoach();const hist=prog[MKEY()]||[],pb=prog['#pres']||{},B=SB;
  const sav=()=>{try{localStorage.setItem('w15-mk',JSON.stringify(mkSet))}catch(x){}};
  const generic=`<div class="pgrid">${SPARTS.slice(1,7).map((p,i)=>`<article class="pcard"><span class="pn">${i+1}</span><div><b class="zh">${p.n}</b><p>${p.e}</p><p class="tip">${p.k} item${p.k>1?'s':''} · ${p.t}s to answer · ${p.pts} pts each</p></div><div class="row"><button class="btn sm" data-sp="${i+1}">Practise</button></div></article>`).join('')}</div>`;
  const slw=`<label class="auto"><input type="checkbox" id="slw"${mkSet.slow?' checked':''}> Slow teacher voice for the questions</label>`;
  const mic=DICT?'Your speech is checked automatically, and you can hear the model answer.':'Speech recognition is not available in this browser, so you will mark yourself after hearing the model answer — be strict.';
  let h='';
- if(!SOPT){
-  h=`<section class="hero"><div><p class="eyebrow">Speaking exam · choose your option</p><h2>Interview or presentation?</h2><p>Your teacher lets each student choose one option. Pick yours and the mock exam, plan and countdown will follow it. You can change it any time.</p></div></section>
-  <div class="optgrid">${['int','pre'].map(k=>{const o=SOPT_INFO[k],n=daysTo(o.d);return `<article class="optcard"><p class="eyebrow">${o.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${n==1?'tomorrow':n>0?n+' days':n==0?'today':'done'}</p><h3><span class="zh">${o.n}</span> ${o.e}</h3><p>${k=='int'?'The teacher asks you <b>3 short questions</b> (answer in one sentence) and <b>2 long questions</b> (answer in 4–5 sentences).':'The teacher gives <b>10 topics</b>. You choose one and give a short talk about it (about 1–2 minutes).'}</p><button class="btn" data-opt="${k}">I choose the ${o.e.toLowerCase()}</button></article>`}).join('')}</div>
-  <details class="panel"><summary><b>General speaking practice</b> — 6 parts for both options</summary>${generic}</details>`;
- } else if(SOPT=='int'){
+ const SV=SVIEW||SOPT,tab=k=>{const o=SOPT_INFO[k],n=daysTo(o.d);return `<button class="btn ${SV==k?'':'alt'}" data-sv="${k}">${k=='int'?'① ':'② '}<span class="zh">${o.n}</span> ${o.e} · ${o.d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})} · ${n==1?'tomorrow':n>0?n+' days':n==0?'today':'done'}</button>`};
+ h=`<div class="row" style="margin:0 0 12px">${tab('int')}${tab('pre')}</div>`;
+ if(SV=='int'){
   const o=SOPT_INFO.int,n=daysTo(o.d);
-  h=`<section class="hero"><div><p class="eyebrow">Your option: <span class="zh">面试</span> Interview · ${o.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${n>0?n+' days left':n==0?'today':'done'}</p><h2>Interview mock exam</h2>
+  h+=`<section class="hero"><div><p class="eyebrow">Speaking exam 1 of 2: <span class="zh">面试</span> Interview · ${o.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${n>0?n+' days left':n==0?'today':'done'}</p><h2>Interview mock exam</h2>
   <p><b>3 short questions</b> (one full sentence each, 20 s) + <b>2 long questions</b> (4–5 sentences, 90 s). The question is played; you answer out loud. Short answers score 0–2, long answers 0–6: <b>18 points</b>. ${mic}</p>
   <div class="row"><button class="btn" id="intx">Start interview mock (exam mode)</button><button class="btn alt" data-sp="7">Practise short questions</button><button class="btn alt" data-sp="8">Practise long questions</button></div>${slw}
-  <p class="tip">Long questions in your bank: ${B.LONG.map(q=>`<span class="zh">${esc(q[0])}</span>`).join(' · ')}</p>
-  <button class="linkbtn" id="chg">Change my exam option</button></div></section>
+  <p class="tip">Long questions in your bank: ${B.LONG.map(q=>`<span class="zh">${esc(q[0])}</span>`).join(' · ')}</p></div></section>
   <details class="panel"><summary><b>More practice</b> — the 6 general speaking parts</summary>${generic}</details>`;
  } else {
   const o=SOPT_INFO.pre,n=daysTo(o.d);
-  h=`<section class="hero"><div><p class="eyebrow">Your option: <span class="zh">演讲</span> Presentation · ${o.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${n>0?n+' days left':n==0?'today':'done'}</p><h2>Prepare your presentation</h2>
+  h+=`<section class="hero"><div><p class="eyebrow">Speaking exam 2 of 2: <span class="zh">演讲</span> Presentation · ${o.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${n>0?n+' days left':n==0?'today':'done'}</p><h2>Prepare your presentation</h2>
   <p>Pick your topic and follow the <b>5-step coach</b>: listen → build your own talk → memorize → say it all → exam practice. In the exam you get 60 s to prepare, then up to 2½ minutes to talk. Scored 0–6 on length, words from your lessons, and covering the topic. ${mic}</p>
-  ${B.PRES.length?'':`<div class="panel warn"><b>The 10 presentation topics are coming soon.</b> They will be added here as soon as the teacher gives them. Until then, practise <b>Part 6 · 成段表达</b> (one-minute talk) below — it trains the same skill.</div>`}
-  <button class="linkbtn" id="chg">Change my exam option</button></div></section>
+  ${B.PRES.length?'':`<div class="panel warn"><b>The 10 presentation topics are coming soon.</b> They will be added here as soon as the teacher gives them. Until then, practise <b>Part 6 · 成段表达</b> (one-minute talk) below — it trains the same skill.</div>`}</div></section>
   ${B.PRES.length?'':`<div class="row" style="margin:12px 0"><button class="btn" data-sp="6">Practise a one-minute talk (Part 6)</button></div>`}${B.PRES.length?presHelp(B,pb):''}
   <details class="panel"><summary><b>More practice</b> — the 6 general speaking parts</summary>${generic}</details>`;
  }
  $('main').innerHTML=h+histHTML(hist);
- $('main').querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{setSopt(b.dataset.opt);renderMockS();window.scrollTo(0,0)});
- if($('chg'))$('chg').onclick=()=>{setSopt('');renderMockS();window.scrollTo(0,0)};
+ $('main').querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{SVIEW=b.dataset.sv;PC=null;renderMockS();window.scrollTo(0,0)});
  if($('intx'))$('intx').onclick=()=>startSM('int',true);
  if($('slw'))$('slw').onchange=e=>{mkSet.slow=e.target.checked;sav()};
  $('main').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>startSM(9,false,+b.dataset.tp));
@@ -1842,7 +1838,7 @@ function endRM(){const R=RM.items.map((it,i)=>({it,ok:RM.ans[i]==it.a,ans:RM.ans
 /* ================= PLAN for Speaking / Reading ================= */
 /* Interview students: the last day and the exam day get a short, focused plan instead of every lesson crammed into one day */
 function planIntLast(n){const t0=today0(),D=k=>new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+k),out=[];
- if(n==1){const it=[];if(!SOPT)it.push({t:'Choose your exam option: interview (tomorrow, 21 Dec) or presentation (28 Dec)',go:'mock'});
+ if(n==1){const it=[];
   it.push({t:'Interview short questions — answer each in one full sentence',go:'mockp:7'},
    {t:'Interview long questions — answer each in 4–5 sentences',go:'mockp:8'},
    {t:'Shadow the lesson texts out loud once (Speak)',go:'speak:0'},
@@ -1880,7 +1876,6 @@ function planX(){if(HS(SUBJ))return planH();if(SUBJ=='S'&&SOPT!='pre'){const n=d
  if(md[0])md[0].items.push({t:fl,go:'full'},{t:'Check Weak areas and revise the lowest part',go:'weak'});
  if(md[1])md[1].items.push({t:'Practise your two weakest parts',go:'mock'},{t:'Write your missed words ×15',go:'review'});
  const last=md[md.length-1]||out[out.length-1];last.items.push({t:SUBJ=='S'?(SOPT=='pre'?'Final presentation mock — say the model talk twice, then your own':'Final interview mock — aim for 15/18+'):'Final full mock — aim for 85%+',go:'full'});
- if(sk&&!SOPT)last.items.unshift({t:'Choose your exam option: interview (21 Dec) or presentation (28 Dec)',go:'mock'});
  return out.filter(x=>x.items.length)}
 function renderPlanX(){
  const I=SUBJ_INFO[SUBJ],P=planX(),pk='#plan'+SUBJ,pd=prog[pk]||{},hist=prog[MKEY()]||[],days=daysTo(I.d),hk=HS(SUBJ);
@@ -1983,7 +1978,7 @@ function calEvents(){
   {k:'S',d:SOPT_INFO.pre.d,n:'口语 · 演讲',e:'Speaking — Presentation',x:'choose 1 of the teacher’s 10 topics',o:'pre'},
   {k:'C',d:SUBJ_INFO.C.d,n:'综合',e:'Comprehensive',x:'HSK 1 & HSK 2 · 30 lessons'},
   {k:'R',d:SUBJ_INFO.R.d,n:'阅读',e:'Reading',x:'乐读 Book 1 · Lessons 1–9'}];
- return ev.filter(v=>!v.o||!SOPT||v.o==SOPT).sort((a,b)=>a.d-b.d)}
+ return ev.sort((a,b)=>a.d-b.d)}
 function renderCal(){
  const E=calEvents(),t0=today0(),nx=E.find(v=>daysTo(v.d)>=0);
  const ds=d=>`${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}`;
@@ -1998,9 +1993,8 @@ function renderCal(){
  <section class="panel"><h3>December 2026</h3><div class="cal"><div class="cw">Mon</div><div class="cw">Tue</div><div class="cw">Wed</div><div class="cw">Thu</div><div class="cw">Fri</div><div class="cw">Sat</div><div class="cw">Sun</div>${cells}</div>
  <div class="cal-key">${['L','S','R','C'].map(k=>`<span><i class="dot ev${k}"></i>${SUBJ_INFO[k].e}</span>`).join('')}</div></section>
  <section class="panel"><h3>All exam dates</h3>${rows}
- ${SOPT?`<p class="tip">Speaking: you chose the <b>${SOPT_INFO[SOPT].e}</b> (${ds(SOPT_INFO[SOPT].d)}). <button class="btn sm alt" id="calopt">Change option</button></p>`:`<p class="tip">Speaking has two options — Interview on ${ds(SOPT_INFO.int.d)} or Presentation on ${ds(SOPT_INFO.pre.d)}. Choose yours in Speaking → Mock exam and the calendar will show only your date.</p>`}</section>`;
+ <p class="tip">Speaking has <b>two exams</b> and everyone takes both: the <b>Interview</b> on ${ds(SOPT_INFO.int.d)} and the <b>Presentation</b> on ${ds(SOPT_INFO.pre.d)}.</p></section>`;
  $('main').querySelectorAll('[data-cal]').forEach(b=>b.onclick=async()=>{await setSubj(b.dataset.cal);setView('plan');render()});
- if($('calopt'))$('calopt').onclick=async()=>{await setSubj('S');setView('mock');render()};
 }
 
 /* ---------- how many times to write each character ---------- */
@@ -2566,7 +2560,7 @@ function libTopicClick(e){const sp=e.target.closest('[data-spk]');if(sp){spkWord
  return false}
 
 /* ---------- plan closes when the exam is over (from the day after the exam) ---------- */
-function examDay(k){return k=='S'?(SOPT?SOPT_INFO[SOPT].d:SOPT_INFO.pre.d):SUBJ_INFO[k].d}  /* Speaking: the student's choice; if none chosen, the last Speaking day */
+function examDay(k){return k=='S'?SOPT_INFO.pre.d:SUBJ_INFO[k].d}  /* Speaking ends with the presentation (28 Dec) */
 function examOver(k){const d=examDay(k);if(!d)return false;return new Date()>=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}
 function renderPlanClosed(){const I=SUBJ_INFO[SUBJ],d=examDay(SUBJ),L=(()=>{try{return planList()}catch(e){return[]}})(),pk=planKeyOf(SUBJ),done=L.filter(it=>(prog[pk]||{})[it.pk]).length;
  const mem=LIB.filter(w=>isMem(w.h)).length,wr=W.filter(w=>isDone(w.h)).length;
