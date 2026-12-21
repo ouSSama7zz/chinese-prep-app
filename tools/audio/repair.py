@@ -52,7 +52,7 @@ MB = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(matcha=so.
     tokens=B + 'tokens.txt', dict_dir=B + 'dict'), num_threads=NT), max_num_sentences=1)) if V == 'f' else None
 MK = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(kokoro=so.OfflineTtsKokoroModelConfig(
     model=K + 'model.onnx', voices=K + 'voices.bin', tokens=K + 'tokens.txt', data_dir=K + 'espeak-ng-data', dict_dir=K + 'dict',
-    lexicon=KX + ',' + T + 'extra.txt,' + K + 'lexicon-us-en.txt,' + K + 'lexicon-zh.txt'), num_threads=NT), max_num_sentences=1))
+    lexicon=T + 'extra.txt,' + K + 'lexicon-us-en.txt,' + K + 'lexicon-zh.txt,' + KX), num_threads=NT), max_num_sentences=1))
 REC = so.OfflineRecognizer.from_paraformer(paraformer=P + 'model.int8.onnx', tokens=P + 'tokens.txt', num_threads=NT)
 CANDS = {'f': [(MB, 0, 0.9), (MB, 0, 0.85), (MB, 0, 1.0), (MK, 6, 0.9), (MK, 10, 0.9), (MK, 19, 0.9), (MK, 3, 0.9)],
          'm': [(MK, 60, 0.9), (MK, 60, 0.85), (MK, 58, 0.9), (MK, 59, 0.9), (MK, 61, 0.9), (MK, 64, 0.9)]}[V]

@@ -21,7 +21,7 @@ edit src/  →  python build/build.py  →  test  →  git commit + git push (br
 ```
 index.html            GENERATED website (everything inlined except audio)
 admin.html            admin dashboard (hand-written, not generated)
-audio/                64 MP3 bundles (teacher-style voice, female f / male m; words, slow words, sentences, slow sentences)
+audio/                141 MP3 bundles (teacher-style voice, female f / male m; words, slow words, sentences, slow sentences)
 api/*.js              Vercel serverless backend: register, login, track, progress, feedback, admin
 lib/db.js             Supabase REST helper, rate limits, token hashing
 supabase/schema.sql   database schema + SQL functions (run in the Supabase SQL Editor)
@@ -114,6 +114,12 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
   (existing bundles untouched) and updates IDX. Male clips that never pass are removed (female plays); failing slow clips are removed (normal ×0.75 plays).
   Playback: play() also finds a clip in the other list (sentence ↔ word); playEnd() uses the device voice when there is no clip (was silent).
   Speaking now has recordings for the interview questions/answers, presentation topics, outline questions, model talks and every talk-builder sentence.
+- Beginner word audio (all Library words of every subject + short Speaking items): `tools/audio/wordgen.py words.json f|m outdir` — slower voice,
+  every syllable's pitch set to the textbook tone shape (1=55, 2=35, 3=214 at the end / 21 before another syllable, 4=51, neutral short) with
+  parselmouth, then checked twice: `tools/audio/tonecheck.py` (pitch shape per syllable, against the voice's normal pitch) and ASR after the
+  carriers 请跟我读 / 这个词是 (same character or same toned pinyin, no extra syllables). `tools/audio/add_words.py words_extra.json dir:f dir:m` adds them.
+  IMPORTANT (sherpa-onnx): with several lexicon files the LAST one wins — put the forced-pinyin file (bx/kx) LAST, or polyphones (教 朝 长 还)
+  get the model's default reading.
 - Copyright: the official textbooks are the main reference; do NOT add textbook scans/PDFs to this PUBLIC repo. The supervisor asked that the link not be posted in the official class group.
 - Speaking presentation: the teacher's 10 topics + model talks, key words, sentence patterns and preparation tips are in data_S.json BANK.PRES / PRESG,
   written by `python tools/data/speaking/pres_topics.py` (edit the topics there). Arabic: pres_en.txt ↔ pres_ar.txt (same line order) → BANK.PRESAR,
