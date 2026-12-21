@@ -62,14 +62,26 @@ const has=(got,kw)=>{const g=sylOf(got).join(' ');return kw.split(' ').filter(Bo
 
 /* ---------- dictation (speech → text) ---------- */
 let DICT=null;(async()=>{try{DICT=window.claude&&window.claude.use?await window.claude.use('dictation'):null}catch(e){DICT=null}document.querySelectorAll('.needmic').forEach(x=>x.hidden=!DICT)})();
+let REC_USER=false;
 function recBtn(btn,out,cb,limit){
- if(DICT&&DICT.active()){DICT.stop().catch(()=>{});return}
+ if(DICT&&DICT.active()){REC_USER=true;DICT.stop().catch(()=>{});return}
  if(!DICT){cb(null,'none');return}
- let txt='',done=false,tm=null;const fin=(t,r)=>{if(done)return;done=true;clearTimeout(tm);offs.forEach(f=>{try{f()}catch(e){}});btn.classList.remove('rec');btn.textContent=btn.dataset.lab||'🎙 Speak';cb(t,r)};
- const offs=[DICT.onFinal(e=>{txt+=e.text;if(out)out.textContent=txt.trim()}),DICT.onPartial(e=>{if(out)out.textContent=(txt+e.text).trim()}),
-  DICT.onState(e=>{if(e.state=='listening'){btn.classList.add('rec');btn.textContent='■ Stop';if(limit)tm=setTimeout(()=>DICT.stop().catch(()=>{}),limit*1000)}if(e.state=='idle')fin(txt.trim(),e.reason)})];
+ const D=DICT;REC_USER=false;let txt='',done=false,tm=null,wd=null,live=false,t0=0;
+ const fin=(t,r)=>{if(done)return;done=true;clearTimeout(tm);clearTimeout(wd);offs.forEach(f=>{try{f()}catch(e){}});btn.classList.remove('rec');btn.textContent=btn.dataset.lab||'🎙 Speak';cb(t,r)};
+ const dead=r=>{if(DICT===D)DICT=null;document.querySelectorAll('.needmic').forEach(x=>x.hidden=true);fin(null,r)};
+ const offs=[D.onFinal(e=>{txt+=e.text;if(out)out.textContent=txt.trim()}),D.onPartial(e=>{if(out)out.textContent=(txt+e.text).trim()}),
+  D.onState(e=>{
+   if(e.state=='listening'){clearTimeout(wd);btn.classList.add('rec');btn.textContent='■ Stop';if(!live){live=true;t0=Date.now();if(limit)tm=setTimeout(()=>{REC_USER=true;D.stop().catch(()=>{})},limit*1000)}}
+   if(e.state=='idle'){const r=e.reason,t=txt.trim();
+    if(!live||r=='not_granted'||r=='unavailable'){if(!t)return dead(r=='not_granted'?'not_granted':'unavailable')}
+    /* long answers: some phones stop listening after a pause, so keep listening until the time is up or the student taps Stop */
+    if(!REC_USER&&limit>=30&&r=='stopped'&&Date.now()-t0<limit*1000-3000){D.start({language:'zh-CN'}).catch(()=>fin(t,r));return}
+    if(!t&&r=='upstream_error')return fin(null,'upstream_error');
+    fin(t,r)}})];
  btn.dataset.lab=btn.dataset.lab||btn.textContent;btn.textContent='…';
- DICT.start({language:'zh-CN'}).catch(err=>{const c=err&&err.code;if(c=='not_granted'||c=='unavailable'){DICT=null;document.querySelectorAll('.needmic').forEach(x=>x.hidden=true)}fin(null,c||'error')});
+ /* if the speech service never starts (no connection), fall back to self-check instead of waiting forever */
+ wd=setTimeout(()=>{if(!live){try{D.stop().catch(()=>{})}catch(e){}dead('unavailable')}},6000);
+ D.start({language:'zh-CN'}).catch(err=>{const c=err&&err.code;if(c=='not_granted'||c=='unavailable')dead(c);else fin(null,c||'error')});
 }
 const micNote=r=>r=='not_granted'?'Microphone not allowed — use self-check instead.':r=='rate_limited'?'Busy — try again in a moment.':r=='none'?'Speech recognition works in Chrome/Edge or the Claude desktop app. Use self-check here.':'';
 
@@ -181,11 +193,11 @@ async function renderSMQ(){
  const selfMark=()=>{$('rec').hidden=true;$('skip').hidden=true;$('fb').innerHTML=modelHTML(it)+`<p><b>Mark yourself:</b></p><div class="row">${[0,1,2].map(v=>`<button class="btn sm alt" data-m="${v}">${v} — ${['missed it','partly right','fully right, clear'][v]}</button>`).join('')}${BIGP(it.part)?'<p class="tip">For long answers your mark is ×3 (0, 3 or 6).</p>':''}</div>`;
   $('fb').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const v=+b.dataset.m*(BIGP(it.part)?3:1);SM.sc[SM.i]=v;SM.got[SM.i]=null;next()});playModel(it)};
  $('skip').onclick=()=>{if(DICT){SM.sc[SM.i]=0;SM.got[SM.i]='';if(SM.exam)next();else showFb(it,0,'')}else selfMark()};
- if(it.audio){const pl=async()=>{const tt=++tok;await playEnd('s',it.audio,'f',mkSet.slow);if(SM.exam&&tt===tok){await wait(700);if(tt===tok)await playEnd('s',it.audio,'f',mkSet.slow)}};if($('rpl'))$('rpl').onclick=pl;await wait(300);if(t!==tok)return;await pl();if(!SM||!$('rec'))return}
  let left=P.t,iv=null;const tick=()=>{if($('tmr'))$('tmr').textContent=left+'s'};
  if($('prep'))$('prep').onclick=()=>{let pl=60;const pt=$('ptm');$('prep').disabled=true;const ti=setInterval(()=>{if(!$('ptm')){clearInterval(ti);return}pl--;pt.textContent='Prepare: '+pl+'s';if(pl<=0){clearInterval(ti);pt.textContent='Time to speak — press Answer';}},1000)};
- $('rec').onclick=()=>{const b=$('rec');recBtn(b,$('heard'),(got,r)=>{clearInterval(iv);if(got==null){$('heard').innerHTML=`<span class="tip">${micNote(r)}</span>`;selfMark();return}doneItem(scoreS(it,got),got)},P.t);
+ $('rec').onclick=()=>{const b=$('rec');if(!(DICT&&DICT.active())){tok++;try{AU.el.pause()}catch(x){}try{speechSynthesis.cancel()}catch(x){}}recBtn(b,$('heard'),(got,r)=>{clearInterval(iv);if($('tmr'))$('tmr').textContent='';if(got==null){$('heard').innerHTML=`<span class="tip">${micNote(r)||'Speech check did not work — mark yourself.'}</span>`;selfMark();return}if(!got){$('heard').innerHTML='<span class="tip">I did not hear anything. Tap Answer and speak clearly, or tap Skip.</span>';return}doneItem(scoreS(it,got),got)},P.t);
   if(DICT){left=P.t;tick();clearInterval(iv);iv=setInterval(()=>{left--;tick();if(left<=0)clearInterval(iv)},1000)}};
+ if(it.audio){const pl=async()=>{const tt=++tok;await playEnd('s',it.audio,'f',mkSet.slow);if(SM.exam&&tt===tok){await wait(700);if(tt===tok)await playEnd('s',it.audio,'f',mkSet.slow)}};if($('rpl'))$('rpl').onclick=pl;await wait(300);if(t!==tok)return;await pl();}
 }
 function playModel(it){if(it.part==8||it.part==9){(async()=>{const tt=++tok;for(const x of it.lines){if(tt!==tok)return;await auPlay('s',x[0],VOICE);await wait(250)}})();return}if(it.part==6){(async()=>{const tt=++tok;for(const x of it.topic[3]){if(tt!==tok)return;await playEnd('s',x[0],VOICE);await wait(250)}})()}else play(it.kind,it.model[0],false)}
 function modelHTML(it){if(it.part==8||it.part==9)return `<div class="model"><b>${it.part==9?'Model presentation':'Model answer'}</b>${it.lines.map(x=>`<div class="zh">${esc(x[0])}</div><div class="sp">${esc(x[1])}</div><div class="se">${esc(x[2])}</div>`).join('')}<button class="btn sm alt" data-pm="1">▶ Listen</button></div>`;if(it.part==6)return `<div class="model"><b>Model talk</b>${it.topic[3].map(x=>`<div class="zh">${esc(x[0])}</div><div class="sp">${esc(x[1])}</div><div class="se">${esc(x[2])}</div>`).join('')}<button class="btn sm alt" data-pm="1">▶ Listen</button></div>`;
