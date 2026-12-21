@@ -434,7 +434,7 @@ const CAT={core:'Word',name:'Name',cls:'Classroom',num:'Number',pic:'Picture wor
 function optPic(o){if(o[0]=='clock')return svgPic(clockPic(o[1],o[2]));if(o[0]=='price')return svgPic(pricePic(o[1],o[2]));return svgPic(o[1])}
 /* play and resolve when the clip has finished (for exam playback) */
 function playEnd(kind,key,voice,slow){return new Promise(async res=>{let done=false;const fin=()=>{if(!done){done=true;clearTimeout(tm);res()}};const tm=setTimeout(fin,15000);
- const ok=await play(kind,key,slow,true,voice);if(!ok){fin();return}const a=AU.el;a.onended=fin;a.onerror=fin;a.onpause=()=>{if(a.ended||a.currentTime>0)setTimeout(()=>{if(a.paused)fin()},50)}})}
+ const ok=await play(kind,key,slow,true,voice);if(!ok){if(kind[0]=='s'||kind[0]=='w'){try{await sayEnd(key,slow)}catch(e){}}fin();return}const a=AU.el;a.onended=fin;a.onerror=fin;a.onpause=()=>{if(a.ended||a.currentTime>0)setTimeout(()=>{if(a.paused)fin()},50)}})}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- PLAN ---------- */

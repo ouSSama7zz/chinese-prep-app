@@ -200,7 +200,7 @@ async function renderSMQ(){
   if(DICT){left=P.t;tick();clearInterval(iv);iv=setInterval(()=>{left--;tick();if(left<=0)clearInterval(iv)},1000)}};
  if(it.audio){const pl=async()=>{const tt=++tok;await playEnd('s',it.audio,'f',mkSet.slow);if(SM.exam&&tt===tok){await wait(700);if(tt===tok)await playEnd('s',it.audio,'f',mkSet.slow)}};if($('rpl'))$('rpl').onclick=pl;await wait(300);if(t!==tok)return;await pl();}
 }
-function playModel(it){if(it.part==8||it.part==9){(async()=>{const tt=++tok;for(const x of it.lines){if(tt!==tok)return;await auPlay('s',x[0],VOICE);await wait(250)}})();return}if(it.part==6){(async()=>{const tt=++tok;for(const x of it.topic[3]){if(tt!==tok)return;await playEnd('s',x[0],VOICE);await wait(250)}})()}else play(it.kind,it.model[0],false)}
+function playModel(it){if(it.part==8||it.part==9){(async()=>{const tt=++tok;for(const x of it.lines){if(tt!==tok)return;await auPlay('s',x[0],VOICE);await wait(250)}})();return}if(it.part==6){(async()=>{const tt=++tok;for(const x of it.topic[3]){if(tt!==tok)return;await playEnd('s',x[0],VOICE);await wait(250)}})()}else auPlay(it.kind,it.model[0],VOICE)}
 function modelHTML(it){if(it.part==8||it.part==9)return `<div class="model"><b>${it.part==9?'Model presentation':'Model answer'}</b>${it.lines.map(x=>`<div class="zh">${esc(x[0])}</div><div class="sp">${esc(x[1])}</div><div class="se">${esc(x[2])}</div>`).join('')}<button class="btn sm alt" data-pm="1">▶ Listen</button></div>`;if(it.part==6)return `<div class="model"><b>Model talk</b>${it.topic[3].map(x=>`<div class="zh">${esc(x[0])}</div><div class="sp">${esc(x[1])}</div><div class="se">${esc(x[2])}</div>`).join('')}<button class="btn sm alt" data-pm="1">▶ Listen</button></div>`;
  return `<div class="model"><b>${it.part<=2?'Teacher reading':'Model answer'}</b><div class="zh big3">${esc(it.model[0])}</div><div class="sp">${esc(it.model[1])}</div><div class="se">${esc(it.model[2])}</div><button class="btn sm alt" data-pm="1">▶ Listen</button> <button class="btn sm alt" data-pm="2">Slow</button></div>`}
 function scoreS(it,got){
@@ -212,7 +212,7 @@ function scoreS(it,got){
 function showFb(it,sc,got){const mx=BIGP(it.part)?6:2;$('rec').hidden=true;$('skip').hidden=true;
  const tgt=it.part<=2?it.tg:it.model[0];const m=got?lcsMark(tgt,got):null;
  $('fb').innerHTML=`<p class="score2 ${sc==mx?'okt':sc?'mid':'badt'}">${sc} / ${mx}</p>${got&&it.part<=2?`<div class="zh big3">${markHTML(tgt,m.ok)}</div><p class="tip">Red = not heard clearly.</p>`:''}${modelHTML(it)}<button class="btn" id="nx">Next</button>`;
- $('fb').querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>b.dataset.pm=='2'?play(it.kind,it.model[0],true):playModel(it));
+ $('fb').querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>b.dataset.pm=='2'?auPlay(it.kind,it.model[0],VOICE,true):playModel(it));
  $('nx').onclick=()=>{tok++;SM.i++;if(SM.i>=SM.items.length)endSM();else renderSMQ()}}
 function endSM(){
  const R=SM.items.map((it,i)=>({it,s:SM.sc[i]||0,mx:BIGP(it.part)?6:2,got:SM.got[i]})),S=R.reduce((a,r)=>a+r.s,0),M=R.reduce((a,r)=>a+r.mx,0),pc=S/M*100;
@@ -1238,7 +1238,7 @@ function hBind(){const m=$('main');
  const d=m.querySelector('.hguide');if(d)d.addEventListener('toggle',()=>{prog['#hg'+SUBJ]=d.open?0:1;save()});
  m.querySelectorAll('.hguide [data-say]').forEach(b=>b.onclick=e=>{e.preventDefault();sayEnd(b.dataset.say)})}
 /* audio: a recording if there is one, otherwise the device voice (HSK sections have no recordings) */
-function hasRec(k,t){try{return !!(IDX&&IDX[k]&&((IDX[k].f||{})[t]||(IDX[k].m||{})[t]))}catch(e){return false}}
+function hasRec(k,t){try{const h=x=>!!(IDX&&IDX[x]&&((IDX[x].f||{})[t]||(IDX[x].m||{})[t]));return h(k)||(k=='s'&&h('w'))||(k=='w'&&h('s'))}catch(e){return false}}
 function sayEnd(t,slow){return new Promise(async res=>{let done=false;const fin=()=>{if(!done){done=true;clearTimeout(tm);clearInterval(iv);res()}};let iv=0;const tm=setTimeout(fin,Math.max(4000,[...t].length*650));
  try{if(typeof TT!='undefined'&&TT){await TT.speak(t,{language:'zh-CN',rate:slow?0.7:0.9});fin();return}}catch(e){}
  try{if(!speakDev(t,slow)){fin();return}let seen=false;iv=setInterval(()=>{const sp=speechSynthesis.speaking||speechSynthesis.pending;if(sp)seen=true;else if(seen)setTimeout(fin,120)},150);setTimeout(()=>{if(!seen)fin()},2500)}catch(e){fin()}})}

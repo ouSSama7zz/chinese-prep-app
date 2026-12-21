@@ -107,6 +107,13 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
 - Plans close automatically the day after each exam (examOver/renderPlanClosed in subj.js).
 - Audio for them is in `audio/` bundles indexed by `IDX` in data.json; new text has no recording
   unless audio is generated (the original pipeline in tools/audio used local TTS models, not included — 3.4 GB). Without a recording the app falls back to the device voice.
+- Audio quality pipeline (Dec 2026, needs the local models in /home/claude/tts — not in the repo):
+  `tools/audio/verify_clips.py keys.json out.json` cuts the SHIPPED clips out of audio/*.mp3 and checks them with Chinese ASR (tone-aware pinyin);
+  `tools/audio/repair.py jobs.json f|m outdir` makes clips whose FINAL mp3 passes that check (tries several voices/speeds, tone-enhanced then plain,
+  slow = rubberband of the winner, also checked); `tools/audio/add_clips.py old_check.json outdir:f outdir:m` appends them as NEW bundle files
+  (existing bundles untouched) and updates IDX. Male clips that never pass are removed (female plays); failing slow clips are removed (normal ×0.75 plays).
+  Playback: play() also finds a clip in the other list (sentence ↔ word); playEnd() uses the device voice when there is no clip (was silent).
+  Speaking now has recordings for the interview questions/answers, presentation topics, outline questions, model talks and every talk-builder sentence.
 - Copyright: the official textbooks are the main reference; do NOT add textbook scans/PDFs to this PUBLIC repo. The supervisor asked that the link not be posted in the official class group.
 - Speaking presentation: the teacher's 10 topics + model talks, key words, sentence patterns and preparation tips are in data_S.json BANK.PRES / PRESG,
   written by `python tools/data/speaking/pres_topics.py` (edit the topics there). Arabic: pres_en.txt ↔ pres_ar.txt (same line order) → BANK.PRESAR,
