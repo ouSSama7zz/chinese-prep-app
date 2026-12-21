@@ -794,7 +794,7 @@ function bxRefresh(){if(view!='write')return;const w=W.find(x=>x.h==cur);if(!w)r
  const py=pySyl(w.h,w.p),me=charMeans(w);
  document.querySelectorAll('#bx .bx').forEach((b,i)=>{const p=b.querySelector('.bxpy');if(p){p.dataset.py=py[i]||'';p.textContent=py[i]||''}const m=b.querySelector('.bxen');if(m)m.textContent=me[i]||''})}
 // download the word audio in the background so the first sound is not late
-setTimeout(()=>{try{loadB('w',VOICE).then(()=>loadB('ws',VOICE)).then(()=>loadB('s',VOICE))}catch(e){}},1200);
+/* audio loads on demand (one small bundle per clip played); the old background preload of every bundle was ~80 MB */
 
 /* ---------- vocabulary tracker: memorized + Hanzi writing, per word and per lesson ---------- */
 let TRF='all',TRQ='';

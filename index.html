@@ -1162,7 +1162,7 @@ async function play(kind,key,slow,quiet,voice){slow=slow||SLOW;let v=voice||VOIC
  const a=AU.el;if(quiet&&a.src===AU.url[k]&&!a.paused&&!a.ended)return true;try{a.pause()}catch(x){}if(a.src!==AU.url[k])a.src=AU.url[k];else{try{a.currentTime=0}catch(x){}}a.defaultPlaybackRate=r;a.playbackRate=r;try{a.preservesPitch=true}catch(x){}
  const p=a.play();if(p&&p.catch)p.catch(()=>{if(!quiet)say('Your browser blocked the sound. Tap Listen again.','no')});return true}
 function playSent(h,slow){play('s',h,slow)}
-function setVoice(v){VOICE=v;try{localStorage.setItem('w15-voice',v)}catch(e){}loadB('w',v);document.querySelectorAll('[data-voice]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.voice==v))}
+function setVoice(v){VOICE=v;try{localStorage.setItem('w15-voice',v)}catch(e){}document.querySelectorAll('[data-voice]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.voice==v))}
 function mark(h,w){const i=h.indexOf(w);return i<0?esc(h):esc(h.slice(0,i))+'<b>'+esc(w)+'</b>'+esc(h.slice(i+w.length))}
 function sentHTML(w){return `<section class="sents"><h3>Use it: 3 everyday sentences</h3>${(SENT[w.h]||[]).map((s,i)=>`<div class="sent"><div class="st"><div class="zh sh">${mark(s[0],w.h)}</div><div class="sp">${esc(s[1])}</div><div class="se">${esc(s[2])}</div></div><div class="row"><button class="btn alt" data-sh="${esc(s[0])}">Listen</button><button class="btn alt" data-sh="${esc(s[0])}" data-slow="1">Slow</button></div></div>`).join('')}</section>`}
 async function speak(t,slow,quiet){if(await play('w',t,slow,quiet))return;if(quiet)return;
@@ -2352,7 +2352,7 @@ function bxRefresh(){if(view!='write')return;const w=W.find(x=>x.h==cur);if(!w)r
  const py=pySyl(w.h,w.p),me=charMeans(w);
  document.querySelectorAll('#bx .bx').forEach((b,i)=>{const p=b.querySelector('.bxpy');if(p){p.dataset.py=py[i]||'';p.textContent=py[i]||''}const m=b.querySelector('.bxen');if(m)m.textContent=me[i]||''})}
 // download the word audio in the background so the first sound is not late
-setTimeout(()=>{try{loadB('w',VOICE).then(()=>loadB('ws',VOICE)).then(()=>loadB('s',VOICE))}catch(e){}},1200);
+/* audio loads on demand (one small bundle per clip played); the old background preload of every bundle was ~80 MB */
 
 /* ---------- vocabulary tracker: memorized + Hanzi writing, per word and per lesson ---------- */
 let TRF='all',TRQ='';
@@ -3064,7 +3064,7 @@ function meNotes(){const box=$('me-notes');if(!box)return;const L=meNoteList(),t
 function render(){tok++;try{window.__trk&&window.__trk(view,SUBJ)}catch(e){}chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')(SUBJ=='L'?renderMock:SUBJ=='S'?renderMockS:renderMockR)();else if(view=='speak'&&SUBJ=='S')renderSpeak();else if(view=='dlg')renderDlg();else if(view=='weak')renderWeak();else if(view=='cal')renderCal();else if(view=='track')renderTrack();else if(view=='me')renderMe();else (examOver(SUBJ)?renderPlanClosed:SUBJ=='L'?renderPlan:renderPlanX)();window.scrollTo(0,0)}
 document.addEventListener('keydown',e=>{if(view!='write'||e.target.closest('input,textarea'))return;if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
 
-Promise.all([fetch('strokes.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([d,D])=>{S=d;DATA.L=D;PYM=D.PYM||{};arData(D);LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;W=LIB.filter(w=>w.c!='pic').map(w=>({l:w.l,h:w.h,p:w.p,e:w.e}));loadB('w',VOICE);if(!window.HanziWriter)throw 1;meter();subjBar();let s0='L';try{s0=localStorage.getItem('w15-subj')||'L'}catch(e){}if(s0!='L'&&SUBJ_INFO[s0])setSubj(s0);else render()}).catch(()=>{$('main').innerHTML='<div class="panel"><b>The stroke data could not load.</b> Check your connection and reload the page.</div>'});
+Promise.all([fetch('strokes.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([d,D])=>{S=d;DATA.L=D;PYM=D.PYM||{};arData(D);LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;W=LIB.filter(w=>w.c!='pic').map(w=>({l:w.l,h:w.h,p:w.p,e:w.e}));if(!window.HanziWriter)throw 1;meter();subjBar();let s0='L';try{s0=localStorage.getItem('w15-subj')||'L'}catch(e){}if(s0!='L'&&SUBJ_INFO[s0])setSubj(s0);else render()}).catch(()=>{$('main').innerHTML='<div class="panel"><b>The stroke data could not load.</b> Check your connection and reload the page.</div>'});
 }
 </script>
 <footer class="credits"><img class="ft-logo" src="brand/logo-white.png" alt="My-Laoshi 我的老师" width="224" height="70" loading="lazy"><p class="uni">This app is a revision aid. The official textbooks are the main reference for the exams.</p><p class="uni">Character meanings: CC-CEDICT (CC BY-SA 4.0). Pictures and emoji: Microsoft Fluent Emoji (MIT); flags: Twemoji by Twitter (CC BY 4.0).</p><p>Made by: <b>Harbil Abdelghafour</b>, <b>Oussama Ziane</b>, <b>Ayoub Akacha</b>, <b>Islame Chahboune</b> and <b>Hafasa Mounji</b></p><p class="uni"><b>JUFE</b>: Jiangxi University of Finance and Economics <span style="white-space:nowrap">· 江西财经大学</span></p></footer>

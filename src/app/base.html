@@ -234,7 +234,7 @@ async function play(kind,key,slow,quiet,voice){slow=slow||SLOW;let v=voice||VOIC
  const a=AU.el;try{a.pause()}catch(x){}a.src=AU.url[k];const r=slow?0.7:1;a.defaultPlaybackRate=r;a.playbackRate=r;try{a.preservesPitch=true}catch(x){}
  const p=a.play();if(p&&p.catch)p.catch(()=>{if(!quiet)say('Your browser blocked the sound. Tap Listen again.','no')});return true}
 function playSent(h,slow){play('s',h,slow)}
-function setVoice(v){VOICE=v;try{localStorage.setItem('w15-voice',v)}catch(e){}loadB('w',v);document.querySelectorAll('[data-voice]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.voice==v))}
+function setVoice(v){VOICE=v;try{localStorage.setItem('w15-voice',v)}catch(e){}document.querySelectorAll('[data-voice]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.voice==v))}
 function mark(h,w){const i=h.indexOf(w);return i<0?esc(h):esc(h.slice(0,i))+'<b>'+esc(w)+'</b>'+esc(h.slice(i+w.length))}
 function sentHTML(w){return `<section class="sents"><h3>Use it: 3 everyday sentences</h3>${(SENT[w.h]||[]).map((s,i)=>`<div class="sent"><div class="st"><div class="zh sh">${mark(s[0],w.h)}</div><div class="sp">${esc(s[1])}</div><div class="se">${esc(s[2])}</div></div><div class="row"><button class="btn alt" data-sh="${esc(s[0])}">Listen</button><button class="btn alt" data-sh="${esc(s[0])}" data-slow="1">Slow</button></div></div>`).join('')}</section>`}
 async function speak(t,slow,quiet){if(await play('w',t,slow,quiet))return;if(quiet)return;
@@ -605,7 +605,7 @@ function endMock(){
 function render(){tok++;chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')renderMock();else renderPlan();window.scrollTo(0,0)}
 document.addEventListener('keydown',e=>{if(view!='write'||e.target.closest('input,textarea'))return;if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
 
-Promise.all([fetch('strokes.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([d,D])=>{S=d;LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;W=LIB.filter(w=>w.c!='pic').map(w=>({l:w.l,h:w.h,p:w.p,e:w.e}));loadB('w',VOICE);if(!window.HanziWriter)throw 1;meter();render()}).catch(()=>{$('main').innerHTML='<div class="panel"><b>The stroke data could not load.</b> Check your connection and reload the page.</div>'});
+Promise.all([fetch('strokes.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([d,D])=>{S=d;LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;W=LIB.filter(w=>w.c!='pic').map(w=>({l:w.l,h:w.h,p:w.p,e:w.e}));if(!window.HanziWriter)throw 1;meter();render()}).catch(()=>{$('main').innerHTML='<div class="panel"><b>The stroke data could not load.</b> Check your connection and reload the page.</div>'});
 }
 </script>
 </body>
