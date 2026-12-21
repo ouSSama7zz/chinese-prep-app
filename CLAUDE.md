@@ -1,7 +1,7 @@
 # CLAUDE.md — 中文 Exam prep (JUFE elementary Chinese)
 
 A revision web app for one class of JUFE (Jiangxi University of Finance and Economics) beginner Chinese students, for their December 2026 exams:
-Listening Thu 17 Dec · Speaking Interview Mon 21 Dec / Presentation Mon 28 Dec · Reading Wed 23 Dec (moved from 30 Dec) · Comprehensive (HSK 1–2) Tue 29 Dec.
+Listening Thu 17 Dec · Speaking Interview Mon 21 Dec / Presentation Mon 28 Dec · Reading Wed 23 Dec (moved from 30 Dec) · Introduction to China Fri 25 Dec (calendar only, no content) · Comprehensive (HSK 1–2) Tue 29 Dec.
 Owner: Oussama Ziane (study commissioner). Made by Harbil Abdelghafour, Oussama Ziane, Ayoub Akacha, Islame Chahboune and Hafasa Mounji.
 
 Users are beginners, mostly on phones, many inside the WeChat browser in mainland China. Keep English simple. Phone layout matters most.

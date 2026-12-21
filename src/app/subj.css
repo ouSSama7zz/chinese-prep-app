@@ -73,7 +73,7 @@ details.panel summary{cursor:pointer;padding:4px 0;min-height:44px;display:flex;
 .cd .tdy{font-style:normal;font-size:.62rem;font-weight:700;color:var(--red);text-transform:uppercase}
 .ev{color:#fff;border:0;border-radius:6px;padding:3px 4px;font-size:.7rem;line-height:1.15;text-align:left;cursor:pointer;display:flex;flex-direction:column}
 .ev .en{font-size:.62rem;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.evL{background:#c8161d}.evS{background:#1f5fbf}.evR{background:#127a3e}.evC{background:#8a5a00}
+.evL{background:#c8161d}.evS{background:#1f5fbf}.evR{background:#127a3e}.evC{background:#8a5a00}.evI{background:#6b3fa0}
 .cal-key{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:.85rem}
 .cal-key .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
 .cal-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
