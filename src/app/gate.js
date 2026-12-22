@@ -80,7 +80,7 @@
   if(m)mode=m;
   if(!box){box=document.createElement('div');box.className='gate';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','gt-h');document.body.appendChild(box);document.documentElement.classList.add('gated')}
   var up=mode=='up';
-  var LAO=new Date()>=new Date(2026,11,31);try{if(localStorage.getItem('w15-preview')=='1'||/[?&]preview=laoshi/.test(location.search))LAO=true}catch(e){}
+  var LAO=new Date()>=new Date(2027,0,7);try{if(localStorage.getItem('w15-preview')=='1'||/[?&]preview=laoshi/.test(location.search))LAO=true}catch(e){}
   box.innerHTML='<div class="gate-page"><div class="gate-brand"><img class="gate-logo" src="brand/icon-192.png" alt="My-Laoshi" width="56" height="56"><div>'+(LAO?'<b>My-Laoshi</b><small>我的老师 · HSK 1–4 · Library · Plan · Mock tests</small>':'<b>中文 Exam prep</b><small>Listening · Speaking · Reading · Comprehensive</small>')+'</div></div>'+
    '<form class="gate-card" novalidate><div class="gate-tabs" role="tablist"><button type="button" role="tab" data-m="up" aria-selected="'+up+'">Sign up</button><button type="button" role="tab" data-m="in" aria-selected="'+!up+'">Log in</button></div>'+
    (up?'<h2 id="gt-h">Create your account</h2><p class="gate-sub">First time here? Enter your name and WeChat ID once.</p>'+
