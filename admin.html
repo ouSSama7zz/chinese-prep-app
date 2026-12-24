@@ -157,7 +157,7 @@ function draw(){
  document.querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{sortBy=th.dataset.s;draw()});
  $('csv').onclick=csv;
  if($('tf'))$('tf').onsubmit=async e=>{e.preventDefault();const r=$('tr');r.textContent='Sending…';try{await api('POST','',{test:$('tm').value});r.textContent='Sent. Check the inbox and the spam folder.'}catch(x){r.textContent=x.message}};
- document.querySelectorAll('[data-clr]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove the email of '+b.dataset.n+'? They will be asked for a new one.'))return;b.disabled=true;try{await api('POST','',{clearMail:+b.dataset.clr});D=await api('GET');draw()}catch(e){alert(e.message);b.disabled=false}});
+ document.querySelectorAll('[data-clr]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove the email of '+b.dataset.n+'? They can enter a new one at the next log-in.'))return;b.disabled=true;try{await api('POST','',{clearMail:+b.dataset.clr});D=await api('GET');draw()}catch(e){alert(e.message);b.disabled=false}});
  $('fbs').onchange=e=>{fbSub=e.target.value;draw()};if($('fbcsv'))$('fbcsv').onclick=fbCSV;
  document.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>{openId=openId==b.dataset.det?null:b.dataset.det;draw()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
@@ -165,7 +165,7 @@ function draw(){
   b.disabled=true;try{await api('DELETE','?id='+encodeURIComponent(b.dataset.del));D=await api('GET');draw()}catch(e){alert(e.message);b.disabled=false}});
 }
 /* reminder emails: what is set up, and a test */
-function mailHTML(U){const s=D.mailSetup;if(!s)return'';const db=!U.length||'email' in U[0],ok=db&&s.key&&s.from&&s.cron,li=(v,t)=>`<li>${v?'✅':'⬜'} ${t}</li>`;
+function mailHTML(U){const s=D.mailSetup;if(!s||!s.on)return'';const db=!U.length||'email' in U[0],ok=db&&s.key&&s.from&&s.cron,li=(v,t)=>`<li>${v?'✅':'⬜'} ${t}</li>`;
  return `<section class="card"><h2>Reminder emails ${ok?'· ready':'· not ready yet'}</h2>${ok?'':`<ul style="list-style:none;padding:0;margin:0 0 10px;line-height:1.9">${li(db,'Database updated (run the latest supabase/schema.sql)')}${li(s.key,'BREVO_API_KEY is set in Vercel')}${li(s.from,'MAIL_FROM is set in Vercel (the sender address verified in Brevo)')}${li(s.cron,'CRON_SECRET is set in Vercel (16 characters or more)')}</ul>`}
  <p class="mute">Sent once a day between 08:00 and 09:00 China time: 4 days before and 1 day before each exam, or when a student did not open the app the day before. ${U.filter(u=>u.email).length} of ${U.length} students have an email.</p>
  <form id="tf" class="tools"><input type="email" id="tm" placeholder="you@gmail.com" aria-label="Test email address" required><button class="btn alt"${ok?'':' disabled'}>Send a test email</button><span id="tr" role="status"></span></form></section>`}
@@ -178,7 +178,7 @@ function detHTML(u){const T=appT(u),P=prog(u),days=[];for(let i=13;i>=0;i--){con
    ${P.subs.length?`<h3>Plan</h3>${P.subs.map(([k,v])=>`<div>${esc(SUB[k]||k)}: <b>${v.all}%</b> of plan · ${PST[v.status]||''}${v.catchUp?' · '+v.catchUp+' min to catch up':''}</div>`).join('')}`:''}</div>
   <div><h3>Last ${op.length} openings (China time)</h3>${op.length?`<ol class="ops">${op.map(t=>`<li>${esc(new Date(t).toLocaleDateString('en-GB',{timeZone:'Asia/Shanghai',weekday:'short',day:'numeric',month:'short'}))} · <b>${hmS(t)}</b></li>`).join('')}</ol>`:'<p class="mute">No openings recorded.</p>'}
    <p class="mute">Signed up ${dt(u.created)} · last saved ${u.savedAt?ago(u.savedAt):'—'}</p>
-   <h3>Email reminders</h3><p>${u.email?`${esc(u.email)} · ${u.mailOff?'turned off by the student':'on'} · ${u.mails||0} sent${u.lastMail?', last '+dt(u.lastMail):''}`:'No email yet. The student is asked for it at the next visit.'}</p>${u.email?`<button class="btn alt" data-clr="${u.id}" data-n="${esc(u.name)}">Remove this email</button> <span class="mute">for a student who typed it wrong</span>`:''}</div>
+   <h3>${D.mailSetup&&D.mailSetup.on?'Email reminders':'Email'}</h3><p>${u.email?`${esc(u.email)}${D.mailSetup&&D.mailSetup.on?` · ${u.mailOff?'turned off by the student':'on'} · ${u.mails||0} sent${u.lastMail?', last '+dt(u.lastMail):''}`:''}`:'No email yet.'}</p>${u.email?`<button class="btn alt" data-clr="${u.id}" data-n="${esc(u.name)}">Remove this email</button> <span class="mute">for a student who typed it wrong</span>`:''}</div>
  </div></td></tr>`}
 function csv(){
  const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};

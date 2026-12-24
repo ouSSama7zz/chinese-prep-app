@@ -18,12 +18,13 @@
  }
  // the app calls this from render() with its current section and subject
  window.__trk=function(v,s){track('view',v,s)};
+ var MAILON=false; // reminder emails paused (24 Dec 2026), see CLAUDE.md
  // email for reminders: used by Dashboard → Reminders
  var MAILRE=/^[a-z0-9](?:[a-z0-9._%+-]{0,62}[a-z0-9])?@(gmail|outlook)\.com$/,MAILBAD='Please enter your Gmail or Outlook address. It must end with @gmail.com or @outlook.com.';
  function mailState(){var t=ls.g(TK);if(!t||!live)return Promise.resolve(null);return fetch(API+'email',{headers:{'x-token':t},cache:'no-store'}).then(function(r){return r.ok?r.json():null})}
- window.__mail={state:mailState,set:function(v){v=String(v).trim().toLowerCase();if(!MAILRE.test(v))return Promise.resolve({error:MAILBAD});return post('email',{token:ls.g(TK),email:v})},off:function(o){return post('email',{token:ls.g(TK),off:!!o})}};
+ window.__mail={on:MAILON,state:mailState,set:function(v){v=String(v).trim().toLowerCase();if(!MAILRE.test(v))return Promise.resolve({error:MAILBAD});return post('email',{token:ls.g(TK),email:v})},off:function(o){return post('email',{token:ls.g(TK),off:!!o})}};
  // students who signed up before emails were needed: ask once. If the server does not answer, never block the app.
- function askMail(){mailState().then(function(s){if(s&&s.ready&&!s.has&&!box)show('mail')}).catch(function(){})}
+ function askMail(){if(!MAILON)return;mailState().then(function(s){if(s&&s.ready&&!s.has&&!box)show('mail')}).catch(function(){})}
 
 
  /* ---------- progress sync: the account remembers the student's progress on every phone ---------- */
@@ -98,7 +99,7 @@
    '<p class="gate-help">Find it in WeChat → Me → under your name (微信号).</p>')+
    '<label>Email<input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="80" required placeholder="name@gmail.com"></label>'+
    '<p class="gate-help">Only <b>@gmail.com</b> or <b>@outlook.com</b>. '+(up||ml?'Check the spelling: you need it to log in on a new phone.':'No email in your account yet? The one you enter here is saved.')+'</p>'+
-   (up?'<label class="gate-ok"><input type="checkbox" name="consent"> <span>I agree that the app saves my name, WeChat ID, email, study progress, notes and study time, to keep my progress, to see how the app is used, and to send me exam and study reminders (sent with the email service Brevo). They are not used for anything else. I can turn the emails off in the Dashboard. To delete my data, I message the class study commissioner.</span></label>'
+   (up?'<label class="gate-ok"><input type="checkbox" name="consent"> <span>I agree that the app saves my name, WeChat ID, email, study progress, notes and study time, '+(MAILON?'to keep my progress, to see how the app is used, and to send me exam and study reminders (sent with the email service Brevo). They are not used for anything else. I can turn the emails off in the Dashboard.':'to log me in, to keep my progress and to see how the app is used. They are not used for anything else.')+' To delete my data, I message the class study commissioner.</span></label>'
    :ml?'<p class="gate-help">Used only for reminders and to log in. Emails are sent with the service Brevo. Turn them off any time in Dashboard → Reminders.</p>':'')+
    '<p class="gate-err" role="alert" hidden></p><button class="btn" type="submit">'+(ml?'Save my email':up?'Create account':'Log in')+'</button>'+
    (ml?'':'<p class="gate-switch">'+(up?'Already have an account? <button type="button" class="linkbtn" data-m="in">Log in</button>':'New here? <button type="button" class="linkbtn" data-m="up">Sign up</button>')+'</p>')+'</form>'+

@@ -53,7 +53,7 @@ vercel.json  Vercel settings (caching, security headers)
 3. **Admin password:** Vercel → Settings → Environment Variables → add `ADMIN_KEY` = a long password you choose (12+ characters).
 4. **Deployments** → latest → **Redeploy**.
 
-5. **Reminder emails (optional):** create a free account at brevo.com → verify a sender address → create an API key. In Vercel add `BREVO_API_KEY`, `MAIL_FROM` (the verified address) and `CRON_SECRET` (a long random text, 16+ characters), then **Redeploy**. The admin page shows what is missing and can send a test email.
+5. **Reminder emails (paused since 24 Dec 2026, see CLAUDE.md):** create a free account at brevo.com → verify a sender address → create an API key. In Vercel add `BREVO_API_KEY`, `MAIL_FROM` (the verified address) and `CRON_SECRET` (a long random text, 16+ characters), then **Redeploy**. The admin page shows what is missing and can send a test email.
 
 Until steps 1–2 are done, students can still use the app (their sign-up waits on the phone and is sent later).
 

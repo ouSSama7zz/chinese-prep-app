@@ -34,6 +34,7 @@ module.exports = route(['GET', 'DELETE', 'POST'], async (req, res) => {
     }
     const to = mail.cleanEmail(b.test), s = mail.setup();
     if (!mail.EMAIL_RE.test(to)) return send(res, 400, { error: 'Use a Gmail or Outlook address.' });
+    if (!s.on) return send(res, 400, { error: 'Reminder emails are paused.' });
     if (!s.key || !s.from || !s.cron) return send(res, 400, { error: 'First add BREVO_API_KEY, MAIL_FROM and CRON_SECRET in Vercel, then redeploy.' });
     const today = mail.cnDay(), p = mail.pick(today, [], false) || { type: 'plan', kinds: [], exams: [], up: [] };
     if (!p.up.length) return send(res, 400, { error: 'No exams left, so there is no reminder to test.' });

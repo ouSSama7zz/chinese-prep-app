@@ -1516,7 +1516,7 @@ function remOpen(){const E=calEvents().map(v=>({...v,n0:daysTo(v.d)})).filter(v=
 (()=>{if(LAOSHI)return;let last='';try{last=localStorage.getItem('w15-rem')||''}catch(e){}if(last===dayKey())return;
  const go=()=>{if(document.documentElement.classList.contains('gated')||($('xs')&&!$('xs').hidden)||document.hidden){setTimeout(go,2500);return}if(remOpen())try{localStorage.setItem('w15-rem',dayKey())}catch(e){}};setTimeout(go,1500)})();
 /* Dashboard → Reminders */
-async function meMail(){const el=$('me-mail');if(!el)return;const M=window.__mail;let s=null;if(M)try{s=await M.state()}catch(e){}if(!el.isConnected)return;
+async function meMail(){const el=$('me-mail');if(!el)return;const M=window.__mail;let s=null;if(M&&M.on)try{s=await M.state()}catch(e){}if(!el.isConnected)return;
  const cal=`<h4>Phone calendar</h4><p class="tip">Your phone reminds you 4 days and 1 day before each exam, even when the app is closed. In WeChat, first open the app in your browser (··· → Open in browser).</p>${icsLink()}`;
  el.innerHTML=`<h3>Reminders</h3>${s&&s.ready?`<form class="me-mf"><label>Email for reminders<input type="email" name="email" value="${esc(s.email||'')}" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com or name@outlook.com"></label><button class="btn sm">Save</button></form>
  <label class="me-chk"><input type="checkbox"${s.off?'':' checked'}> Send me exam and study reminders by email</label><p class="tip" role="status"></p>`:''}${ONWEB?cal:''}`;

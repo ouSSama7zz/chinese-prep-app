@@ -8,6 +8,7 @@ const MAX = 280; // the free mail plan allows 300 a day
 module.exports = route(['GET'], async (req, res) => {
   const s = setup(), h = x => crypto.createHash('sha256').update(String(x)).digest();
   if (!s.cron || !crypto.timingSafeEqual(h(req.headers.authorization || ''), h('Bearer ' + process.env.CRON_SECRET))) return send(res, 401, { error: 'Not allowed' });
+  if (!s.on) return send(res, 200, { ok: true, paused: true, sent: 0 });
   if (!s.key || !s.from) return send(res, 200, { ok: false, error: 'BREVO_API_KEY or MAIL_FROM is not set' });
   const today = cnDay(), jobs = [];
   for (const u of (await rpc('app_mail_due', { p_today: today })) || []) { const p = pick(today, u.sent, u.active); if (p) jobs.push({ u, p }); }

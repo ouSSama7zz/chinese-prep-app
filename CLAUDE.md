@@ -71,6 +71,13 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
   email a day per student: 4 days before, 1 day before, or a plan reminder after a day without opening the app). Texts and rules: lib/mail.js. Unsubscribe: api/unsub.js.
 - Everything works without the new SQL functions (NO_SCHEMA fallback): emails are then checked but not stored.
 
+### Reminder emails: on/off — currently OFF (paused by the owner, 24 Dec 2026; turn on only when he asks)
+
+To turn on: `MAIL_ON = true` in lib/mail.js, `MAILON=true` in src/app/gate.js, and add to vercel.json
+`"functions":{"api/cron.js":{"maxDuration":60}},"crons":[{"path":"/api/cron","schedule":"0 0 * * *"}]`; then build and push.
+Needs the latest schema.sql and BREVO_API_KEY, MAIL_FROM, CRON_SECRET. Students who sign up while it is off did NOT agree to reminder emails
+(the consent text is different): ask them before sending. The email field at sign-up / log-in, the reminder card and exams.ics stay on.
+
 ## Build rules (read before editing)
 
 - `build/patch.py` uses `R(old, new, count)`: each `old` must appear in `base.html` exactly `count` times, or the build stops.
