@@ -1,0 +1,363 @@
+"""Reading mock exam bank in the real exam format (given to the class on 24 Dec 2026). Writes BANK in src/data/data_R.json.
+usage: python3 tools/data/reading/exam_bank.py      (then python3 build/build.py)
+7 parts: 1 word-picture true/false · 2 write the pinyin · 3 order the words · 4 sentence-picture · 5 question-response · 6 word bank · 7 reading.
+All sentences are our own (no textbook text). Vocabulary: words of the class subjects only (checked below).
+"""
+import json, os, re, sys
+from pypinyin import lazy_pinyin, Style
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+SRC = os.path.join(ROOT, 'src', 'data')
+PARTS = [
+ {'n': '看图判断', 'e': 'Decide whether the words match the pictures', 'k': 5},
+ {'n': '写拼音', 'e': 'Write the pinyin for the underlined characters', 'k': 5},
+ {'n': '连词成句', 'e': 'Put the words into a sentence', 'k': 5},
+ {'n': '看句子选图片', 'e': 'Choose the picture for each sentence', 'k': 5},
+ {'n': '问答配对', 'e': 'Choose the question or response for each sentence', 'k': 5},
+ {'n': '选词填空', 'e': 'Fill in the blanks with the right words', 'k': 5},
+ {'n': '阅读理解', 'e': 'Reading comprehension', 'k': 5}]
+INTRO = ('This mock follows the 7 parts of your real Reading exam. The teacher did not say how many questions each part has, so we use 5 per part. '
+         'Practice shows the answer, pinyin and English after each question; the full mock shows everything at the end.')
+
+# --- 1. word | picture | group (a wrong picture always comes from another group)
+P1 = '''西瓜|watermelon|food
+香蕉|banana|food
+苹果|red-apple|food
+面包|bread|food
+米饭|cooked-rice|food
+面条儿|steaming-bowl|food
+牛奶|glass-of-milk|food
+咖啡|hot-beverage|food
+鸡蛋|egg|food
+鱼|fish|animal
+猫|cat-face|animal
+狗|dog-face|animal
+马|horse|animal
+老虎|tiger-face|animal
+牛|cow-face|animal
+飞机|airplane|transport
+火车|locomotive|transport
+自行车|bicycle|transport
+公共汽车|bus|transport
+出租车|taxi|transport
+太阳|sun|sky
+月亮|crescent-moon|sky
+下雨|umbrella-with-rain-drops|sky
+雪|snowflake|sky
+星星|star|sky
+足球|soccer-ball|sport
+篮球|basketball|sport
+羽毛球|badminton|sport
+游泳|person-swimming|sport
+跑步|person-running|sport
+衣服|t-shirt|wear
+运动鞋|running-shoe|wear
+手表|watch|wear
+裤子|jeans|wear
+电脑|laptop|thing
+电视|television|thing
+电话|telephone|thing
+床|bed|thing
+椅子|chair|thing
+医生|health-worker|person
+学生|student|person
+妈妈|woman|person
+睡觉|sleeping-face|action
+唱歌|microphone|action
+生日|birthday-cake|day
+结婚|wedding|day'''
+
+# --- 2. sentence with [underlined] word | pinyin | English
+P2 = '''我[妹妹]今年八岁。|mèi mei|My younger sister is eight this year.
+今天是我的[生日]。|shēng rì|Today is my birthday.
+他是我的好[朋友]。|péng you|He is my good friend.
+你叫什么[名字]？|míng zi|What is your name?
+我妈妈是[医生]。|yī shēng|My mother is a doctor.
+我在大学[学习]汉语。|xué xí|I study Chinese at university.
+他会说[汉语]。|Hàn yǔ|He can speak Chinese.
+我[喜欢]吃西瓜。|xǐ huan|I like eating watermelon.
+我买了一个[西瓜]。|xī guā|I bought a watermelon.
+你想吃什么[水果]？|shuǐ guǒ|What fruit do you want to eat?
+外面[下雨]了。|xià yǔ|It is raining outside.
+今天的[月亮]真漂亮。|yuè liang|The moon is really beautiful today.
+他坐[火车]去北京。|huǒ chē|He goes to Beijing by train.
+我们坐[飞机]去旅游。|fēi jī|We are travelling by plane.
+爸爸在[公司]工作。|gōng sī|Dad works at a company.
+你们什么时候[结婚]？|jié hūn|When are you getting married?
+弟弟很喜欢[篮球]。|lán qiú|My younger brother likes basketball a lot.
+她的[眼睛]很大。|yǎn jing|Her eyes are big.
+我十一点[睡觉]。|shuì jiào|I go to sleep at eleven.
+[桌子]上有一本书。|zhuō zi|There is a book on the table.
+请给我一个[杯子]。|bēi zi|Please give me a cup.
+我们在[教室]上课。|jiào shì|We have class in the classroom.
+李老师[教]我们汉语。|jiāo|Teacher Li teaches us Chinese.
+这件[衣服]很漂亮。|yī fu|This piece of clothing is beautiful.
+这双鞋很[便宜]。|pián yi|This pair of shoes is cheap.
+坐火车很[方便]。|fāng biàn|Taking the train is convenient.
+祝你生日[快乐]！|kuài lè|Happy birthday to you!
+我喜欢听[音乐]。|yīn yuè|I like listening to music.
+明天我们有[考试]。|kǎo shì|We have an exam tomorrow.
+我们去[食堂]吃饭吧。|shí táng|Let's go and eat in the canteen.
+我的[手表]是新的。|shǒu biǎo|My watch is new.
+请给我看一下[菜单]。|cài dān|Please let me have a look at the menu.
+你喜欢什么[颜色]？|yán sè|What colour do you like?
+他去[商店]买东西。|shāng diàn|He goes to the shop to buy things.
+我[觉得]汉语很有意思。|jué de|I think Chinese is interesting.
+对不起，我没有[时间]。|shí jiān|Sorry, I don't have time.
+星期天我常常[休息]。|xiū xi|I often rest on Sundays.
+[昨天]下雪了。|zuó tiān|It snowed yesterday.
+我爱喝[牛奶]。|niú nǎi|I love drinking milk.
+他在[银行]工作。|yín háng|He works at a bank.
+认识你很[高兴]。|gāo xìng|Nice to meet you.
+你的[电话]是多少？|diàn huà|What is your phone number?
+弟弟[长大]了。|zhǎng dà|My younger brother has grown up.
+这条裤子太[长]了。|cháng|These trousers are too long.
+我的[同学]是美国人。|tóng xué|My classmate is American.
+[服务员]，我要一杯咖啡。|fú wù yuán|Waiter, I'd like a cup of coffee.'''
+
+# --- 3. words in the right order + end mark | English | other accepted orders (;)
+P3 = '''我/有/两个/妹妹。|I have two younger sisters.|
+我妈妈/是/医生/。|My mother is a doctor.|SKIP
+他/喜欢/喝/咖啡。|He likes drinking coffee.|
+今天/我们/不/上课。|We don't have class today.|我们/今天/不/上课
+他/在/商店/买/水果。|He is buying fruit in the shop.|
+你/叫/什么/名字？|What is your name?|
+我/和/朋友/去/看/电影。|My friend and I are going to see a film.|朋友/和/我/去/看/电影
+明天/是/我的/生日。|Tomorrow is my birthday.|我的/生日/是/明天
+她/会/说/汉语。|She can speak Chinese.|
+我/每天/六点/起床。|I get up at six every day.|每天/我/六点/起床;每天/六点/我/起床
+杯子/在/桌子/上。|The cup is on the table.|
+这/件/衣服/很/漂亮。|This piece of clothing is beautiful.|
+你/想/吃/什么？|What do you want to eat?|
+他/昨天/没/去/学校。|He didn't go to school yesterday.|昨天/他/没/去/学校
+我的/同学/都/喜欢/音乐。|My classmates all like music.|
+今天/外面/下雪/了。|It is snowing outside today.|外面/今天/下雪/了
+请/给/我/一杯/水。|Please give me a cup of water.|
+他/坐/飞机/去/北京。|He goes to Beijing by plane.|他/去/北京/坐/飞机
+你/现在/在/哪儿？|Where are you now?|现在/你/在/哪儿
+这个/西瓜/多少/钱？|How much is this watermelon?|多少/钱/这个/西瓜
+姐姐/在/教室/学习/汉语。|My older sister is studying Chinese in the classroom.|
+我们/一起/去/吃饭/吧。|Let's go and eat together.|
+他/觉得/汉语/很/有意思。|He thinks Chinese is interesting.|
+晚上/我/常常/听/音乐。|In the evening I often listen to music.|我/晚上/常常/听/音乐;我/常常/晚上/听/音乐
+你/是/哪国/人？|What country are you from?|
+那/本/书/是/谁的？|Whose book is that?|谁的/书/是/那/本;那/本/是/谁的/书
+医院/在/学校/旁边。|The hospital is next to the school.|学校/在/医院/旁边
+我/不/想/睡懒觉。|I don't want to sleep in.|
+他们/正在/打/篮球。|They are playing basketball.|
+你/为什么/不/高兴？|Why are you unhappy?|为什么/你/不/高兴
+火车站/离/我家/很/远。|The train station is far from my home.|我家/离/火车站/很/远
+我/今年/十九/岁。|I am nineteen this year.|今年/我/十九/岁'''
+
+# --- 4. picture | sentence | English | tags (sentences shown together never share a tag)
+P4 = '''cat-face|小猫在椅子下面。|The kitten is under the chair.|animal room
+dog-face|我家有一条小狗。|We have a little dog at home.|animal
+horse|他会骑马。|He can ride a horse.|animal transport
+fish|妈妈买了两条鱼。|Mum bought two fish.|animal shop food
+sun|今天是晴天，天气很好。|It is sunny today; the weather is nice.|weather sky
+umbrella-with-rain-drops|外面下雨了。|It is raining outside.|weather sky
+snowflake|昨天下雪了，很冷。|It snowed yesterday; it was cold.|weather sky
+hot-beverage|我每天早上喝一杯咖啡。|I drink a cup of coffee every morning.|drink food
+glass-of-milk|弟弟每天喝牛奶。|My younger brother drinks milk every day.|drink food
+watermelon|这个西瓜很甜。|This watermelon is sweet.|food fruit
+banana|我买了一斤香蕉。|I bought half a kilo of bananas.|food fruit shop
+bread|早饭我吃面包。|I eat bread for breakfast.|food
+steaming-bowl|他喜欢吃面条儿。|He likes eating noodles.|food
+cooked-rice|中午我们吃米饭。|We eat rice at noon.|food
+airplane|他坐飞机去北京。|He goes to Beijing by plane.|transport
+locomotive|我们坐火车去旅游。|We are travelling by train.|transport
+bicycle|我骑自行车去学校。|I cycle to school.|transport study
+bus|她坐公共汽车去上班。|She takes the bus to work.|transport
+soccer-ball|星期六我们去踢足球。|On Saturday we go to play football.|sport
+basketball|他们正在打篮球。|They are playing basketball.|sport
+person-swimming|我朋友很喜欢游泳。|My friend likes swimming a lot.|sport
+person-running|爸爸每天早上跑步。|Dad runs every morning.|sport
+sleeping-face|星期天他常常睡懒觉。|He often sleeps in on Sundays.|sleep room
+clock:6:30|现在六点半。|It is half past six.|time
+clock:8:0|八点了，上课了。|It's eight o'clock; class has started.|time study
+musical-notes|姐姐在听音乐。|My older sister is listening to music.|music
+microphone|他很喜欢唱歌。|He likes singing a lot.|music
+birthday-cake|祝你生日快乐！|Happy birthday to you!|day food
+health-worker|我妈妈是医生。|My mother is a doctor.|person sick
+books|这些书都是我的。|These books are all mine.|study
+telephone|喂，您找谁？|Hello, who are you looking for? (on the phone)|device
+laptop|这是我的新电脑。|This is my new computer.|device study
+television|晚上我们在家看电视。|In the evening we watch TV at home.|device room
+running-shoe|这双运动鞋很便宜。|This pair of sports shoes is cheap.|wear shop sport
+t-shirt|这件衣服太小了。|This piece of clothing is too small.|wear
+face-with-thermometer|他生病了，没去上课。|He is ill and didn't go to class.|sick person study
+shopping-cart|妈妈去超市买东西。|Mum goes to the supermarket to buy things.|shop person
+deciduous-tree|学校里有很多大树。|There are many big trees in the school.|nature study
+crescent-moon|你看，今天的月亮真漂亮！|Look, the moon is so beautiful today!|sky nature
+bed|房间里有一张床。|There is a bed in the room.|room sleep
+wedding|他们明天结婚。|They are getting married tomorrow.|day person
+watch|我的手表是去年买的。|I bought my watch last year.|wear time shop'''
+
+# --- 5. question/sentence | response | English of both | category (one per category in a set, so only one answer fits)
+P5 = '''你叫什么名字？|我叫李月。|What is your name? — My name is Li Yue.|name
+您贵姓？|我姓王。|May I have your surname? — My surname is Wang.|name
+你是哪国人？|我是美国人。|What country are you from? — I am American.|nation
+现在几点？|现在八点半。|What time is it now? — It is half past eight.|time
+你每天几点起床？|我早上六点起床。|What time do you get up? — I get up at six in the morning.|time
+今天几号？|今天十二月三十号。|What date is it today? — Today is 30 December.|date
+今天星期几？|今天星期三。|What day is it today? — Today is Wednesday.|date
+你什么时候来中国的？|去年九月来的。|When did you come to China? — Last September.|date
+你今年多大？|我今年十九岁。|How old are you this year? — I am nineteen.|age
+你女儿几岁了？|她五岁了。|How old is your daughter? — She is five.|age
+苹果多少钱一斤？|五块钱一斤。|How much are the apples per half kilo? — Five yuan.|price
+这件衣服多少钱？|一百二十块钱。|How much is this piece of clothing? — 120 yuan.|price
+请问，医院在哪儿？|在学校旁边。|Excuse me, where is the hospital? — Next to the school.|place
+你看见我的手机了吗？|看见了，在桌子上。|Have you seen my phone? — Yes, it's on the table.|place
+你住在哪儿？|我住在学校里。|Where do you live? — I live on campus.|place
+谢谢你！|不客气！|Thank you! — You're welcome!|polite
+对不起！|没关系。|Sorry! — It's OK.|polite
+祝你生日快乐！|谢谢你！|Happy birthday! — Thank you!|polite
+你想吃什么？|我想吃面条儿。|What do you want to eat? — I want to eat noodles.|food
+你想喝什么？|我想喝果汁。|What do you want to drink? — I want to drink juice.|food
+你爸爸做什么工作？|他是医生。|What does your father do? — He is a doctor.|person
+那个人是谁？|她是我的汉语老师。|Who is that person? — She is my Chinese teacher.|person
+你家有几口人？|我家有四口人。|How many people are in your family? — Four.|family
+你怎么去北京？|我坐火车去。|How are you going to Beijing? — By train.|travel
+你家离学校远吗？|不远，走路十分钟。|Is your home far from school? — No, a ten-minute walk.|travel place
+明天天气怎么样？|明天下雨，很冷。|How is the weather tomorrow? — Rain, and cold.|weather
+你昨天为什么没来上课？|因为我生病了。|Why didn't you come to class yesterday? — Because I was ill.|reason
+你的爱好是什么？|我喜欢打篮球。|What is your hobby? — I like playing basketball.|hobby
+你在做什么呢？|我在看书呢。|What are you doing? — I'm reading.|doing
+你会说汉语吗？|会，我会说一点儿汉语。|Can you speak Chinese? — Yes, a little.|ability
+我们一起去看电影吧！|好啊，几点去？|Let's go and see a film! — OK, what time?|invite
+你买了几本书？|我买了三本。|How many books did you buy? — I bought three.|count
+你觉得汉语怎么样？|我觉得汉语很有意思。|What do you think of Chinese? — I think it's interesting.|opinion
+你喜欢什么颜色？|我喜欢红色。|What colour do you like? — I like red.|colour'''
+
+# --- 6. sets: word bank (last word = extra, not used) / 5 sentences with （word） | English
+P6 = [
+ ('本 喜欢 医生 冷 在 一起', ['我买了一（本）汉语书。|I bought a Chinese book.', '妹妹很（喜欢）听音乐。|My younger sister really likes listening to music.', '他生病了，要去看（医生）。|He is ill and needs to see a doctor.', '今天下雪了，外面很（冷）。|It snowed today; it is cold outside.', '老师（在）教室里。|The teacher is in the classroom.']),
+ ('名字 几 漂亮 坐 因为 水果', ['你叫什么（名字）？|What is your name?', '现在（几）点了？|What time is it now?', '你的衣服真（漂亮）！|Your clothes are really beautiful!', '我们（坐）飞机去北京。|We go to Beijing by plane.', '他没来上课，（因为）他生病了。|He didn\'t come to class because he was ill.']),
+ ('岁 说 贵 生日 和 手表', ['我弟弟今年十（岁）。|My younger brother is ten this year.', '你会（说）英语吗？|Can you speak English?', '这个电脑太（贵）了，我不买。|This computer is too expensive; I won\'t buy it.', '今天是我的（生日），我们吃蛋糕。|Today is my birthday; we are eating cake.', '我（和）朋友去看电影。|I go to see a film with my friend.']),
+ ('件 怎么 旁边 睡觉 已经 公司', ['这（件）衣服多少钱？|How much is this piece of clothing?', '请问，去火车站（怎么）走？|Excuse me, how do I get to the train station?', '商店在学校（旁边）。|The shop is next to the school.', '晚上十一点了，我要（睡觉）了。|It\'s eleven at night; I\'m going to sleep.', '我们（已经）到北京了。|We have already arrived in Beijing.']),
+ ('杯 太 洗 时间 但是 高兴', ['我想喝一（杯）牛奶。|I want to drink a cup of milk.', '这件衣服（太）大了。|This piece of clothing is too big.', '妈妈在（洗）衣服。|Mum is washing clothes.', '对不起，我今天没有（时间）。|Sorry, I don\'t have time today.', '这个菜很贵，（但是）不好吃。|This dish is expensive, but it doesn\'t taste good.']),
+ ('下雨 离 给 条 最 医院', ['你看，外面（下雨）了！|Look, it\'s raining outside!', '我家（离）学校不远。|My home is not far from school.', '我（给）妈妈打电话。|I phone my mum.', '我买了一（条）鱼。|I bought a fish.', '水果里，我（最）喜欢吃西瓜。|Of all fruits, I like watermelon most.']),
+ ('从 别 真 起床 颜色 多少', ['我（从）美国来。|I come from the USA.', '上课了，（别）说话！|Class has started; don\'t talk!', '这个西瓜（真）甜！|This watermelon is really sweet!', '我每天早上七点（起床）。|I get up at seven every morning.', '你喜欢什么（颜色）？|What colour do you like?']),
+ ('觉得 快 长 让 有时候 苹果', ['我（觉得）汉语很有意思。|I think Chinese is interesting.', '坐飞机比坐火车（快）。|Flying is faster than taking the train.', '这条裤子太（长）了。|These trousers are too long.', '老师（让）我们写汉字。|The teacher asks us to write characters.', '星期天我（有时候）去游泳，有时候在家看书。|On Sundays I sometimes swim and sometimes read at home.']),
+]
+
+# --- 7. text | English | questions: q | right / wrong / wrong | English of the question
+P7 = [
+ ('我叫大卫，是美国人。我今年二十岁，是大学生。我来中国学习汉语。我每天早上八点上课，下午去图书馆学习。我觉得汉语很有意思。',
+  'I\'m David, an American. I\'m twenty and a university student. I came to China to study Chinese. I have class at eight every morning and go to the library to study in the afternoon. I think Chinese is interesting.',
+  ['大卫是哪国人？|美国人/英国人/中国人|What country is David from?', '大卫下午去哪儿？|图书馆/商店/医院|Where does David go in the afternoon?', '大卫觉得汉语怎么样？|很有意思/没有意思/太贵了|What does David think of Chinese?']),
+ ('今天是星期六，我和妈妈去超市买东西。我们买了苹果、牛奶和面包。苹果五块钱一斤，我们买了两斤。妈妈还买了一条鱼，她说晚上给我们做鱼吃。',
+  'Today is Saturday; Mum and I went to the supermarket. We bought apples, milk and bread. Apples were five yuan per half kilo and we bought two. Mum also bought a fish; she said she will cook it for us tonight.',
+  ['今天星期几？|星期六/星期天/星期五|What day is it today?', '他们买苹果，一共多少钱？|十块/五块/两块|How much were the apples in total?', '他们晚上吃什么？|鱼/鸡肉/面条儿|What will they eat tonight?']),
+ ('我家有五口人：爸爸、妈妈、哥哥、妹妹和我。爸爸是医生，妈妈是老师。哥哥在北京工作。妹妹今年八岁，她很喜欢小猫。',
+  'There are five people in my family: Dad, Mum, my older brother, my younger sister and me. Dad is a doctor and Mum is a teacher. My brother works in Beijing. My sister is eight and loves kittens.',
+  ['他家有几口人？|五口/四口/六口|How many people are in the family?', '妈妈做什么工作？|老师/医生/服务员|What does Mum do?', '哥哥在哪儿工作？|北京/医院/学校|Where does the older brother work?']),
+ ('昨天下雪了，天气很冷。尼克没穿棉衣，今天他生病了。医生让他多喝热水，多休息。他今天没去上课，在房间里睡觉。',
+  'It snowed yesterday and was very cold. Nick didn\'t wear a padded coat, and today he is ill. The doctor told him to drink more hot water and rest. He didn\'t go to class today; he is sleeping in his room.',
+  ['昨天天气怎么样？|下雪了，很冷/下雨了/很热|How was the weather yesterday?', '尼克为什么生病了？|因为他没穿棉衣/因为他没吃饭/因为他没喝水|Why is Nick ill?', '尼克今天在做什么？|在睡觉/在上课/在打篮球|What is Nick doing today?']),
+ ('我的好朋友叫李月。她的眼睛很大，非常漂亮。她喜欢唱歌，也喜欢游泳。星期天我们常常一起去游泳，游泳以后一起吃饭。',
+  'My good friend is called Li Yue. Her eyes are big and she is very beautiful. She likes singing and also swimming. On Sundays we often go swimming together and eat together afterwards.',
+  ['李月的眼睛怎么样？|很大/很小/很长|What are Li Yue\'s eyes like?', '李月喜欢做什么？|唱歌和游泳/跑步和跳舞/看书和写字|What does Li Yue like doing?', '她们常常星期几去游泳？|星期天/星期一/星期五|On which day do they often go swimming?']),
+ ('王老师教我们汉语。她说话不快，我们都能听懂。上课的时候，她常常让我们读书、写汉字。同学们都很喜欢她。',
+  'Teacher Wang teaches us Chinese. She doesn\'t speak fast, so we can all understand. In class she often has us read and write characters. All the students like her.',
+  ['王老师教什么？|汉语/英语/数学|What does Teacher Wang teach?', '王老师说话怎么样？|不快/很快/听不懂|How does Teacher Wang speak?']),
+ ('明天是我朋友的生日。他喜欢蓝色，不喜欢红色。今天我去商店给他买了一件蓝色的衣服，一百二十块钱，不贵。',
+  'Tomorrow is my friend\'s birthday. He likes blue and doesn\'t like red. Today I went to the shop and bought him a blue top. It was 120 yuan, not expensive.',
+  ['明天是谁的生日？|朋友的/我的/妈妈的|Whose birthday is tomorrow?', '“我”买了什么？|蓝色的衣服/红色的衣服/蓝色的鞋|What did "I" buy?']),
+ ('我家离学校不远，走路十分钟就到了。天气好的时候，我走路去学校。下雨的时候，我坐公共汽车去。',
+  'My home is not far from school, only a ten-minute walk. When the weather is good I walk to school. When it rains I take the bus.',
+  ['下雨的时候，他怎么去学校？|坐公共汽车/走路/骑自行车|How does he go to school when it rains?', '他家离学校远吗？|不远/很远/不知道|Is his home far from school?']),
+ ('学校食堂早上有包子、鸡蛋和牛奶，中午和晚上有米饭、面条儿和很多菜。食堂的饭很好吃，也很便宜，同学们都喜欢在那儿吃饭。',
+  'In the morning the school canteen has steamed buns, eggs and milk; at noon and in the evening it has rice, noodles and many dishes. The food is tasty and cheap, and the students all like eating there.',
+  ['早上，食堂没有什么？|面条儿/包子/鸡蛋|What does the canteen NOT have in the morning?', '食堂的饭怎么样？|好吃，也便宜/不好吃/太贵了|How is the canteen food?']),
+ ('我每天早上六点半起床，七点吃早饭，八点上课。中午十二点在食堂吃午饭。晚上我学习两个小时，十一点睡觉。',
+  'I get up at 6:30 every morning, eat breakfast at seven and have class at eight. I eat lunch in the canteen at noon. In the evening I study for two hours and go to sleep at eleven.',
+  ['他几点吃早饭？|七点/六点半/八点|What time does he eat breakfast?', '他晚上学习多长时间？|两个小时/一个小时/十一个小时|How long does he study in the evening?']),
+]
+
+# ---------- pinyin for the explanations: class word lists first (longest match), then pypinyin ----------
+isH = lambda c: '一' <= c <= '鿿'
+LEX = {}; ALLOWED = set()
+for f in ('data_R', 'data_S', 'data_C', 'data'):
+    d = json.load(open(f'{SRC}/{f}.json', encoding='utf-8'))
+    for w in d['LIB']:
+        if all(isH(c) for c in w['h']): LEX.setdefault(w['h'], w['p'])
+        ALLOWED |= set(w['h'])
+LEX.update({'喜欢': 'xǐhuan', '有意思': 'yǒu yìsi', '好吃': 'hǎochī', '长大': 'zhǎngdà', '太长': 'tài cháng', '很长': 'hěn cháng', '多长': 'duō cháng', '睡懒觉': 'shuì lǎnjiào', '东西': 'dōngxi',
+ '的': 'de', '了': 'le', '得': 'de', '还': 'hái', '教': 'jiāo', '觉得': 'juéde', '都': 'dōu', '银行': 'yínháng', '一个': 'yí ge', '个': 'ge', '不': 'bù', '好': 'hǎo', '为什么': 'wèi shénme', '李': 'Lǐ', '王': 'Wáng',
+ '李月': 'Lǐ Yuè', '几': 'jǐ', '那儿': 'nàr', '桌子上': 'zhuōzi shang', '学校里': 'xuéxiào li', '教室里': 'jiàoshì li', '房间里': 'fángjiān li', '水果里': 'shuǐguǒ li', '同学们': 'tóngxuémen', '一条': 'yì tiáo', '一本': 'yì běn',
+ '一杯': 'yì bēi', '一斤': 'yì jīn', '一张': 'yì zhāng', '她们': 'tāmen', '他们': 'tāmen', '很好吃': 'hěn hǎochī', '美国人': 'Měiguórén', '英国人': 'Yīngguórén', '中国人': 'Zhōngguórén', '这个': 'zhège', '那个': 'nàge', '每天': 'měitiān', '吃饭': 'chīfàn', '唱歌': 'chànggē', '一件': 'yí jiàn', '一下': 'yíxià', '一百': 'yìbǎi', '不客气': 'bú kèqi', '不去': 'bú qù', '不快': 'bú kuài', '不贵': 'bú guì', '要': 'yào', '小狗': 'xiǎogǒu', '小猫': 'xiǎomāo',
+ '晴天': 'qíngtiān', '大树': 'dà shù', '走路': 'zǒulù', '听懂': 'tīngdǒng', '大学生': 'dàxuéshēng', '十一点': 'shíyī diǎn', '十二点': 'shí\'èr diǎn', '十二月': 'shí\'èr yuè', '三十号': 'sānshí hào', '一百二十': 'yìbǎi èrshí', '二十': 'èrshí', '十九': 'shíjiǔ', '九月': 'jiǔ yuè', '一个小时': 'yí ge xiǎoshí', '两个小时': 'liǎng ge xiǎoshí', '十一个小时': 'shíyī ge xiǎoshí', '骑': 'qí', '没有意思': 'méiyǒu yìsi', '国': 'guó', '谁的': 'shéi de', '钱': 'qián', '点': 'diǎn', '便宜': 'piányi'})
+PUN = {'，': ', ', '。': '.', '？': '?', '！': '!', '：': ': ', '、': ', ', '“': '"', '”': '"', '（': '(', '）': ')'}
+def py(s):
+    out = []; i = 0
+    while i < len(s):
+        c = s[i]
+        if not isH(c): out.append(PUN.get(c, c)); i += 1; continue
+        for n in range(min(6, len(s) - i), 0, -1):
+            if s[i:i + n] in LEX: out.append(' ' + LEX[s[i:i + n]]); i += n; break
+        else: out.append(' ' + lazy_pinyin(c, style=Style.TONE)[0]); UNK.add(c); i += 1
+    t = re.sub(r'\s+', ' ', ''.join(out)).strip(); t = re.sub(r'" ([^"]+)"', r'"\1"', t)
+    t = re.sub(r'\bbù (?=[^aeiouāáǎēéěīíǐōóǒūúǔǖǘǚ ]*[iu]?[àèìòùǜ])', 'bú ', t)  # 不 before a 4th tone
+    t = re.sub(r' ([,.?!:])', r'\1', t)
+    return re.sub(r'(^|[.?!] )([^A-Z])', lambda m: m[1] + m[2].upper(), t)
+UNK = set(); USED = set(); MC = []
+def see(s): USED.update(c for c in s if isH(c))
+PK = {'horse': 'horse'}
+pic = lambda k: ['clock', *map(int, k.split(':')[1:])] if k.startswith('clock') else 'w:' + k
+LIBW = set(w['h'] for w in json.load(open(f'{SRC}/data_R.json', encoding='utf-8'))['LIB'])
+def add(**k):
+    if k.get('w') and k['w'] not in LIBW: k.pop('w')
+    MC.append(k)
+
+rows = [r.split('|') for r in P1.splitlines()]
+EN = {}
+for f in ('data_R', 'data_S', 'data_C', 'data'):
+    for w in json.load(open(f'{SRC}/{f}.json', encoding='utf-8'))['LIB']: EN.setdefault(w['h'], w['e'])
+for i, (h, k, g) in enumerate(rows):
+    see(h); x = f"{h} {LEX.get(h) or py(h)} — {EN.get(h, '')}".rstrip(' —')
+    add(p=1, t='tf', h=h, pic=pic(k), a=0, x=x, w=h)
+    oth = [r for r in rows if r[2] != g]
+    for j in (7, 19): add(p=1, t='tf', h=h, pic=pic(oth[(i * 5 + j) % len(oth)][1]), a=1, x=x, w=h)
+for r in P2.splitlines():
+    s, p, e = r.split('|'); m = re.match(r'(.*)\[(.+)\](.*)', s); see(s); sy = p.split()
+    assert len(sy) == len(m[2]), r
+    LEXP = LEX.get(m[2]); full = p.replace(' ', '')
+    if LEXP and LEXP.replace(' ', '').replace("'", '') == full: full = LEXP
+    if LEXP and LEXP.replace(' ', '').replace("'", '').lower() != full.lower(): print('CHECK pinyin', m[2], LEXP, full)
+    q = m[1] + m[2] + m[3]; saved = LEX.get(m[2]); LEX[m[2]] = full; sent = py(q)
+    if saved: LEX[m[2]] = saved
+    else: LEX.pop(m[2])
+    add(p=2, t='py', s=[m[1], m[2], m[3]], sy=sy, x=f'{sent} — {e}', w=m[2])
+for r in P3.splitlines():
+    s, e, alt = r.split('|')
+    if alt == 'SKIP': continue
+    end = s[-1]; tk = s[:-1].split('/'); see(s); assert end in '。？！' and len(tk) >= 4, r
+    al = [a for a in alt.split(';') if a]
+    for a in al: assert sorted(a.split('/')) == sorted(tk), r
+    add(p=3, t='or', tk=tk, end=end, alt=[a.replace('/', '') for a in al], x=f"{py(''.join(tk) + end)} — {e}")
+for r in P4.splitlines():
+    k, s, e, g = r.split('|'); see(s); add(p=4, t='pm', pic=pic(k), h=s, g=g.split(), x=f'{py(s)} — {e}')
+for r in P5.splitlines():
+    q, a, e, g = r.split('|'); see(q + a); add(p=5, t='qa', h=q, r=a, g=g.split(), x=f'{py(q)} — {py(a)}', e=e)
+for n, (ws, ss) in enumerate(P6):
+    ws = ws.split(); used = []
+    for s in ss:
+        s, e = s.split('|'); m = re.match(r'(.*)（(.+)）(.*)', s); see(s); assert m[2] in ws, s; used.append(m[2])
+        add(p=6, t='cl', set=n, ws=ws, h=f'{m[1]}（　　）{m[3]}', r=m[2], x=f'{m[1]}{m[2]}{m[3]} {py(m[1] + m[2] + m[3])} — {e}', w=m[2])
+    assert sorted(used + ws[-1:]) == sorted(ws), ws
+for n, (tx, en, qs) in enumerate(P7):
+    see(tx)
+    for q in qs:
+        q, o, e = q.split('|'); o = o.split('/'); see(q + ''.join(o)); assert len(set(o)) == 3
+        add(p=7, t='rd', set=n, tx=tx, h=q, o=o, a=0, x=f'{py(q)} — {e}', py=py(tx), e=en)
+D = json.load(open(f'{SRC}/data_R.json', encoding='utf-8'))
+D['BANK'] = {'V': 2, 'MC': MC, 'PARTS': PARTS, 'INTRO': INTRO}
+json.dump(D, open(f'{SRC}/data_R.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print({p: sum(1 for q in MC if q['p'] == p) for p in range(1, 8)}, 'total', len(MC))
+print('characters not in any class word list:', ' '.join(sorted(USED - ALLOWED)) or 'none')
+print('pinyin by fallback:', ' '.join(sorted(UNK)) or 'none')
+if '-v' in sys.argv:
+    seen = set()
+    for q in MC:
+        t = q.get('py', '') + ' | ' + q['x']
+        if q['p'] > 1 and t not in seen: seen.add(t); print(q['p'], q.get('h') or ''.join(q.get('tk', q.get('s', []))), '|', t.split(' — ')[0].strip(' |') if q['p'] != 5 else q['x'])

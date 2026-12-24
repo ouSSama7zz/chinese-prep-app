@@ -7,7 +7,7 @@ What it does:
      svgPic(key) then shows the emoji instead of the old flat drawing; emo(name) draws a UI emoji.
   2. Gives a picture (field "ic") to words in src/data/*.json that have none, using WORD_PIC below.
 Run:  cd tools/data/emoji && npm install && python build_emoji.py   (then python build/build.py)"""
-import json, os, re, sys
+import json, os, re, sys, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 NM = os.path.join(HERE, 'node_modules', '@iconify-json')
@@ -100,7 +100,7 @@ def get(ref):
     I = SETS[s]['icons']
     if n not in I: return None
     v = I[n]; w = v.get('width', SETS[s].get('width', 32)); h = v.get('height', SETS[s].get('height', 32))
-    body = v['body']; pre = re.sub(r'[^a-z0-9]', '', ref)[:10] + str(abs(hash(ref)) % 997)
+    body = v['body']; pre = re.sub(r'[^a-z0-9]', '', ref)[:10] + str(zlib.crc32(ref.encode()) % 9973)
     body = re.sub(r'id="([^"]+)"', lambda m: f'id="{pre}{m.group(1)}"', body)          # unique ids per emoji
     body = re.sub(r'url\(#([^)]+)\)', lambda m: f'url(#{pre}{m.group(1)})', body)
     body = re.sub(r'href="#([^"]+)"', lambda m: f'href="#{pre}{m.group(1)}"', body)
@@ -119,9 +119,12 @@ added = 0
 for f in ('data.json', 'data_S.json', 'data_R.json', 'data_C.json', 'H1', 'H2', 'H3', 'H4'):
     p = os.path.join(ROOT, 'hsk', f'data_{f}.json') if f[0] == 'H' else os.path.join(ROOT, 'src', 'data', f); d = json.load(open(p, encoding='utf-8')); ch = False
     for w in d['LIB']:
+        if str(w.get('ic', '')).startswith('w:'): use(w['ic'], w['ic'][2:])  # already chosen in an earlier run: keep it embedded
         if w.get('ic') or w.get('c') == 'ex': continue
         ref = WORD_PIC.get(w['h'])
         if ref and use('w:' + ref, ref): w['ic'] = 'w:' + ref; ch = True; added += 1
+    for q in (d.get('BANK') or {}).get('MC', []) if f == 'data_R.json' else []:  # Reading mock pictures
+        if isinstance(q.get('pic'), str): use(q['pic'], q['pic'][2:])
     if ch: open(p, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
 if bad: sys.exit('Not found in the emoji sets: ' + ', '.join(sorted(set(bad))))
 names = sorted(B); idx = {r: i for i, r in enumerate(names)}

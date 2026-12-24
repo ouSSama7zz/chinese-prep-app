@@ -1,7 +1,7 @@
 # CLAUDE.md — 中文 Exam prep (JUFE elementary Chinese)
 
 A revision web app for one class of JUFE (Jiangxi University of Finance and Economics) beginner Chinese students, for their December 2026 exams:
-Listening Thu 17 Dec · Speaking Interview Mon 21 Dec / Presentation Mon 28 Dec · Introduction to China Fri 25 Dec (calendar only, no content) · Comprehensive (HSK 1–2) Tue 29 Dec · Reading Wed 6 Jan 2027, morning (postponed: 30 Dec → 23 Dec → 6 Jan).
+Listening Thu 17 Dec · Speaking Interview Mon 21 Dec / Presentation Mon 28 Dec · Introduction to China Fri 25 Dec (calendar only, no content) · Comprehensive (HSK 1–2) Tue 29 Dec · Reading Wed 30 Dec.
 Owner: Oussama Ziane (study commissioner). Made by Harbil Abdelghafour, Oussama Ziane, Ayoub Akacha, Islame Chahboune and Hafasa Mounji.
 
 Users are beginners, mostly on phones, many inside the WeChat browser in mainland China. Keep English simple. Phone layout matters most.
@@ -46,9 +46,9 @@ tests/server/         local backend: mock.js (Supabase stand-in on Postgres) + a
 tests/browser/        example Playwright test scripts (paths inside may need adjusting)
 ```
 
-## My-Laoshi: HSK 1–4 (from 7 Jan 2027)
+## My-Laoshi: HSK 1–4 (from 31 Dec 2026)
 
-- After the class exams (from 7 Jan 2027) the app shows **My-Laoshi** (我的老师): subjects HSK 1–4 (`H1`–`H4` in SUBJ_INFO), class exams behind a
+- After the class exams (from 31 Dec 2026) the app shows **My-Laoshi** (我的老师): subjects HSK 1–4 (`H1`–`H4` in SUBJ_INFO), class exams behind a
   "Class exams" button. Before that date only the exam app shows. Preview: open the site with `?preview=laoshi` (`?preview=off` to undo) or Settings → About.
 - Data: `hsk/data_H1..4.json` (LIB with per-word Arabic `ar`, SENT, NOTES = key grammar, TITLES = units by topic, DLG, BANK mock, GUIDE = exam format/counts/
   tips/grammar/handwriting characters, PYM) and `hsk/strokes_H1..4.json` (extra Hanzi Writer data). They are NOT inlined: loaded from /hsk/ when a level opens.
@@ -120,6 +120,10 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
   carriers 请跟我读 / 这个词是 (same character or same toned pinyin, no extra syllables). `tools/audio/add_words.py words_extra.json dir:f dir:m` adds them.
   IMPORTANT (sherpa-onnx): with several lexicon files the LAST one wins — put the forced-pinyin file (bx/kx) LAST, or polyphones (教 朝 长 还)
   get the model's default reading.
+- Reading mock (real 7-part exam format, given 24 Dec 2026): questions in `tools/data/reading/exam_bank.py` → BANK (V:2) in data_R.json. After editing run it, then
+  `cd tools/data/emoji && python build_emoji.py` (embeds the pictures it uses), then the build. Engine: renderRQ2/pickR/pyCheck/rOk in subj.js (types tf, py, or, pm, qa, cl, rd).
+  Other subjects still use the plain multiple-choice engine (renderRMQ). Results: prog['#mockR2'], time keys R:mock:q1–q7 / R:mock:full2, plan ticks '#planR3' (planR, fixed dates).
+  The old character bank (strokes, radicals…) was removed; it is in git before 25 Dec 2026.
 - Copyright: the official textbooks are the main reference; do NOT add textbook scans/PDFs to this PUBLIC repo. The supervisor asked that the link not be posted in the official class group.
 - Speaking presentation: the teacher's 10 topics + model talks, key words, sentence patterns and preparation tips are in data_S.json BANK.PRES / PRESG,
   written by `python tools/data/speaking/pres_topics.py` (edit the topics there). Arabic: pres_en.txt ↔ pres_ar.txt (same line order) → BANK.PRESAR,

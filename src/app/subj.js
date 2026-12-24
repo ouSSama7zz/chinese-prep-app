@@ -2,14 +2,14 @@
 /* ================= SUBJECT HUB ================= */
 const SUBJ_INFO={L:{n:'听力',e:'Listening',d:new Date(2026,11,17),f:null,lt:'初级听力 I · Lessons 1–9'},
  S:{n:'口语',e:'Speaking',d:new Date(2026,11,21),f:'data_S.json',lt:'HSK 1 conversation · Lessons 6–9'},
- R:{n:'阅读',e:'Reading',d:new Date(2027,0,6),f:'data_R.json',lt:'乐读 Book 1 · Lessons 1–9'},
+ R:{n:'阅读',e:'Reading',d:new Date(2026,11,30),f:'data_R.json',lt:'乐读 Book 1 · Lessons 1–9'},
  C:{n:'综合',e:'Comprehensive',d:new Date(2026,11,29),f:'data_C.json',lt:'HSK Standard Course 1–2 · 30 lessons'},
  H1:{n:'HSK 1',e:'HSK 1',d:null,f:'hsk/data_H1.json',lt:'HSK 3.0 · Level 1 · 300 words',hl:1,nw:300},
  H2:{n:'HSK 2',e:'HSK 2',d:null,f:'hsk/data_H2.json',lt:'HSK 3.0 · Level 2 · 197 new words (500 in total)',hl:2,nw:197},
  H3:{n:'HSK 3',e:'HSK 3',d:null,f:'hsk/data_H3.json',lt:'HSK 3.0 · Level 3 · 491 new words (1,000 in total)',hl:3,nw:491},
  H4:{n:'HSK 4',e:'HSK 4',d:null,f:'hsk/data_H4.json',lt:'HSK 3.0 · Level 4 · 990 new words (2,000 in total)',hl:4,nw:990}};
-/* My-Laoshi: after the class exams (from 7 Jan 2027, the day after the last exam) the app becomes an HSK 1–4 study app. ?preview=laoshi shows it before (…?preview=off to undo). */
-const HS=k=>!!(k&&k[0]=='H'),EXAM_END=new Date(2027,0,7);
+/* My-Laoshi: after the class exams (from 31 Dec 2026, the day after the last exam) the app becomes an HSK 1–4 study app. ?preview=laoshi shows it before (…?preview=off to undo). */
+const HS=k=>!!(k&&k[0]=='H'),EXAM_END=new Date(2026,11,31);
 var LAOSHI=false,SHOWEX=false;
 try{const q=new URLSearchParams(location.search).get('preview');if(q=='laoshi')localStorage.setItem('w15-preview','1');if(q=='off')localStorage.removeItem('w15-preview');LAOSHI=new Date()>=EXAM_END||localStorage.getItem('w15-preview')=='1'}catch(e){LAOSHI=new Date()>=EXAM_END}
 var APPNAME=LAOSHI?'My-Laoshi':'中文 Exam prep';
@@ -26,11 +26,11 @@ const CHL=l=>SUBJ=='C'?(l>15?'2·'+(l-15):'1·'+l):HS(SUBJ)?'U'+l:l;
 const LN=l=>SUBJ=='C'?(l>15?'HSK 2 L'+(l-15):'HSK 1 L'+l):HS(SUBJ)?'Unit '+l:'L'+l;
 const lnOf=(k,l)=>k=='C'?(l>15?'HSK 2 L'+(l-15):'HSK 1 L'+l):HS(k)?SUBJ_INFO[k].n+' Unit '+l:'L'+l;
 const LCK=l=>(SUBJ=='L'?'#lc':'#lc'+SUBJ)+l;
-const MKEY=()=>SUBJ=='L'?'#mock':'#mock'+SUBJ;
+const mockKey=k=>k=='L'?'#mock':k=='R'?'#mockR2':'#mock'+k,MKEY=()=>mockKey(SUBJ);  /* R2: Reading mock in the real 7-part format */
 const daysTo=d=>d?Math.round((d-today0())/864e5):null;
 function subjKeys(){return LAOSHI?['H1','H2','H3','H4',...(SHOWEX||!HS(SUBJ)?['L','S','C','R']:[])]:['L','S','C','R']}
 function subjBar(){SUBJ_INFO.S.d=sDate();
- $('subj').innerHTML=subjKeys().map(k=>{const s=SUBJ_INFO[k],n=daysTo(s.d);return `<button data-s="${k}" aria-pressed="${SUBJ==k}"${HS(k)?' class="hsk"':''}><span class="zh">${s.n}</span> <span class="en">${HS(k)?'Level '+s.hl:s.e}</span><small>${HS(k)?s.nw+' words':s.d?(n==1?'tomorrow':n>0?n+' days':n==0?'today':'done'):'date TBA'}</small></button>`}).join('')+(LAOSHI&&HS(SUBJ)?`<button type="button" class="exbtn" data-ex="1" aria-pressed="${SHOWEX}"><span class="en">${SHOWEX?'Hide class exams':'Class exams'}</span><small>Dec–Jan</small></button>`:'');
+ $('subj').innerHTML=subjKeys().map(k=>{const s=SUBJ_INFO[k],n=daysTo(s.d);return `<button data-s="${k}" aria-pressed="${SUBJ==k}"${HS(k)?' class="hsk"':''}><span class="zh">${s.n}</span> <span class="en">${HS(k)?'Level '+s.hl:s.e}</span><small>${HS(k)?s.nw+' words':s.d?(n==1?'tomorrow':n>0?n+' days':n==0?'today':'done'):'date TBA'}</small></button>`}).join('')+(LAOSHI&&HS(SUBJ)?`<button type="button" class="exbtn" data-ex="1" aria-pressed="${SHOWEX}"><span class="en">${SHOWEX?'Hide class exams':'Class exams'}</span><small>Dec 2026</small></button>`:'');
  const I=SUBJ_INFO[SUBJ];
  if(HS(SUBJ)){document.querySelector('header h1').innerHTML=`<span class="zh">${I.n}</span>My-Laoshi <span class="h1zh zh">我的老师</span>`;document.querySelector('header .sub').textContent=I.lt}
  else{document.querySelector('header h1').innerHTML=`<span class="zh">${I.n}</span>${I.e} exam prep`;
@@ -231,18 +231,74 @@ function endSM(){
 
 /* ================= READING MOCK (multiple choice bank) ================= */
 let RM=null;
+const rmKey=p=>SUBJ=='R'?(p?'q'+p:'full2'):(p?'p'+p:'full');
+/* --- Reading exam format (BANK.V=2). Item types: tf picture true/false · py write pinyin · or order words · pm sentence→picture · qa question↔response · cl word bank · rd reading --- */
+const PYV={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù','ü':'ǖǘǚǜ'},PYR={};for(const v in PYV)[...PYV[v]].forEach((x,i)=>PYR[x]=[v,i+1]);
+// letters without tones + the tone of each letter position; accepts "mèimei", "mei4mei", "nv3'er2"
+function pyRead(s){let L='',T=[];for(let ch of String(s).normalize('NFC').toLowerCase().replace(/u:/g,'ü').replace(/v/g,'ü')){
+  if(PYR[ch]){L+=PYR[ch][0];T.push([L.length-1,PYR[ch][1]])}else if(/[a-zü]/.test(ch))L+=ch;else if(/[1-4]/.test(ch)&&L)T.push([L.length-1,+ch])}
+ return{L,T}}
+function pyCheck(inp,sy){const A=pyRead(inp),W0=sy.map(pyRead),L=W0.map(x=>x.L).join('');if(!A.L)return{empty:true};if(A.L!==L)return{ok:false,why:'letters'};
+ let at=0;const bad=[];W0.forEach((w,i)=>{const t=(w.T[0]||[0,0])[1],g=A.T.filter(x=>x[0]>=at&&x[0]<at+w.L.length).map(x=>x[1]);if(t?g.length!=1||g[0]!=t:g.length)bad.push(sy[i]);at+=w.L.length});
+ return bad.length?{ok:false,why:'tones',bad}:{ok:true}}
+// put a tone mark on the last syllable typed
+function pyTone(s,t){const b=[...s].map(ch=>ch),low=b.map(ch=>PYR[ch]?PYR[ch][0]:ch.toLowerCase()=='v'?'ü':ch);let e=low.length-1;while(e>=0&&!/[aeiouü]/.test(low[e]))e--;if(e<0)return s;let st=e;while(st>0&&/[aeiouü]/.test(low[st-1]))st--;
+ for(let i=st;i<=e;i++)b[i]=low[i];const g=low.slice(st,e+1).join('');let k=g.search(/[ae]/);if(k<0)k=g.indexOf('ou')>=0?g.indexOf('o'):g.length-1;b[st+k]=PYV[low[st+k]][t-1];return b.join('')}
+function rSets(pool,n){const by={};pool.forEach(q=>(by[q.set]=by[q.set]||[]).push(q));return shuffle(Object.values(by)).slice(0,n).map(a=>a.slice())}
+// n items whose tags never overlap, plus one extra as a wrong option
+function rGroup(pool,n,used){const out=[],tags=new Set();for(const q of shuffle(pool.filter(q=>!used.has(q.h)))){if(q.g.some(t=>tags.has(t)))continue;q.g.forEach(t=>tags.add(t));out.push(q);if(out.length==n+1)break}out.slice(0,n).forEach(q=>used.add(q.h));return out}
+function pickR(p,full){const B=SB.MC.filter(q=>q.p==p),k=SB.PARTS[p-1].k,sh=q=>{const o=shuffle(q.o.map((x,j)=>[x,j]));return{...q,o:o.map(x=>x[0]),a:o.findIndex(x=>x[1]==q.a)}};
+ if(p==1){const n=full?k:10,ws=shuffle([...new Set(B.map(q=>q.h))]).slice(0,n),no=Math.floor(n/2)+(Math.random()<.5&&n%2?1:0);return shuffle(ws.map((h,i)=>shuffle(B.filter(q=>q.h==h&&q.a==(i<no?1:0)))[0]))}
+ if(p==2||p==3)return shuffle(B).slice(0,full?k:p==2?10:8);
+ if(p==4||p==5){const used=new Set();let out=[];for(let r=0;r<(full?1:2);r++){const G=rGroup(B,k,used),flip=p==5&&r%2==(full?+(Math.random()<.5):1),O=shuffle(G),v=q=>p==4?q.pic:flip?q.h:q.r;out=out.concat(G.slice(0,k).map(q=>({...q,flip,q0:flip?q.r:q.h,o:O.map(v),a:O.indexOf(q)})))}return out}
+ if(p==6)return rSets(B,full?1:2).flatMap(s=>{const O=shuffle(s[0].ws);return shuffle(s).map(q=>({...q,o:O,a:O.indexOf(q.r)}))});
+ const S3=rSets(B,99),a=S3.filter(s=>s.length==3),b=S3.filter(s=>s.length==2);return (full?[a[0],b[0]]:[a[0],b[0],a[1],b[1]]).flat().map(sh)}
+const rText=q=>q.t=='py'?`${esc(q.s[0])}<u class="pyu">${esc(q.s[1])}</u>${esc(q.s[2])}`:q.t=='pm'?esc(q.h):q.t=='qa'?esc(q.q0):esc(q.h||'');
+const rRight=q=>q.t=='tf'?(q.a?'✗ 错 (no)':'✓ 对 (yes)'):q.t=='py'?q.sy.map((s,i)=>i&&/^[aeoāáǎàēéěèōóǒò]/.test(s)?"'"+s:s).join(''):q.t=='or'?q.tk.join('')+q.end:q.t=='pm'?'ABCDEF'[q.a]:String(q.o[q.a]);
+function rChose(q,v){if(v==null||v==='')return'Skipped';return q.t=='tf'?(v?'✗ 错':'✓ 对'):q.t=='pm'?'ABCDEF'[v]:q.t=='py'||q.t=='or'?String(v):String(q.o[v])}
+function rOk(q,v){if(v==null||v==='')return false;if(q.t=='py')return !!pyCheck(v,q.sy).ok;if(q.t=='or'){const s=q.tk.join('');return v===s||q.alt.includes(v)}return v==q.a}
+const RTASK={tf:'Does the word match the picture?',py:'Write the pinyin of the underlined characters, with tones.',or:'Tap the words in the right order.',pm:'Which picture matches the sentence?',cl:'Choose the right word for the blank.',rd:'Read the text and answer the question.'};
+const RZH=s=>/[\u4e00-\u9fff]/.test(s)?'zh':'';
+// show the question from its top
+function rTop(){const q=$('main').querySelector('.q');if(!q)return;const y=q.getBoundingClientRect().top,nav=document.querySelector('nav'),off=nav&&/sticky|fixed/.test(getComputedStyle(nav).position)&&innerWidth>600?nav.offsetHeight:0;if(y<off||y>off+160)window.scrollTo(0,Math.max(0,scrollY+y-off-10))}
+function renderRQ2(){const it=RM.items[RM.i],n=RM.items.length,P=SB.PARTS[it.p-1],ex=RM.exam;++tok;let body='',pick=[];
+ const opts=it.o&&it.t!='tf'&&it.t!='pm'?`<div class="opts${it.t=='cl'?' bank':''}">${it.o.map((o,j)=>`<button class="opt" data-o="${j}"><b>${'ABCDEF'[j]}</b> <span class="${RZH(o)}">${esc(o)}</span></button>`).join('')}</div>`:'';
+ if(it.t=='tf')body=`<div class="bigpic">${picHTML(it.pic)}</div><div class="zh big3">${esc(it.h)}</div><div class="opts two"><button class="opt" data-o="0"><b>✓</b> <span class="zh">对</span> Yes</button><button class="opt" data-o="1"><b>✗</b> <span class="zh">错</span> No</button></div>`;
+ else if(it.t=='py')body=`<div class="zh rsent">${rText(it)}</div><input id="pyin" class="pyin" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="pinyin" aria-label="Pinyin"><div class="tones" role="group" aria-label="Tone of the last syllable">${['ā','á','ǎ','à'].map((x,i)=>`<button class="btn alt" data-tn="${i+1}" aria-label="Tone ${i+1}">${x}</button>`).join('')}<button class="btn alt" data-tn="u">ü</button></div><p class="tip">Type a syllable, then tap its tone. Or use numbers: <b>mei4mei</b>. No mark for the light tone.</p>`;
+ else if(it.t=='or'){pick=it.sf||(it.sf=(()=>{let s;do{s=shuffle(it.tk.map((x,i)=>i))}while(s.every((x,i)=>x==i));return s})());body=`<div class="orow zh" id="orow" aria-live="polite"></div><div class="obank zh" id="obank"></div>`}
+ else if(it.t=='pm')body=`<div class="zh rsent">${rText(it)}</div><div class="picopts">${it.o.map((o,j)=>`<button class="opt pic" data-o="${j}" aria-label="Picture ${'ABCDEF'[j]}"><b>${'ABCDEF'[j]}</b>${picHTML(o)}</button>`).join('')}</div>`;
+ else if(it.t=='rd')body=`<div class="rtext zh">${esc(it.tx)}</div><div class="zh rsent">${rText(it)}</div>${opts}`;
+ else body=`<div class="zh rsent">${rText(it)}</div>${opts}`;
+ $('main').innerHTML=`<div class="q panel r2"><div class="qtop"><span class="tag2">Part ${it.p} · <span class="zh">${esc(P.n)}</span></span><span>${RM.i+1} / ${n}</span></div><p class="eyebrow">${it.t=='qa'?(it.flip?'This is the answer. Choose its question.':'Choose the right response.'):RTASK[it.t]}</p>${body}<div id="fb"></div>
+ <div class="row" id="rbtn" style="margin-top:12px">${it.t=='py'||it.t=='or'?`<button class="btn" id="chk">${ex?'Next':'Check'}</button>`:''}${ex?'<button class="btn alt" id="skp">Skip</button>':''}<button class="btn alt" id="quit">Quit</button></div></div>`;
+ const next=()=>{tok++;RM.i++;RM.i>=n?(endRM(),rTop()):renderRQ2()};
+ rTop();
+ const done=v=>{if(RM.ans[RM.i]!==undefined)return;RM.ans[RM.i]=v;if(ex)return next();const ok=rOk(it,v),pc=it.t=='py'?pyCheck(v,it.sy):null;
+  $('main').querySelectorAll('[data-o]').forEach(x=>{const k=+x.dataset.o;if(k==it.a)x.classList.add('ok');else if(k==v)x.classList.add('no')});
+  if($('chk'))$('chk').remove();if($('pyin')){$('pyin').readOnly=true;$('pyin').classList.add(ok?'ok':'no')}
+  $('fb').innerHTML=`<p class="${ok?'okt':'badt'}"><b>${ok?'✓ Correct':'✗ Answer: <span class="'+RZH(rRight(it))+'">'+esc(rRight(it))+'</span>'}</b></p>${pc&&pc.why=='tones'?'<p>The letters are right. Check the tones.</p>':''}<p>${esc(it.x)}</p>${it.t=='qa'?`<p class="tip">${esc(it.e)}</p>`:''}${it.t=='rd'?`<details><summary>Pinyin and English of the text</summary><p>${esc(it.py)}</p><p class="tip">${esc(it.e)}</p></details>`:''}${it.w?`<button class="btn sm alt" data-say="${esc(it.w)}">▶ ${esc(it.w)}</button> `:''}<button class="btn" id="nx">Next</button>`;
+  const sb=$('fb').querySelector('[data-say]');if(sb)sb.onclick=()=>play('w',sb.dataset.say,false);$('nx').onclick=next;try{$('nx').scrollIntoView({block:'nearest'})}catch(e){}};
+ $('quit').onclick=()=>{RM=null;tok++;renderMockR()};if($('skp'))$('skp').onclick=()=>done(null);
+ $('main').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>done(+b.dataset.o));
+ if(it.t=='py'){const I=$('pyin'),sub=()=>{const v=I.value.trim();if(/[\u4e00-\u9fff]/.test(v)){$('fb').innerHTML='<p class="badt">Write pinyin with English letters, not Chinese characters.</p>';return}if(!pyRead(v).L){I.focus();return}done(v)};
+  $('main').querySelectorAll('[data-tn]').forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{if(I.readOnly)return;I.value=b.dataset.tn=='u'?I.value+'ü':pyTone(I.value,+b.dataset.tn);I.focus()}});
+  I.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();sub()}};$('chk').onclick=sub;if(matchMedia('(min-width:900px)').matches)I.focus()}
+ if(it.t=='or'){let sel=[];const draw=()=>{const off=RM.ans[RM.i]!==undefined;$('orow').innerHTML=sel.map(i=>`<button class="chipw" data-rm="${i}">${esc(it.tk[i])}</button>`).join('')+(sel.length?`<span class="oend">${it.end}</span>`:'<span class="tip">Your sentence</span>');$('obank').innerHTML=pick.map(i=>`<button class="chipw" data-ad="${i}"${sel.includes(i)?' disabled':''}>${esc(it.tk[i])}</button>`).join('');$('chk').disabled=sel.length<it.tk.length;
+   $('orow').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if($('chk')){sel=sel.filter(x=>x!=+b.dataset.rm);draw()}});$('obank').querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{if($('chk')){sel.push(+b.dataset.ad);draw()}})};draw();$('chk').onclick=()=>done(sel.map(i=>it.tk[i]).join(''))}
+}
 function balanceMC(items){const out=items.map(q=>{const o=q.o.map((x,j)=>[x,j]);return{...q,_o:shuffle(o)}});const by={};out.forEach(q=>(by[q._o.length]=by[q._o.length]||[]).push(q));
  for(const k in by){const L=by[k],K=+k;let seq=[];while(seq.length<L.length){let b=shuffle([...Array(K).keys()]);if(seq.length&&b[0]==seq[seq.length-1])b.push(b.shift());seq=seq.concat(b)}
   L.forEach((q,i)=>{let ci=q._o.findIndex(x=>x[1]==q.a);const t=seq[i];[q._o[ci],q._o[t]]=[q._o[t],q._o[ci]];q.o=q._o.map(x=>x[0]);q.a=t;delete q._o})}
  return out}
 function startRM(part,exam){const B=SB.MC,P=SB.PARTS;let it=[];
+ if(SB.V==2){for(const p of part?[part]:P.map((x,i)=>i+1))it=it.concat(pickR(p,!part));RM={part,exam,items:it,i:0,ans:[]};return renderRQ2()}
  const parts=part?[part]:P.map((p,i)=>i+1);
  for(const p of parts){const pool=B.filter(q=>q.p==p);it=it.concat(shuffle(pool).slice(0,part?Math.min(12,pool.length):P[p-1].k))}
  RM={part,exam,items:balanceMC(it),i:0,ans:[]};renderRMQ()}
 function renderMockR(){
- if(RM)return renderRMQ();const hist=prog[MKEY()]||[],P=SB.PARTS;
+ if(RM)return SB.V==2?renderRQ2():renderRMQ();const hist=prog[MKEY()]||[],P=SB.PARTS;
  $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">${SUBJ=='R'?'Reading':SUBJ_INFO[SUBJ].e} mock exam · ${P.length} parts</p><h2>Practise the ${SUBJ=='R'?'reading':SUBJ_INFO[SUBJ].e} exam</h2><p>${esc(SB.INTRO)}</p><div class="row"><button class="btn" data-rf="1">Full mock (${P.reduce((a,p)=>a+p.k,0)} questions)</button></div>${SB.MC.some(q=>q.au)?`<label class="auto"><input type="checkbox" id="slw"${mkSet.slow?' checked':''}> Slow teacher voice for listening questions</label>`:''}</div></section>
- <div class="pgrid">${P.map((p,i)=>`<article class="pcard"><span class="pn">${i+1}</span><div><b class="zh">${esc(p.n)}</b><p>${esc(p.e)}</p><p class="tip">${SB.MC.filter(q=>q.p==i+1).length} questions in the bank · ${p.k} in the full mock</p></div><div class="row"><button class="btn sm" data-rp="${i+1}">Practise</button></div></article>`).join('')}</div>${histHTML(hist)}`;
+ <div class="pgrid">${P.map((p,i)=>`<article class="pcard"><span class="pn">${i+1}</span><div><b class="zh">${esc(p.n)}</b><p>${esc(p.e)}</p><p class="tip">${SB.V==2&&i==0?new Set(SB.MC.filter(q=>q.p==1).map(q=>q.h)).size:SB.MC.filter(q=>q.p==i+1).length} questions in the bank · ${p.k} in the full mock</p></div><div class="row"><button class="btn sm" data-rp="${i+1}">Practise</button></div></article>`).join('')}</div>${histHTML(hist)}`;
  if($('slw'))$('slw').onchange=e=>{mkSet.slow=e.target.checked;try{localStorage.setItem('w15-mk',JSON.stringify(mkSet))}catch(x){}};
  $('main').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>startRM(+b.dataset.rp,false));$('main').querySelector('[data-rf]').onclick=()=>startRM(0,true);
 }
@@ -260,7 +316,9 @@ function renderRMQ(){const it=RM.items[RM.i],n=RM.items.length,P=SB.PARTS[it.p-1
   $('fb').innerHTML=`<p class="${j==it.a?'okt':'badt'}"><b>${j==it.a?'✓ Correct':'✗ Answer: '+'ABCD'[it.a]}</b></p>${it.tx?`<p class="zh">${esc(it.tx)}</p>`:''}${it.x&&it.x!==it.tx?`<p class="tip">${esc(it.x)}</p>`:''}${it.w?`<button class="btn sm alt" data-say="${esc(it.w)}">▶ ${esc(it.w)}</button> `:''}<button class="btn" id="nx">Next</button>`;
   const sb=$('fb').querySelector('[data-say]');if(sb)sb.onclick=()=>play('w',sb.dataset.say,false);$('nx').onclick=()=>{tok++;RM.i++;RM.i>=n?endRM():renderRMQ()}});
 }
-function endRM(){const R=RM.items.map((it,i)=>({it,ok:RM.ans[i]==it.a,ans:RM.ans[i]})),s=R.filter(r=>r.ok).length,n=R.length,pc=s/n*100,P=SB.PARTS;
+// a question in the results list
+function rvQ(q){const s=`<span class="tag2">P${q.p}</span> `;if(q.t=='tf')return s+`<span class="rvp">${picHTML(q.pic)}</span> <span class="zh">${esc(q.h)}</span>`;if(q.t=='pm')return s+`<span class="zh">${esc(q.h)}</span> <span class="rvp">${picHTML(q.pic)}</span>`;if(q.t=='or')return s+`<span class="zh">${(q.sf||[]).map(i=>esc(q.tk[i])).join(' / ')}</span>`;return s+`<span class="zh">${rText(q)}</span>`}
+function endRM(){const V2=SB.V==2,R=RM.items.map((it,i)=>({it,ok:V2?rOk(it,RM.ans[i]):RM.ans[i]==it.a,ans:RM.ans[i]})),s=R.filter(r=>r.ok).length,n=R.length,pc=s/n*100,P=SB.PARTS;
  const byPart=P.map((p,i)=>{const X=R.filter(r=>r.it.p==i+1);return X.length?{p:i+1,n:X.length,s:X.filter(r=>r.ok).length}:null}).filter(Boolean);
  const hist=prog[MKEY()]||[];hist.push({d:new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}),s,n,p:pc,m:RM.part?'Part '+RM.part:'Full mock',pt:byPart});prog[MKEY()]=hist.slice(-30);
  const missW=[...new Set(R.filter(r=>!r.ok&&r.it.w).map(r=>r.it.w).filter(h=>W.find(w=>w.h==h)))];const old=prog['#miss']||[];prog['#miss']=[...new Set([...old,...missW])].slice(-60);save();
@@ -268,9 +326,9 @@ function endRM(){const R=RM.items.map((it,i)=>({it,ok:RM.ans[i]==it.a,ans:RM.ans
  $('main').innerHTML=`<div class="q panel"><p class="eyebrow">${RM.part?'Part '+RM.part:'Full reading mock'} · results</p><div class="score">${Math.round(pc)}%</div><p>${s} of ${n} correct.</p>
  <div class="pbars">${byPart.map(b=>`<div class="pb"><span title="${esc(P[b.p-1].e)}">Part ${b.p}</span><i class="bar2"><i style="width:${b.s/b.n*100}%;background:var(${b.s/b.n>=.8?'--ok':b.s/b.n>=.6?'--gold':'--bad'})"></i></i><b>${b.s}/${b.n}</b><button class="btn sm alt" data-pp="${b.p}">Practise</button></div>`).join('')}</div>
  ${weak.length?`<div class="panel warn"><b>Revise first:</b> ${weak.map(b=>`Part ${b.p} — ${esc(P[b.p-1].e)} (${Math.round(b.s/b.n*100)}%)`).join(' → ')}</div>`:''}
- <h3>Review your mistakes</h3>${R.filter(r=>!r.ok).map(r=>`<div class="rv"><div><div class="rq sm">${r.it.q}</div><div class="tip">${r.ans==null?'Skipped':'You chose '+esc(r.it.o[r.ans])} · answer <b class="zh">${esc(r.it.o[r.it.a])}</b>${r.it.x?' — '+esc(r.it.x):''}</div>${r.it.au?`<button class="btn sm alt" data-rau="${R.indexOf(r)}">▶ Listen</button>`:''}</div></div>`).join('')||'<p>No mistakes. 很好！</p>'}
+ <h3>Review your mistakes</h3>${R.filter(r=>!r.ok).map(r=>`<div class="rv"><div><div class="rq sm">${V2?rvQ(r.it):r.it.q}</div><div class="tip">${V2?'You: <span class="zh">'+esc(rChose(r.it,r.ans))+'</span> · answer <b class="zh">'+esc(rRight(r.it))+'</b> — '+esc(r.it.x)+'</div>':(r.ans==null?'Skipped':'You chose '+esc(r.it.o[r.ans]))+` · answer <b class="zh">${esc(r.it.o[r.it.a])}</b>${r.it.x?' — '+esc(r.it.x):''}</div>`}${r.it.au?`<button class="btn sm alt" data-rau="${R.indexOf(r)}">▶ Listen</button>`:''}</div></div>`).join('')||'<p>No mistakes. 很好！</p>'}
  <div class="row" style="margin-top:14px">${missW.length?`<button class="btn" id="wr">Write the missed characters ×15 (${missW.length})</button>`:''}<button class="btn alt" id="again">Try again</button><button class="btn alt" id="back">All parts</button></div></div>`;
- addFb(SUBJ+':mock:'+(RM.part?'p'+RM.part:'full'),SUBJ_INFO[SUBJ].e+(RM.part?' mock part '+RM.part:' full mock'));
+ addFb(SUBJ+':mock:'+rmKey(RM.part),SUBJ_INFO[SUBJ].e+(RM.part?' mock part '+RM.part:' full mock'));
  const part=RM.part,ex=RM.exam;RM=null;
  $('main').querySelectorAll('[data-rau]').forEach(b=>b.onclick=async()=>{const it=R[+b.dataset.rau].it,tt=++tok;for(const a of it.au){if(tt!==tok)return;await auPlay(a[0],a[1],a[2]);await wait(300)}});
  $('main').querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>startRM(+b.dataset.pp,false));$('again').onclick=()=>startRM(part,ex);$('back').onclick=()=>renderMockR();
@@ -290,20 +348,26 @@ function planIntLast(n){const t0=today0(),D=k=>new Date(t0.getFullYear(),t0.getM
   out.push({d:D(0),items:it})}
  out.push({d:D(n),items:[{t:'Exam morning: short warm-up — answer 2 or 3 short questions out loud',go:'mockp:7'},{t:'Interview exam today — speak slowly and answer in full sentences. 加油！',go:'mock'}]});
  return out}
-function planX(){if(HS(SUBJ))return planH();if(SUBJ=='S'&&SOPT!='pre'){const n=daysTo(SOPT_INFO.int.d);if(n==0||n==1)return planIntLast(n)}const I=SUBJ_INFO[SUBJ],ls=LS(),end=I.d;let start=new Date(2026,11,18);const t0=today0();if(t0>start)start=t0;
- /* Reading (postponed to 6 Jan): fixed start, so the steps and the student's ticks stay on the same day */
- if(SUBJ=='R')start=new Date(2026,11,23);
- const days=[];for(let d=new Date(start);d<end;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))if(!(SUBJ=='R'&&d.getMonth()==11&&(d.getDate()==28||d.getDate()==29)))days.push(d);  /* no Reading work on the Presentation and Comprehensive exam days */
+/* Reading, Wed 30 Dec, 7-part format: fixed dates so ticks stay on their steps */
+function planR(){const D=(m,d)=>new Date(2026,m,d),P=SB.PARTS,pt=i=>({t:`Mock part ${i}: ${P[i-1].e}`,go:'mockp:'+i}),lw=l=>({t:`${LN(l)}: read the words — say each one, then check the pinyin and meaning`,go:'lib:'+l});
+ return [{d:D(11,25),items:[{t:'Try the new full mock (35 questions) to see the exam format',go:'full'},lw(1),lw(2),lw(3),pt(1),pt(2)]},
+  {d:D(11,26),items:[lw(4),lw(5),lw(6),pt(3),pt(4)]},
+  {d:D(11,27),items:[lw(7),lw(8),lw(9),pt(5),pt(6),pt(7)]},
+  {d:D(11,28),items:[{t:'After your Presentation: check Weak areas and repeat your lowest part',go:'weak'},pt(2)]},
+  {d:D(11,29),items:[{t:'After your Comprehensive exam: full mock',go:'full'},{t:'Repeat your two weakest parts',go:'mock'},{t:'Write the words you missed',go:'review'}]},
+  {d:D(11,30),items:[{t:'Before the exam: short warm-up — your weakest part once',go:'weak'},{t:'Reading exam today — read every question carefully. 加油！',go:'mock'}]}]}
+function planX(){if(HS(SUBJ))return planH();if(SUBJ=='R')return planR();if(SUBJ=='S'&&SOPT!='pre'){const n=daysTo(SOPT_INFO.int.d);if(n==0||n==1)return planIntLast(n)}const I=SUBJ_INFO[SUBJ],ls=LS(),end=I.d;let start=new Date(2026,11,18);const t0=today0();if(t0>start)start=t0;
+ const days=[];for(let d=new Date(start);d<end;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))days.push(d);
  if(!days.length)return [];
  const nMock=Math.min(3,Math.max(1,Math.floor(days.length/4))),nL=Math.max(1,days.length-nMock),per=ls.length/nL;
  const out=days.map(d=>({d,items:[]}));
- const sk=SUBJ=='S',RP={1:2,2:1,3:3,4:3,5:3,6:4,7:4,8:6,9:7},T=[];
+ const sk=SUBJ=='S',T=[];
  ls.forEach(l=>{const n=W.filter(w=>w.l==l).length,hasD=DATA[SUBJ].DLG&&DATA[SUBJ].DLG[l];
   if(SUBJ=='C'){T.push({t:`${LN(l)}: learn the ${n} words (listen + 3 sentences), then write them ×15`,go:'lib:'+l});T.push({t:`${LN(l)}: textbook dialogues (listen first) + lesson check`,go:hasD?'dlg:'+l:'lc:'+l});return}
   T.push({t:`${LN(l)}: learn the ${n} words — open each card, listen to the teacher voice, read the 3 sentences`,go:'lib:'+l});
   T.push({t:`${LN(l)}: write every word ×15`,go:'write:'+l});
   if(hasD)T.push({t:`${LN(l)}: dialogues — listen first, then role-play`,go:'dlg:'+l});
-  T.push(sk?{t:`${LN(l)}: shadow the text and words line by line (Speak)`,go:'speak:'+l}:{t:`${LN(l)}: practise mock part ${RP[l]} (${SB.PARTS[RP[l]-1].n})`,go:'mockp:'+RP[l]});
+  if(sk)T.push({t:`${LN(l)}: shadow the text and words line by line (Speak)`,go:'speak:'+l});
   T.push({t:`${LN(l)}: lesson check (no hints)`,go:'lc:'+l})});
  T.forEach((x,j)=>out[Math.min(nL-1,Math.floor(j*nL/T.length))].items.push(x));
  const md=out.slice(nL);
@@ -311,13 +375,12 @@ function planX(){if(HS(SUBJ))return planH();if(SUBJ=='S'&&SOPT!='pre'){const n=d
  if(md[0])md[0].items.push({t:fl,go:'full'},{t:'Check Weak areas and revise the lowest part',go:'weak'});
  if(md[1])md[1].items.push({t:'Practise your two weakest parts',go:'mock'},{t:'Write your missed words ×15',go:'review'});
  const last=md[md.length-1]||out[out.length-1];last.items.push({t:SUBJ=='S'?(SOPT=='pre'?'Final presentation mock — say the model talk twice, then your own':'Final interview mock — aim for 15/18+'):'Final full mock — aim for 85%+',go:'full'});
- if(SUBJ=='R')out.push({d:end,items:[{t:'Exam morning: short warm-up — practise your weakest part once',go:'weak'},{t:'Reading exam this morning — read every question carefully. 加油！',go:'mock'}]});
  return out.filter(x=>x.items.length)}
 function renderPlanX(){
  const I=SUBJ_INFO[SUBJ],P=planX(),pk=planKeyOf(SUBJ),pd=prog[pk]||{},hist=prog[MKEY()]||[],days=daysTo(I.d),hk=HS(SUBJ);
  const lessons=LS().map(l=>{const Q=W.filter(w=>w.l==l);return{l,n:Q.length,d:Q.filter(w=>isDone(w.h)).length,b:(prog[LCK(l)]||{}).b}});
  const t0=+today0(),PS=planStats(P.map(day=>({d:day.d,items:day.items})));
- $('main').innerHTML=(hk?hHero(P,hist):'')+(hk?'':`<section class="hero"><div><p class="eyebrow">${I.e} exam · ${esc(I.lt)}</p><h2>${days==1?'Exam tomorrow — 明天考试':days>0?days+' days to the exam':days==0?'Exam today — 加油！':'Exam finished'}</h2><p>${SUBJ=='C'?'The plan starts after your listening exam (18 Dec). 30 lessons in 9 days — two steps per lesson, then mock exams. Many HSK 1 words are already in your other subjects, so it goes faster than it looks.':SUBJ=='R'?'The Reading exam was postponed to <b>Wednesday morning, 6 January</b>. The plan runs from 23 December to 5 January, one lesson a day, with 28 and 29 December free for your other exams: learn the characters → write ×15 → practise a mock part → lesson check. The last 3 days are for mock exams.':SUBJ=='S'&&SOPT!='pre'&&(days==0||days==1)?'Last stretch before the interview: no new lessons now. Practise the interview questions, do two full mocks and rest well. On the exam morning, a short warm-up only.':SUBJ=='S'?'The plan starts after your listening exam (18 Dec). Each lesson: learn → write ×15 → shadow the text → lesson check. The last days are for mock exams.':'The plan starts after your listening exam (18 Dec). Each lesson: learn the characters → write ×15 → lesson check; then mock exams in the last days.'} ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>${estNote()}</div></section>`)+`
+ $('main').innerHTML=(hk?hHero(P,hist):'')+(hk?'':`<section class="hero"><div><p class="eyebrow">${I.e} exam · ${esc(I.lt)}</p><h2>${days==1?'Exam tomorrow — 明天考试':days>0?days+' days to the exam':days==0?'Exam today — 加油！':'Exam finished'}</h2><p>${SUBJ=='C'?'The plan starts after your listening exam (18 Dec). 30 lessons in 9 days — two steps per lesson, then mock exams. Many HSK 1 words are already in your other subjects, so it goes faster than it looks.':SUBJ=='R'?'The Reading exam is on <b>Wednesday 30 December</b> and has 7 parts: words and pictures, pinyin, word order, sentences and pictures, questions and responses, blanks, and reading. The mock now has the same 7 parts. Three days of words and practice, then light work around your other exams.':SUBJ=='S'&&SOPT!='pre'&&(days==0||days==1)?'Last stretch before the interview: no new lessons now. Practise the interview questions, do two full mocks and rest well. On the exam morning, a short warm-up only.':SUBJ=='S'?'The plan starts after your listening exam (18 Dec). Each lesson: learn → write ×15 → shadow the text → lesson check. The last days are for mock exams.':'The plan starts after your listening exam (18 Dec). Each lesson: learn the characters → write ×15 → lesson check; then mock exams in the last days.'} ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>${estNote()}</div></section>`)+`
  ${progCard(PS)}
  <div class="days">${P.map((day,i)=>{const isT=+day.d==t0,past=+day.d<t0;return `<section class="day${isT?' today':''}${past?' past':''}"><h3>${day.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}${isT?' <span class="tag">Today</span>':''}${dayHead(PS,i)}</h3>${catchUp(PS,i)}${day.items.map((x,j)=>`<label class="step"><input type="checkbox" data-pk="${i}.${j}" ${pd[i+'.'+j]?'checked':''}><span>${esc(x.t)}${stepTime(PS,i,j)}</span><button class="btn sm alt" data-go="${x.go}">Open</button></label>`).join('')}</section>`}).join('')}</div>
  <section class="panel" style="margin-top:18px"><h3 style="margin-top:0">Your ${hk?'units':'lessons'}</h3><div class="lgrid">${lessons.map(x=>`<button class="lcard" data-go="lib:${x.l}"><b>${SUBJ=='C'||hk?LN(x.l):'Lesson '+x.l}</b><span class="zh">${esc(TITLES[x.l][0])}</span><i class="bar2"><i style="width:${x.n?x.d/x.n*100:0}%"></i></i><small>${x.d}/${x.n} written · check ${x.b!=null?x.b+'/'+x.n:'not taken'}</small></button>`).join('')}</div></section>`;
@@ -342,7 +405,7 @@ function renderWeak(){
    const wr=WW.filter(w=>w.l==l),done=wr.filter(w=>isDone(w.h)).length;
    rows.push({k,what:`${lnOf(k,l)} lesson check`,v:b?b.last/n:null,sub:b?`last ${b.last}/${n}, best ${b.b}/${n}`:'not taken yet',go:k+'|lc:'+l});
    const st=wr.filter(w=>prog[w.h]&&prog[w.h].r).length;rows.push({k,what:`${lnOf(k,l)} writing ×15`,v:st?done/wr.length:null,sub:`${done}/${wr.length} words written ×15`,go:k+'|write:'+l})}
-  const H=(prog[k=='L'?'#mock':'#mock'+k]||[]).filter(h=>h.pt).slice(-3),acc={};
+  const H=(prog[mockKey(k)]||[]).filter(h=>h.pt).slice(-3),acc={};
   H.forEach(h=>h.pt.forEach(p=>{acc[p.p]=acc[p.p]||{s:0,n:0};acc[p.p].s+=p.s;acc[p.p].n+=p.n}));
   for(const [p,a] of Object.entries(acc))rows.push({k,what:`Mock part ${p}`,v:a.s/a.n,sub:`${a.s}/${a.n} in your last mocks`,go:k+'|part:'+p})}
  const tried=rows.filter(r=>r.v!=null).sort((a,b)=>a.v-b.v),untested=rows.filter(r=>r.v==null);
@@ -413,7 +476,7 @@ function calEvents(){
   {k:'S',d:SOPT_INFO.int.d,n:'口语 · 面试',e:'Speaking — Interview',x:'3 short + 2 long questions',o:'int'},
   {k:'S',d:SOPT_INFO.pre.d,n:'口语 · 演讲',e:'Speaking — Presentation',x:'choose 1 of the teacher’s 10 topics',o:'pre'},
   {k:'C',d:SUBJ_INFO.C.d,n:'综合',e:'Comprehensive',x:'HSK 1 & HSK 2 · 30 lessons'},
-  {k:'R',d:SUBJ_INFO.R.d,n:'阅读',e:'Reading',x:'Morning · 乐读 Book 1 · Lessons 1–9'},
+  {k:'R',d:SUBJ_INFO.R.d,n:'阅读',e:'Reading',x:'7 parts · words, pinyin, sentences, reading'},
   {k:'I',d:new Date(2026,11,25),n:'中国概况',e:'Introduction to China',x:'Class exam · no revision section in this app',only:1}];
  return ev.sort((a,b)=>a.d-b.d)}
 function renderCal(){
@@ -428,7 +491,7 @@ function renderCal(){
  return cells};
  const rows=E.map(v=>{const n=daysTo(v.d);return `<div class="cal-row${n<0?' past':''}"><div class="cal-date ev${v.k}"><b>${v.d.getDate()}</b><small>${WD[v.d.getDay()]}</small></div><div class="cal-main"><b><span class="zh">${v.n}</span> ${esc(v.e)}</b><div class="tip">${esc(v.x)}</div></div><div class="cal-side"><span class="cal-left${n>=0&&n<=3?' soon':''}">${left(n)}</span>${v.only?'':`<button class="btn sm alt" data-cal="${v.k}">Open</button>`}</div></div>`}).join('');
  $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">Calendar · 考试日历</p><h2>${nx?`Next exam: ${esc(nx.e)} — ${ds(nx.d)}`:'All exams are done'}</h2><p>${nx?`${left(daysTo(nx.d))[0].toUpperCase()+left(daysTo(nx.d)).slice(1)}. Tap an exam to open its revision plan.`:'Well done.'}</p></div></section>
- <section class="panel">${[[2026,11,'December 2026'],[2027,0,'January 2027']].map(([y,m,t],i)=>`<h3${i?' style="margin-top:20px"':''}>${t}</h3><div class="cal"><div class="cw">Mon</div><div class="cw">Tue</div><div class="cw">Wed</div><div class="cw">Thu</div><div class="cw">Fri</div><div class="cw">Sat</div><div class="cw">Sun</div>${grid(y,m)}</div>`).join('')}
+ <section class="panel">${[[2026,11,'December 2026'],[2027,0,'January 2027']].filter(([y,m])=>E.some(v=>v.d.getFullYear()==y&&v.d.getMonth()==m)).map(([y,m,t],i)=>`<h3${i?' style="margin-top:20px"':''}>${t}</h3><div class="cal"><div class="cw">Mon</div><div class="cw">Tue</div><div class="cw">Wed</div><div class="cw">Thu</div><div class="cw">Fri</div><div class="cw">Sat</div><div class="cw">Sun</div>${grid(y,m)}</div>`).join('')}
  <div class="cal-key">${['L','S','C','R'].map(k=>`<span><i class="dot ev${k}"></i>${SUBJ_INFO[k].e}</span>`).join('')}<span><i class="dot evI"></i>Introduction to China</span></div></section>
  <section class="panel"><h3>All exam dates</h3>${rows}
  <p class="tip">Speaking has <b>two exams</b> and everyone takes both: the <b>Interview</b> on ${ds(SOPT_INFO.int.d)} and the <b>Presentation</b> on ${ds(SOPT_INFO.pre.d)}.</p></section>`;
@@ -462,8 +525,8 @@ function estMin(go,t){const [k,x]=String(go).split(':'),l=parseInt(x,10)||0,n=l?
   case 'dlg':return /check/i.test(t)?25:15;
   case 'lc':return Math.max(8,Math.round(n*0.35));
   case 'speak':return 20;
-  case 'part':case 'mockp':return 15;
-  case 'full':case 'full2':return SUBJ=='L'?40:SUBJ=='S'?(SOPT=='pre'?25:20):60;
+  case 'part':case 'mockp':return SUBJ=='R'?10:15;
+  case 'full':case 'full2':return SUBJ=='L'?40:SUBJ=='S'?(SOPT=='pre'?25:20):SUBJ=='R'?30:60;
   case 'weak':return 15;
   case 'mock':return /choose/i.test(t)?2:30;
   case 'review':return 20;
@@ -630,7 +693,7 @@ function actKey(){
  if(view=='quiz'&&qz&&qz.lc)return SUBJ+':lc:'+qz.lc;
  if(view=='mock'){if(SUBJ=='L'&&mk)return 'L:mock:'+(mk.mode=='full'?'full':'p'+mk.part);
   if(SUBJ=='S'&&SM)return 'S:mock:'+(SM.part=='int'?'int':SM.part?'p'+SM.part:'full');
-  if(SUBJ!='L'&&SUBJ!='S'&&RM)return SUBJ+':mock:'+(RM.part?'p'+RM.part:'full');return SUBJ+':mock'}
+  if(SUBJ!='L'&&SUBJ!='S'&&RM)return SUBJ+':mock:'+rmKey(RM.part);return SUBJ+':mock'}
  if(view=='write'&&queue)return SUBJ+':review';
  if(['lib','write','dlg','speak','quiz'].includes(view))return SUBJ+':'+view+':'+(lesson||0);
  return SUBJ+':'+view}
@@ -647,8 +710,8 @@ function stepKeys(go,t){const [k,x]=String(go).split(':'),l=parseInt(x,10)||0,S=
  switch(k){case 'lib':return /write/i.test(t)?[S+':lib:'+l,S+':write:'+l]:[S+':lib:'+l];
   case 'write':return[S+':write:'+l];case 'dlg':return /check/i.test(t)?[S+':dlg:'+l,S+':lc:'+l]:[S+':dlg:'+l];
   case 'lc':return[S+':lc:'+l];case 'speak':return[S+':speak:'+l];
-  case 'part':return['L:mock:p'+l];case 'mockp':return[S+':mock:p'+l];
-  case 'full':case 'full2':return S=='S'?['S:mock:full','S:mock:int','S:mock:p9']:[S+':mock:full'];
+  case 'part':return['L:mock:p'+l];case 'mockp':return[S=='R'?'R:mock:q'+l:S+':mock:p'+l];
+  case 'full':case 'full2':return S=='S'?['S:mock:full','S:mock:int','S:mock:p9']:[S=='R'?'R:mock:full2':S+':mock:full'];
   case 'mock':return[S+':mock:*'];case 'weak':return[S+':weak'];case 'review':return[S+':review']}
  return[]}
 function stepSec(go,t){let s=0;for(const k of stepKeys(go,t)){if(k.endsWith('*')){const p=k.slice(0,-1);for(const [kk,v] of Object.entries(TIME))if(kk.startsWith(p))s+=v}else s+=TIME[k]||0}return s}
@@ -705,7 +768,7 @@ document.addEventListener('click',e=>{
 /* ---------- plan step bar: finish a part from the plan, then go to the next one ---------- */
 let PSTEP=null,pbConfirm=false;
 try{PSTEP=JSON.parse(localStorage.getItem('w15-pstep'))||null}catch(e){}
-const planKeyOf=s=>s=='L'?'#plan2':s=='R'?'#planR2':'#plan'+s;  /* R2: new Reading plan (exam 6 Jan) */
+const planKeyOf=s=>s=='L'?'#plan2':s=='R'?'#planR3':'#plan'+s;  /* R3: Reading plan for 30 Dec, new exam format */
 function planList(){
  if(SUBJ=='L')return PLAN.flatMap((d,i)=>d.items.map((it,j)=>({pk:i+'.'+j,go:it[0],t:it[1]})));
  return planX().flatMap((d,i)=>d.items.map((x,j)=>({pk:i+'.'+j,go:x.go,t:x.t})))}
@@ -1468,7 +1531,7 @@ async function renderMe(){const t0=tok;
  for(const k of subs){const D=await meData(k);if(t0!==tok||view!='me')return;const el=m.querySelector(`.me-sub[data-k="${k}"] .me-ld`);if(!el)continue;
   if(!D){el.innerHTML='<small>Could not load</small>';continue}
   const ws=[...new Set((D.LIB||[]).filter(w=>w.c!='pic'&&w.c!='ex').map(w=>w.h))],N=ws.length,mem=ws.filter(isMem).length,wr=ws.filter(h=>isDone(h)).length;
-  const hist=prog[k=='L'?'#mock':'#mock'+k]||[],best=hist.length?Math.round(Math.max(...hist.map(x=>x.p||0))):null,pl=stats[k]&&stats[k].all;
+  const hist=prog[mockKey(k)]||[],best=hist.length?Math.round(Math.max(...hist.map(x=>x.p||0))):null,pl=stats[k]&&stats[k].all;
   el.innerHTML=`${bar('Memorized',mem,N||1,mem+'/'+N)}${bar('Written',wr,N||1,wr+'/'+N)}<div class="me-mini">${pl!=null?`<span>Plan <b>${pl}%</b></span>`:''}${best!=null?`<span>Best mock <b>${best}%</b></span>`:''}<button type="button" class="linkbtn" data-open="${k}">Open ›</button></div>`;
   el.querySelector('[data-open]').onclick=()=>{setSubj(k);setTimeout(()=>{const b=document.querySelector('nav [data-v="track"]');if(b)b.click()},400)}}
 }

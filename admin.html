@@ -61,7 +61,7 @@ const SUB={L:'Listening',S:'Speaking',R:'Reading',C:'Comprehensive',H1:'HSK 1',H
 let KEY='';try{KEY=sessionStorage.getItem('adm-key')||''}catch(e){}
 let D=null,q='',sortBy='lastSeen',timer=null,fbSub='',openId=null;
 /* time in the app (w15-app: seconds per day), exam countdown, opening times */
-const EXAMS=[['L','Listening','2026-12-17'],['Sint','Speaking · Interview','2026-12-21'],['I','Introduction to China','2026-12-25'],['Spre','Speaking · Presentation','2026-12-28'],['C','Comprehensive','2026-12-29'],['R','Reading','2027-01-06']];
+const EXAMS=[['L','Listening','2026-12-17'],['Sint','Speaking · Interview','2026-12-21'],['I','Introduction to China','2026-12-25'],['Spre','Speaking · Presentation','2026-12-28'],['C','Comprehensive','2026-12-29'],['R','Reading','2026-12-30']];
 const fmin=s=>{const m=Math.round((s||0)/60);return m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'};
 const dkS=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'});
 const hmS=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit'});
