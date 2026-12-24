@@ -11,7 +11,7 @@
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--red);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:1.2rem;flex:1}header small{opacity:.85}
-main{max-width:1100px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:16px}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .card h2{margin:0 0 12px;font-size:1rem}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -20,7 +20,7 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:16px
 .btn{border:0;background:var(--red);color:#fff;border-radius:10px;min-height:40px;padding:0 14px;font-weight:700;font:inherit;font-weight:700;cursor:pointer}
 .btn.alt{background:var(--tint);color:var(--red)}.btn.sm{min-height:30px;padding:0 10px;font-size:.8rem}
 header .btn{background:#fff;color:var(--red)}
-input[type=password],input[type=search],select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}
+input[type=password],input[type=search],input[type=email],select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}
 .login{max-width:380px;margin:12vh auto;display:flex;flex-direction:column;gap:12px}
 .err{color:var(--bad);margin:0}
 .chart{display:flex;align-items:flex-end;gap:3px;height:160px;border-bottom:1px solid var(--line);padding-top:8px}
@@ -78,8 +78,8 @@ function login(msg){
  $('pw').focus();
  $('lf').onsubmit=e=>{e.preventDefault();KEY=$('pw').value;load()};
 }
-async function api(method,qs=''){
- const r=await fetch('/api/admin'+qs,{method,headers:{'x-admin-key':KEY},cache:'no-store'});
+async function api(method,qs='',data){
+ const r=await fetch('/api/admin'+qs,{method,headers:{'x-admin-key':KEY,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,cache:'no-store'});
  const j=await r.json().catch(()=>({}));
  if(!r.ok)throw Object.assign(new Error(j.error||('Error '+r.status)),{status:r.status});
  return j;
@@ -124,7 +124,7 @@ function draw(){
  const act7=U.filter(u=>D.now-u.lastSeen<7*day).length,new7=U.filter(u=>D.now-u.created<7*day).length;
  const sec=D.sections||{},sub=D.subjects||{};
  const mx=Math.max(1,...D.daily.map(d=>d.active||0));
- const list=U.filter(u=>!q||(u.name+' '+u.wechat).toLowerCase().includes(q)).sort((a,b)=>sortBy=='name'?a.name.localeCompare(b.name):(b[sortBy]||0)-(a[sortBy]||0));
+ const list=U.filter(u=>!q||(u.name+' '+u.wechat+' '+(u.email||'')).toLowerCase().includes(q)).sort((a,b)=>sortBy=='name'?a.name.localeCompare(b.name):(b[sortBy]||0)-(a[sortBy]||0));
  $('main').innerHTML=`
  <div class="kpis">
   <div class="kpi"><b>${U.length}</b><span>registered students</span></div>
@@ -147,33 +147,42 @@ function draw(){
  </div>
  ${D.hours?`<section class="card"><h2>Opening times · last 30 days (China time)</h2>${(()=>{const H=D.hours||{},mx=Math.max(1,...Object.values(H));let best=Object.entries(H).sort((a,b)=>b[1]-a[1])[0];return `<div class="chart hrs">${Array.from({length:24},(_,h)=>`<div class="c" title="${h}:00–${h}:59: ${H[h]||0} opens"><span class="n">${H[h]||''}</span><div class="bar" style="height:${(H[h]||0)/mx*100}%"></div></div>`).join('')}</div><div class="xl">${Array.from({length:24},(_,h)=>`<span>${h%3==0?h:''}</span>`).join('')}</div>${best?`<p class="mute">Busiest hour: <b>${best[0]}:00–${best[0]}:59</b> (${best[1]} opens).</p>`:''}`})()}</section>`:'<section class="card"><p class="mute">Run the latest <b>supabase/schema.sql</b> in the Supabase SQL Editor to see opening times and time in the app.</p></section>'}
  ${fbHTML()}
+ ${mailHTML(U)}
  <section class="card"><h2>Students (${U.length})</h2>
   <div class="tools"><input type="search" id="q" placeholder="Search name or WeChat ID" value="${esc(q)}"><button class="btn alt" id="csv">Download CSV</button></div>
-  <div class="tbl"><table><thead><tr><th data-s="name">Name</th><th>WeChat ID</th><th>Device</th><th data-s="created">Signed up</th><th data-s="lastSeen">Last seen ▾</th><th data-s="opens">Opens</th><th>Last opened</th><th>In app today / 7 days / total</th><th>Study today / 7 days</th><th>Next exam</th><th>Progress rate</th><th>Most used</th><th></th></tr></thead>
-  <tbody>${list.map(u=>`<tr><td>${D.now-u.lastSeen<10*60e3?'<span class="dot" title="online in the last 10 min"></span>':''}${esc(u.name)}</td><td>${esc(u.wechat)}</td><td class="mute">${esc(u.device)}</td><td class="mute">${dt(u.created)}</td><td>${ago(u.lastSeen)}</td><td>${u.opens}</td><td>${u.opensAt&&u.opensAt.length?`${dkS(u.opensAt[0])==dkS(D.now)?'today':esc(dkS(u.opensAt[0]).slice(5))} ${hmS(u.opensAt[0])}`:'<span class="mute">—</span>'}</td>${(()=>{const T=appT(u);return T.has?`<td>${fmin(T.today)} / ${fmin(T.wk)} / ${fmin(T.total)}</td>`:'<td class="mute">—</td>'})()}${(()=>{const P=prog(u);const X=nextExam(u);return `<td>${P.today} min / ${P.wk>=60?Math.floor(P.wk/60)+' h '+(P.wk%60)+' min':P.wk+' min'}</td><td>${X?`${esc(X.n)}<div class="mute" style="font-size:.78rem">${X.left==0?'today':X.left==1?'tomorrow':X.left+' days left'}</div>`:'<span class="mute">exams over</span>'}</td><td>${P.subs.length?P.subs.map(([k,v])=>`<span class="pchip ${v.status}" title="${esc(SUB[k]||k)}: ${PST[v.status]||''}, ${v.all}% of whole plan, ${v.catchUp} min to catch up">${k} ${v.rate==null?'—':v.rate+'%'}</span>`).join('')+(P.catchUp?`<div class="mute" style="font-size:.75rem">${P.catchUp} min to catch up</div>`:''):'<span class="mute">—</span>'}</td>`})()}<td class="mute">${esc(topUse(u.top))}</td><td style="white-space:nowrap"><button class="btn alt sm" data-det="${esc(u.id)}">${openId==u.id?'Hide':'Details'}</button> <button class="btn alt sm" data-del="${esc(u.id)}" data-n="${esc(u.name)}">Delete</button></td></tr>${openId==u.id?detHTML(u):''}`).join('')||'<tr><td colspan="13" class="empty">No students yet</td></tr>'}</tbody></table></div>
+  <div class="tbl"><table><thead><tr><th data-s="name">Name</th><th>WeChat ID</th><th>Email</th><th>Device</th><th data-s="created">Signed up</th><th data-s="lastSeen">Last seen ▾</th><th data-s="opens">Opens</th><th>Last opened</th><th>In app today / 7 days / total</th><th>Study today / 7 days</th><th>Next exam</th><th>Progress rate</th><th>Most used</th><th></th></tr></thead>
+  <tbody>${list.map(u=>`<tr><td>${D.now-u.lastSeen<10*60e3?'<span class="dot" title="online in the last 10 min"></span>':''}${esc(u.name)}</td><td>${esc(u.wechat)}</td><td>${u.email?esc(u.email)+(u.mailOff?' <span class="mute">(reminders off)</span>':''):'<span class="mute">—</span>'}</td><td class="mute">${esc(u.device)}</td><td class="mute">${dt(u.created)}</td><td>${ago(u.lastSeen)}</td><td>${u.opens}</td><td>${u.opensAt&&u.opensAt.length?`${dkS(u.opensAt[0])==dkS(D.now)?'today':esc(dkS(u.opensAt[0]).slice(5))} ${hmS(u.opensAt[0])}`:'<span class="mute">—</span>'}</td>${(()=>{const T=appT(u);return T.has?`<td>${fmin(T.today)} / ${fmin(T.wk)} / ${fmin(T.total)}</td>`:'<td class="mute">—</td>'})()}${(()=>{const P=prog(u);const X=nextExam(u);return `<td>${P.today} min / ${P.wk>=60?Math.floor(P.wk/60)+' h '+(P.wk%60)+' min':P.wk+' min'}</td><td>${X?`${esc(X.n)}<div class="mute" style="font-size:.78rem">${X.left==0?'today':X.left==1?'tomorrow':X.left+' days left'}</div>`:'<span class="mute">exams over</span>'}</td><td>${P.subs.length?P.subs.map(([k,v])=>`<span class="pchip ${v.status}" title="${esc(SUB[k]||k)}: ${PST[v.status]||''}, ${v.all}% of whole plan, ${v.catchUp} min to catch up">${k} ${v.rate==null?'—':v.rate+'%'}</span>`).join('')+(P.catchUp?`<div class="mute" style="font-size:.75rem">${P.catchUp} min to catch up</div>`:''):'<span class="mute">—</span>'}</td>`})()}<td class="mute">${esc(topUse(u.top))}</td><td style="white-space:nowrap"><button class="btn alt sm" data-det="${esc(u.id)}">${openId==u.id?'Hide':'Details'}</button> <button class="btn alt sm" data-del="${esc(u.id)}" data-n="${esc(u.name)}">Delete</button></td></tr>${openId==u.id?detHTML(u):''}`).join('')||'<tr><td colspan="14" class="empty">No students yet</td></tr>'}</tbody></table></div>
  </section>`;
  const qi=$('q');qi.oninput=()=>{q=qi.value.trim().toLowerCase();draw();const n=$('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
  document.querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{sortBy=th.dataset.s;draw()});
  $('csv').onclick=csv;
+ if($('tf'))$('tf').onsubmit=async e=>{e.preventDefault();const r=$('tr');r.textContent='Sending…';try{await api('POST','',{test:$('tm').value});r.textContent='Sent. Check the inbox and the spam folder.'}catch(x){r.textContent=x.message}};
+ document.querySelectorAll('[data-clr]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove the email of '+b.dataset.n+'? They will be asked for a new one.'))return;b.disabled=true;try{await api('POST','',{clearMail:+b.dataset.clr});D=await api('GET');draw()}catch(e){alert(e.message);b.disabled=false}});
  $('fbs').onchange=e=>{fbSub=e.target.value;draw()};if($('fbcsv'))$('fbcsv').onclick=fbCSV;
  document.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>{openId=openId==b.dataset.det?null:b.dataset.det;draw()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
   if(!confirm('Delete '+b.dataset.n+' and all their usage data? This cannot be undone.'))return;
   b.disabled=true;try{await api('DELETE','?id='+encodeURIComponent(b.dataset.del));D=await api('GET');draw()}catch(e){alert(e.message);b.disabled=false}});
 }
+/* reminder emails: what is set up, and a test */
+function mailHTML(U){const s=D.mailSetup;if(!s)return'';const db=!U.length||'email' in U[0],ok=db&&s.key&&s.from&&s.cron,li=(v,t)=>`<li>${v?'✅':'⬜'} ${t}</li>`;
+ return `<section class="card"><h2>Reminder emails ${ok?'· ready':'· not ready yet'}</h2>${ok?'':`<ul style="list-style:none;padding:0;margin:0 0 10px;line-height:1.9">${li(db,'Database updated (run the latest supabase/schema.sql)')}${li(s.key,'BREVO_API_KEY is set in Vercel')}${li(s.from,'MAIL_FROM is set in Vercel (the sender address verified in Brevo)')}${li(s.cron,'CRON_SECRET is set in Vercel (16 characters or more)')}</ul>`}
+ <p class="mute">Sent once a day between 08:00 and 09:00 China time: 4 days before and 1 day before each exam, or when a student did not open the app the day before. ${U.filter(u=>u.email).length} of ${U.length} students have an email.</p>
+ <form id="tf" class="tools"><input type="email" id="tm" placeholder="you@gmail.com" aria-label="Test email address" required><button class="btn alt"${ok?'':' disabled'}>Send a test email</button><span id="tr" role="status"></span></form></section>`}
 function detHTML(u){const T=appT(u),P=prog(u),days=[];for(let i=13;i>=0;i--){const k=dkS(D.now-i*864e5);days.push([k,T.a[k]||0])}
  const mx=Math.max(600,...days.map(x=>x[1])),so=u.sopt=='pre'?'Presentation (28 Dec)':u.sopt=='int'?'Interview (21 Dec)':'not chosen yet';
  const op=(u.opensAt||[]);
- return `<tr class="det"><td colspan="13"><div class="detg">
+ return `<tr class="det"><td colspan="14"><div class="detg">
   <div><h3>Time in the app · last 14 days</h3>${T.has?`<div class="chart mini">${days.map(([k,v])=>`<div class="c${k==dkS(D.now)?' today':''}" title="${k}: ${fmin(v)}"><span class="n">${v>=60?Math.round(v/60):''}</span><div class="bar" style="height:${v/mx*100}%"></div></div>`).join('')}</div><p class="mute">Today ${fmin(T.today)} · 7 days ${fmin(T.wk)} · total ${fmin(T.total)} (minutes on top of each bar)</p>`:'<p class="mute">No data yet — the student has not synced since the timer update.</p>'}</div>
   <div><h3>Exams · days left</h3><table class="mini">${EXAMS.map(([k,n,d])=>{const l=daysLeft(d);return `<tr><td>${esc(n)}</td><td class="mute">${d.slice(5)}</td><td><b>${l<0?'done':l==0?'today':l+' d'}</b></td></tr>`}).join('')}</table><p class="mute">Speaking: everyone takes both exams (interview 21 Dec + presentation 28 Dec).</p>
    ${P.subs.length?`<h3>Plan</h3>${P.subs.map(([k,v])=>`<div>${esc(SUB[k]||k)}: <b>${v.all}%</b> of plan · ${PST[v.status]||''}${v.catchUp?' · '+v.catchUp+' min to catch up':''}</div>`).join('')}`:''}</div>
   <div><h3>Last ${op.length} openings (China time)</h3>${op.length?`<ol class="ops">${op.map(t=>`<li>${esc(new Date(t).toLocaleDateString('en-GB',{timeZone:'Asia/Shanghai',weekday:'short',day:'numeric',month:'short'}))} · <b>${hmS(t)}</b></li>`).join('')}</ol>`:'<p class="mute">No openings recorded.</p>'}
-   <p class="mute">Signed up ${dt(u.created)} · last saved ${u.savedAt?ago(u.savedAt):'—'}</p></div>
+   <p class="mute">Signed up ${dt(u.created)} · last saved ${u.savedAt?ago(u.savedAt):'—'}</p>
+   <h3>Email reminders</h3><p>${u.email?`${esc(u.email)} · ${u.mailOff?'turned off by the student':'on'} · ${u.mails||0} sent${u.lastMail?', last '+dt(u.lastMail):''}`:'No email yet. The student is asked for it at the next visit.'}</p>${u.email?`<button class="btn alt" data-clr="${u.id}" data-n="${esc(u.name)}">Remove this email</button> <span class="mute">for a student who typed it wrong</span>`:''}</div>
  </div></td></tr>`}
 function csv(){
  const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
- const rows=[['Name','WeChat ID','Device','Signed up','Last seen','Opens','Last opened (China time)','In app today (min)','In app 7 days (min)','In app total (min)','Next exam','Days left','Speaking option','Study today (min)','Study 7 days (min)','Progress','Catch-up (min)','Most used']].concat(D.users.map(u=>{const P=prog(u),T=appT(u),X=nextExam(u),o=(u.opensAt||[])[0];return[u.name,u.wechat,u.device,new Date(u.created).toISOString(),new Date(u.lastSeen).toISOString(),u.opens,o?dkS(o)+' '+hmS(o):'',Math.round(T.today/60),Math.round(T.wk/60),Math.round(T.total/60),X?X.n:'',X?X.left:'',u.sopt||'',P.today,P.wk,P.subs.map(([k,v])=>k+' '+(v.rate==null?'-':v.rate+'%')+' '+(PST[v.status]||'')).join('; '),P.catchUp,topUse(u.top)]}));
+ const rows=[['Name','WeChat ID','Email','Reminders','Device','Signed up','Last seen','Opens','Last opened (China time)','In app today (min)','In app 7 days (min)','In app total (min)','Next exam','Days left','Speaking option','Study today (min)','Study 7 days (min)','Progress','Catch-up (min)','Most used']].concat(D.users.map(u=>{const P=prog(u),T=appT(u),X=nextExam(u),o=(u.opensAt||[])[0];return[u.name,u.wechat,u.email||'',u.email?(u.mailOff?'off':'on'):'',u.device,new Date(u.created).toISOString(),new Date(u.lastSeen).toISOString(),u.opens,o?dkS(o)+' '+hmS(o):'',Math.round(T.today/60),Math.round(T.wk/60),Math.round(T.total/60),X?X.n:'',X?X.left:'',u.sopt||'',P.today,P.wk,P.subs.map(([k,v])=>k+' '+(v.rate==null?'-':v.rate+'%')+' '+(PST[v.status]||'')).join('; '),P.catchUp,topUse(u.top)]}));
  const blob=new Blob(['﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='students-'+D.today+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }

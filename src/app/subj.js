@@ -8,10 +8,11 @@ const SUBJ_INFO={L:{n:'听力',e:'Listening',d:new Date(2026,11,17),f:null,lt:'�
  H2:{n:'HSK 2',e:'HSK 2',d:null,f:'hsk/data_H2.json',lt:'HSK 3.0 · Level 2 · 197 new words (500 in total)',hl:2,nw:197},
  H3:{n:'HSK 3',e:'HSK 3',d:null,f:'hsk/data_H3.json',lt:'HSK 3.0 · Level 3 · 491 new words (1,000 in total)',hl:3,nw:491},
  H4:{n:'HSK 4',e:'HSK 4',d:null,f:'hsk/data_H4.json',lt:'HSK 3.0 · Level 4 · 990 new words (2,000 in total)',hl:4,nw:990}};
-/* My-Laoshi: after the class exams (from 31 Dec 2026, the day after the last exam) the app becomes an HSK 1–4 study app. ?preview=laoshi shows it before (…?preview=off to undo). */
+/* My-Laoshi: from 31 Dec 2026, the day after the last exam, the app becomes an HSK 1–4 study app. Before that HSK is hidden for everyone.
+   Owner preview: open the site with ?preview=laoshi (this tab only, ?preview=off to stop). */
 const HS=k=>!!(k&&k[0]=='H'),EXAM_END=new Date(2026,11,31);
-var LAOSHI=false,SHOWEX=false;
-try{const q=new URLSearchParams(location.search).get('preview');if(q=='laoshi')localStorage.setItem('w15-preview','1');if(q=='off')localStorage.removeItem('w15-preview');LAOSHI=new Date()>=EXAM_END||localStorage.getItem('w15-preview')=='1'}catch(e){LAOSHI=new Date()>=EXAM_END}
+var LAOSHI=false;
+try{const q=new URLSearchParams(location.search).get('preview');if(q=='laoshi')sessionStorage.setItem('cpa-preview','1');if(q=='off')sessionStorage.removeItem('cpa-preview');localStorage.removeItem('w15-preview');LAOSHI=new Date()>=EXAM_END||sessionStorage.getItem('cpa-preview')=='1'}catch(e){LAOSHI=new Date()>=EXAM_END}
 var APPNAME=LAOSHI?'My-Laoshi':'中文 Exam prep';
 try{if(LAOSHI&&!localStorage.getItem('w15-hsk-seen')){localStorage.setItem('w15-hsk-seen','1');localStorage.setItem('w15-subj','H1')}}catch(e){}
 if(LAOSHI)try{document.title='My-Laoshi — HSK 1–4 · 我的老师'}catch(e){}
@@ -28,11 +29,12 @@ const lnOf=(k,l)=>k=='C'?(l>15?'HSK 2 L'+(l-15):'HSK 1 L'+l):HS(k)?SUBJ_INFO[k].
 const LCK=l=>(SUBJ=='L'?'#lc':'#lc'+SUBJ)+l;
 const mockKey=k=>k=='L'?'#mock':k=='R'?'#mockR2':'#mock'+k,MKEY=()=>mockKey(SUBJ);  /* R2: Reading mock in the real 7-part format */
 const daysTo=d=>d?Math.round((d-today0())/864e5):null;
-function subjKeys(){return LAOSHI?['H1','H2','H3','H4',...(SHOWEX||!HS(SUBJ)?['L','S','C','R']:[])]:['L','S','C','R']}
+// only one group is on the page: the HSK levels or the class exams
+function subjKeys(){return LAOSHI&&HS(SUBJ)?['H1','H2','H3','H4']:['L','S','C','R']}
 function subjBar(){SUBJ_INFO.S.d=sDate();
- $('subj').innerHTML=subjKeys().map(k=>{const s=SUBJ_INFO[k],n=daysTo(s.d);return `<button data-s="${k}" aria-pressed="${SUBJ==k}"${HS(k)?' class="hsk"':''}><span class="zh">${s.n}</span> <span class="en">${HS(k)?'Level '+s.hl:s.e}</span><small>${HS(k)?s.nw+' words':s.d?(n==1?'tomorrow':n>0?n+' days':n==0?'today':'done'):'date TBA'}</small></button>`}).join('')+(LAOSHI&&HS(SUBJ)?`<button type="button" class="exbtn" data-ex="1" aria-pressed="${SHOWEX}"><span class="en">${SHOWEX?'Hide class exams':'Class exams'}</span><small>Dec 2026</small></button>`:'');
+ $('subj').innerHTML=subjKeys().map(k=>{const s=SUBJ_INFO[k],n=daysTo(s.d);return `<button data-s="${k}" aria-pressed="${SUBJ==k}"${HS(k)?' class="hsk"':''}><span class="zh">${s.n}</span> <span class="en">${HS(k)?'Level '+s.hl:s.e}</span><small>${HS(k)?s.nw+' words':s.d?(n==1?'tomorrow':n>0?n+' days':n==0?'today':'done'):'date TBA'}</small></button>`}).join('')+(LAOSHI?`<button type="button" class="exbtn" data-ex="1"><span class="en">${HS(SUBJ)?'Class exams':'HSK 1–4'}</span><small>${HS(SUBJ)?'Dec 2026':'My-Laoshi'}</small></button>`:'');
  const I=SUBJ_INFO[SUBJ];
- if(HS(SUBJ)){document.querySelector('header h1').innerHTML=`<span class="zh">${I.n}</span>My-Laoshi <span class="h1zh zh">我的老师</span>`;document.querySelector('header .sub').textContent=I.lt}
+ if(HS(SUBJ)){document.querySelector('header h1').innerHTML=`<span class="zh">${I.n}</span> <span class="nw">My-Laoshi</span> <span class="h1zh zh">我的老师</span>`;document.querySelector('header .sub').textContent=I.lt}
  else{document.querySelector('header h1').innerHTML=`<span class="zh">${I.n}</span>${I.e} exam prep`;
  document.querySelector('header .sub').textContent=I.lt+(SUBJ=='S'?' · Interview 21 Dec + Presentation 28 Dec':'')+(I.d?' · exam '+I.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}):' · exam date not set yet')}
  document.querySelectorAll('nav [data-only]').forEach(b=>b.hidden=!(b.dataset.only.includes(SUBJ)||(HS(SUBJ)&&b.dataset.only.includes('H'))));const a=$('subj').querySelector('[aria-pressed="true"]');if(a)try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
@@ -47,7 +49,7 @@ async function setSubj(k){
  const D=DATA[k];if(D){arData(D);LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;SB=D.BANK||null;if(k=='L')MOCK=D.MOCK;W=LIB.filter(w=>w.c!='pic'&&w.c!='ex').map(w=>({l:w.l,h:w.h,p:w.p,e:w.e}));meter()}
  subjBar();setView(view);render();
 }
-$('subj').addEventListener('click',e=>{const x=e.target.closest('[data-ex]');if(x){SHOWEX=!SHOWEX;subjBar();return}const b=e.target.closest('[data-s]');if(b)setSubj(b.dataset.s)});
+$('subj').addEventListener('click',e=>{const x=e.target.closest('[data-ex]');if(x){const h=HS(SUBJ);let to=h?'C':'H1';try{to=sessionStorage.getItem(h?'cpa-ex':'cpa-hs')||to;sessionStorage.setItem(h?'cpa-hs':'cpa-ex',SUBJ)}catch(y){}setView('plan');setSubj(to);return}const b=e.target.closest('[data-s]');if(b)setSubj(b.dataset.s)});
 
 /* ---------- pinyin helpers for speech scoring ---------- */
 const isH=c=>c>='一'&&c<='鿿';
@@ -336,55 +338,88 @@ function endRM(){const V2=SB.V==2,R=RM.items.map((it,i)=>({it,ok:V2?rOk(it,RM.an
 }
 
 /* ================= PLAN for Speaking / Reading ================= */
-/* Interview students: the last day and the exam day get a short, focused plan instead of every lesson crammed into one day */
-function planIntLast(n){const t0=today0(),D=k=>new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+k),out=[];
- if(n==1){const it=[];
-  it.push({t:'Interview short questions — answer each in one full sentence',go:'mockp:7'},
-   {t:'Interview long questions — answer each in 4–5 sentences',go:'mockp:8'},
-   {t:'Shadow the lesson texts out loud once (Speak)',go:'speak:0'},
-   {t:'Full interview mock (exam mode) — aim for 15/18+',go:'full:int'},
-   {t:'Check Weak areas and repeat your lowest part once',go:'weak'},
-   {t:'Last interview mock — then stop and sleep early',go:'full:int'});
-  out.push({d:D(0),items:it})}
- out.push({d:D(n),items:[{t:'Exam morning: short warm-up — answer 2 or 3 short questions out loud',go:'mockp:7'},{t:'Interview exam today — speak slowly and answer in full sentences. 加油！',go:'mock'}]});
- return out}
-/* Reading, Wed 30 Dec, 7-part format: fixed dates so ticks stay on their steps */
-function planR(){const D=(m,d)=>new Date(2026,m,d),P=SB.PARTS,pt=i=>({t:`Mock part ${i}: ${P[i-1].e}`,go:'mockp:'+i}),lw=l=>({t:`${LN(l)}: read the words — say each one, then check the pinyin and meaning`,go:'lib:'+l});
- return [{d:D(11,25),items:[{t:'Try the new full mock (35 questions) to see the exam format',go:'full'},lw(1),lw(2),lw(3),pt(1),pt(2)]},
-  {d:D(11,26),items:[lw(4),lw(5),lw(6),pt(3),pt(4)]},
-  {d:D(11,27),items:[lw(7),lw(8),lw(9),pt(5),pt(6),pt(7)]},
-  {d:D(11,28),items:[{t:'After your Presentation: check Weak areas and repeat your lowest part',go:'weak'},pt(2)]},
-  {d:D(11,29),items:[{t:'After your Comprehensive exam: full mock',go:'full'},{t:'Repeat your two weakest parts',go:'mock'},{t:'Write the words you missed',go:'review'}]},
-  {d:D(11,30),items:[{t:'Before the exam: short warm-up — your weakest part once',go:'weak'},{t:'Reading exam today — read every question carefully. 加油！',go:'mock'}]}]}
-function planX(){if(HS(SUBJ))return planH();if(SUBJ=='R')return planR();if(SUBJ=='S'&&SOPT!='pre'){const n=daysTo(SOPT_INFO.int.d);if(n==0||n==1)return planIntLast(n)}const I=SUBJ_INFO[SUBJ],ls=LS(),end=I.d;let start=new Date(2026,11,18);const t0=today0();if(t0>start)start=t0;
- const days=[];for(let d=new Date(start);d<end;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))days.push(d);
- if(!days.length)return [];
- const nMock=Math.min(3,Math.max(1,Math.floor(days.length/4))),nL=Math.max(1,days.length-nMock),per=ls.length/nL;
- const out=days.map(d=>({d,items:[]}));
- const sk=SUBJ=='S',T=[];
- ls.forEach(l=>{const n=W.filter(w=>w.l==l).length,hasD=DATA[SUBJ].DLG&&DATA[SUBJ].DLG[l];
-  if(SUBJ=='C'){T.push({t:`${LN(l)}: learn the ${n} words (listen + 3 sentences), then write them ×15`,go:'lib:'+l});T.push({t:`${LN(l)}: textbook dialogues (listen first) + lesson check`,go:hasD?'dlg:'+l:'lc:'+l});return}
-  T.push({t:`${LN(l)}: learn the ${n} words — open each card, listen to the teacher voice, read the 3 sentences`,go:'lib:'+l});
-  T.push({t:`${LN(l)}: write every word ×15`,go:'write:'+l});
-  if(hasD)T.push({t:`${LN(l)}: dialogues — listen first, then role-play`,go:'dlg:'+l});
-  if(sk)T.push({t:`${LN(l)}: shadow the text and words line by line (Speak)`,go:'speak:'+l});
-  T.push({t:`${LN(l)}: lesson check (no hints)`,go:'lc:'+l})});
- T.forEach((x,j)=>out[Math.min(nL-1,Math.floor(j*nL/T.length))].items.push(x));
- const md=out.slice(nL);
- const fl=SUBJ=='S'?(SOPT=='pre'?'Presentation mock on your topic':'Full interview mock'):'Full mock exam #1';
- if(md[0])md[0].items.push({t:fl,go:'full'},{t:'Check Weak areas and revise the lowest part',go:'weak'});
- if(md[1])md[1].items.push({t:'Practise your two weakest parts',go:'mock'},{t:'Write your missed words ×15',go:'review'});
- const last=md[md.length-1]||out[out.length-1];last.items.push({t:SUBJ=='S'?(SOPT=='pre'?'Final presentation mock — say the model talk twice, then your own':'Final interview mock — aim for 15/18+'):'Final full mock — aim for 85%+',go:'full'});
- return out.filter(x=>x.items.length)}
+/* ---- personal plan: always starts today, keeps only unfinished work, most important first ----
+   Steps have fixed ids; prog['#pt'+subject] = {id: day it was ticked}. The list for today is frozen once a day (prog['#pd'+subject]) so it does not change while the student works. */
+const planTicks=k=>prog[planKeyOf(k)]||{},doneBefore=(k,id)=>{const v=planTicks(k)[id];return !!v&&v!==dayKey()};
+function planTick(k,id,on){const p=planTicks(k);if(on)p[id]=dayKey();else delete p[id];prog[planKeyOf(k)]=p;save()}
+// one study time a day for all exams together; every exam that is still open gets a share, the nearest one the most
+const PLAN_MIN=[120,180,240,360],planMin=()=>+prog['#pbAll']||240;
+const planShare=(k,d)=>{const w=x=>{const n=Math.round((examDay(x)-d)/864e5);return n<=0?0:n==1?3:(x=='C'?1.5:1)*(n<=4?1.2:1)},all=['S','C','R'].reduce((a,x)=>a+w(x),0);return all?w(k)/all:0};
+const REPGO=/^(full|weak|mock|review)(:|$)/;  // REPGO: steps that are done again and again, so old study time does not count
+// p: 1 = most important … 4 = only if there is time
+function planTasks(k){const ls=LS(),T=[],hasD=l=>DATA[k].DLG&&DATA[k].DLG[l],n=l=>W.filter(w=>w.l==l).length,add=(p,go,t,id)=>T.push({id:id||go,go,t,p,s:T.length});
+ if(k=='S'){add(1,'mock','Pick your topic (📌) and build your own talk: coach steps 1 and 2','mock#1');add(1,'mock','Memorize your talk: coach step 3','mock#2');add(1,'mock','Say it all, then exam practice: coach steps 4 and 5 (4/6 or more)','mock#3');
+  ls.forEach(l=>{add(2,'lib:'+l,`${LN(l)}: learn the ${n(l)} words, say each one out loud`);add(3,'speak:'+l,`${LN(l)}: repeat the text line by line (Speak)`);add(3,'lc:'+l,`${LN(l)}: lesson check`);if(hasD(l))add(4,'dlg:'+l,`${LN(l)}: dialogues`);add(4,'write:'+l,`${LN(l)}: write every word`)})}
+ else if(k=='R'){const P=SB.PARTS,pt=i=>add(1,'mockp:'+i,`Mock part ${i}: ${P[i-1].e}`);
+  add(1,'full','Full mock (35 questions): see the exam and find your weak parts','full#1');pt(1);pt(2);
+  ls.forEach((l,i)=>{add(2,'lib:'+l,`${LN(l)}: read the ${n(l)} words, then check the pinyin and meaning`);if(i%2==1&&3+(i>>1)<=7)pt(3+(i>>1))});if(ls.length<10)for(let i=3+(ls.length>>1);i<=7;i++)pt(i)}
+ else{const two=l=>/HSK 2/.test(LN(l));  // short on time: the mock and the newer HSK 2 words come before the basic HSK 1 words
+  add(1,'full','Full mock exam: find your weak parts first','full#1');
+  ls.forEach(l=>{add(two(l)?1.2:1.5,'lib:'+l,`${LN(l)}: learn the ${n(l)} words (listen, read the meaning)`);add(2,'lc:'+l,`${LN(l)}: lesson check`);if(hasD(l))add(3,'dlg:'+l,`${LN(l)}: dialogues, listen first`);add(4,'write:'+l,`${LN(l)}: write every word`)})}
+ return T}
+const planLast=k=>k=='S'?[{id:'mock#4',go:'mock',t:'Final rehearsal: hear the model once, then give your talk twice with the timer',p:1,s:900}]:
+ [{id:'full#2',go:'full',t:'Final full mock: aim for 85% or more',p:1,s:900},{id:'weak#1',go:'weak',t:'Check Weak areas and repeat your lowest part',p:1,s:901},{id:'review#1',go:'review',t:'Write the words you missed',p:2,s:902}];
+const planExamDay=k=>k=='S'?[{id:'x#1',go:'mock',t:'Warm-up: say your talk once or twice out loud, slowly'},{id:'x#2',go:'mock',t:'Speaking exam today: presentation. Speak slowly and clearly. 加油！'}]:
+ [{id:'x#1',go:'weak',t:'Short warm-up: your weakest part once'},{id:'x#2',go:'mock',t:`${SUBJ_INFO[k].e} exam today. Read every question carefully. 加油！`}];
+const recMin=x=>{const r=estMin(x.go,x.t);return r?Math.max(5,Math.round(r/5)*5):0};
+const leftMin=x=>REPGO.test(x.go)?recMin(x):Math.max(0,recMin(x)-mins(stepSec(x.go,x.t)));
+// already done without a tick: enough study time, lesson check passed, words known, coach stars
+function planKnown(k,x){const [g,l]=x.go.split(':');
+ if(k=='S'&&g=='mock'){const my=prog['#myTopic'];if(my==null)return false;const d=n=>pcDone(my,n);return x.id=='mock#1'?d(1)&&d(2):x.id=='mock#2'?d(3):x.id=='mock#3'?d(4)&&d(5):false}
+ if(x.id=='full#1')return (prog[mockKey(k)]||[]).some(h=>/^Full/.test(h.m||''));
+ if(REPGO.test(x.go))return false;if(leftMin(x)<=0)return true;const L=W.filter(w=>w.l==l);
+ if(g=='lc'){const b=(prog[LCK(+l)]||{}).b;return b!=null&&L.length>0&&b/L.length>=.8}
+ if(g=='lib')return L.length>0&&L.filter(w=>isMem(w.h)||isDone(w.h)).length/L.length>=.9;return false}
+function planAdapt(k){const n=daysTo(examDay(k)),short=k=='C'&&n<=2,t0=today0(),D=i=>new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+i),tk=dayKey(),ticks=planTicks(k),all=planTasks(k),last=planLast(k).map(x=>short&&x.id=='full#2'?{...x,p:4}:x);
+ const mk=(x,b0)=>({pk:x.id,go:x.go,t:x.t,p:x.p,b0:b0==null?(REPGO.test(x.go)?stepSec(x.go,x.t):0):b0}),out=[];out.all=[...all,...last];
+ if(n<0){out.push({d:t0,items:out.all.map(x=>mk(x))});return out}
+ const exam={d:D(n),items:planExamDay(k).map(x=>mk(x))};if(n==0){out.push(exam);return out}
+ const B=planMin(k),busy=new Set(calEvents().map(v=>+v.d)),now=new Date(),tonight=Math.max(0,23*60-now.getHours()*60-now.getMinutes());
+ let sn=prog['#pd'+k];if(sn&&(sn.day!==tk||sn.b!==B||!Array.isArray(sn.ids)))sn=null;const inS=new Set(sn?sn.ids:[]);
+ const cap=[];for(let i=0;i<n;i++)cap.push(Math.min((busy.has(+D(i))?.5:1)*B,i==0&&!sn?tonight:1e4)*planShare(k,D(i)));if(!sn){cap[0]=Math.max(0,cap[0]-out.all.filter(x=>ticks[x.id]===tk).reduce((s,x)=>s+recMin(x),0));if(cap[0]<10&&n>1)cap[0]=0}
+ const open=x=>!ticks[x.id]&&!inS.has(x.id)&&!planKnown(k,x),F=last.filter(x=>open(x)&&x.p<4),fin=[];let fs=0;
+ for(const x of F){const m=recMin(x);if(!fin.length||fs+m<=cap[n-1]*1.15){fin.push(x);fs+=m}}
+ const rest=cap.map((v,i)=>Math.max(0,v-(i==n-1?fs:0)));if(sn&&n>1)rest[0]=0;if(sn&&n==1)rest[0]=0;
+ // choose what fits: priority first, then the order of the lessons
+ let room=rest.reduce((a,b)=>a+b,0);const pool=all.filter(open).map(x=>({...x,m:Math.max(5,leftMin(x))})),pick=[];
+ for(const x of pool.slice().sort((a,b)=>a.p-b.p||a.s-b.s)){if(x.m<=room){pick.push(x);room-=x.m}}
+ pick.sort((a,b)=>a.s-b.s);const days=cap.map(()=>[]);let i=0,u=0;while(i<n&&!rest[i])i++;
+ for(const x of pick){while(i<n&&(!rest[i]||(u>0&&u+x.m>rest[i]*1.1))){i++;u=0}if(i>=n)break;days[i].push(x);u+=x.m;x.in=1}
+ if(!sn){const now0=[...days[0],...(n==1?fin:[])];
+  if(cap[0]>0&&now0.length){const base={};now0.forEach(x=>{if(REPGO.test(x.go))base[x.id]=stepSec(x.go,x.t)});sn=prog['#pd'+k]={day:tk,b:B,ids:now0.map(x=>x.id),base};save()}}
+ const by=Object.fromEntries(out.all.map(x=>[x.id,x])),ids=sn?sn.ids.filter(id=>by[id]):[],also=Object.keys(ticks).filter(id=>ticks[id]===tk&&by[id]&&!ids.includes(id));
+ const today=[...ids,...also].map(id=>mk(by[id],REPGO.test(by[id].go)?(sn&&sn.base&&sn.base[id]!=null?sn.base[id]:0):0));if(today.length)out.push({d:t0,items:today});
+ for(let j=1;j<n;j++){const it=[...days[j],...(j==n-1?fin.filter(x=>!inS.has(x.id)):[])];if(it.length)out.push({d:D(j),items:it.map(x=>mk(x))})}
+ out.push(exam);const seen=new Set(out.flatMap(d=>d.items.map(x=>x.pk)));
+ out.extra=[...pool,...F].filter(x=>!seen.has(x.id)).map(x=>mk(x));out.B=B;return out}
+/* numbers for the progress card and the admin page */
+function planScore(k,P,PS){const imp=P.all.filter(x=>x.p<=2),T=planTicks(k),ok=x=>!!T[x.id]||planKnown(k,x),sum=a=>a.reduce((s,x)=>s+recMin(x),0);
+ const all=sum(imp),done=imp.reduce((s,x)=>s+(ok(x)?recMin(x):REPGO.test(x.go)?0:recMin(x)-leftMin(x)),0),miss=(P.extra||[]).filter(x=>x.p<=2),m1=sum(miss.filter(x=>x.p<2));
+ PS.adapt=true;PS.overall=PS.rate=all?done/all:1;PS.missMin=sum(miss);PS.status=m1?'bad':PS.missMin?'warn':'good';PS.catchUp=[];PS.catchMin=0;
+ try{const st=JSON.parse(localStorage.getItem('w15-stats')||'{}');st[k]={rate:Math.round(PS.rate*100),all:Math.round(PS.overall*100),catchUp:PS.missMin,status:PS.status,u:Date.now()};localStorage.setItem('w15-stats',JSON.stringify(st))}catch(e){}
+ return PS}
+function planCard(P,PS){const t=P.find(d=>+d.d==+today0()),i=P.indexOf(t),D=i>=0?PS.days[i]:null,rec=D?D.row.reduce((a,s)=>a+s.rec,0):0,T=planTicks(SUBJ),sp=D?D.row.reduce((a,s,j)=>a+(T[t.items[j].pk]?s.rec:Math.min(s.sp,s.rec)),0):0,nd=t?t.items.filter(x=>T[x.pk]).length:0,left=daysTo(examDay(SUBJ));
+ const more=t&&left>1&&nd==t.items.length&&P.some(d=>+d.d>+today0()&&+d.d<+examDay(SUBJ)&&d.items.length);
+ const msg=PS.status=='bad'?`There is not enough time for everything. The plan keeps the most important steps; the others are under “If you have more time”.`:PS.status=='warn'?'The most important steps fit. A few others are under “If you have more time”.':'All the important steps fit in the days you have left.';
+ return `<section class="prog ${PS.status}"><div class="prog-top"><h3>Your plan</h3><span class="pstat ${PS.status}">${PS.status=='good'?'Everything fits':PS.status=='warn'?'Main steps fit':'Short on time'}</span></div>
+ <div class="pgrid"><div><b>${t?nd+'/'+t.items.length:'—'}</b><span>steps done today</span></div><div><b>${rec?fmtMin2(Math.max(0,rec-sp)*60):'—'}</b><span>left for today</span></div><div><b>${Math.round(PS.overall*100)}%</b><span>of the important work</span></div><div><b>${left}</b><span>day${left==1?'':'s'} to the exam</span></div></div>
+ <i class="bar2 pbar"><i style="width:${Math.min(100,Math.round(PS.overall*100))}%"></i></i><p class="tip">${msg}</p>
+ <div class="hpace" role="group" aria-label="Study time a day"><span>My study time a day (all exams together)</span>${PLAN_MIN.map(m=>`<button type="button" data-pb="${m}" aria-pressed="${P.B==m}">${m/60} h</button>`).join('')}</div>
+ ${more?'<p><button type="button" class="btn sm" data-more="1">Today is done. Give me the next steps</button></p>':''}</section>`}
+function planBind(P){const m=$('main');m.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>{prog['#pbAll']=+b.dataset.pb;delete prog['#pd'+SUBJ];save();renderPlanX()});
+ const x=m.querySelector('[data-more]');if(x)x.onclick=()=>{const nx=P.find(d=>+d.d>+today0()&&+d.d<+examDay(SUBJ)),sn=prog['#pd'+SUBJ]||{day:dayKey(),b:planMin(SUBJ),ids:[],base:{}};if(!nx)return;nx.items.slice(0,2).forEach(i=>{sn.ids.push(i.pk);if(REPGO.test(i.go))(sn.base=sn.base||{})[i.pk]=stepSec(i.go,i.t)});prog['#pd'+SUBJ]=sn;save();renderPlanX()}}
+const planX=()=>HS(SUBJ)?planH():planAdapt(SUBJ);
 function renderPlanX(){
- const I=SUBJ_INFO[SUBJ],P=planX(),pk=planKeyOf(SUBJ),pd=prog[pk]||{},hist=prog[MKEY()]||[],days=daysTo(I.d),hk=HS(SUBJ);
+ const I=SUBJ_INFO[SUBJ],P=planX(),pk=planKeyOf(SUBJ),pd=prog[pk]||{},hist=prog[MKEY()]||[],days=daysTo(I.d),hk=HS(SUBJ),ad=!hk;
  const lessons=LS().map(l=>{const Q=W.filter(w=>w.l==l);return{l,n:Q.length,d:Q.filter(w=>isDone(w.h)).length,b:(prog[LCK(l)]||{}).b}});
- const t0=+today0(),PS=planStats(P.map(day=>({d:day.d,items:day.items})));
- $('main').innerHTML=(hk?hHero(P,hist):'')+(hk?'':`<section class="hero"><div><p class="eyebrow">${I.e} exam · ${esc(I.lt)}</p><h2>${days==1?'Exam tomorrow — 明天考试':days>0?days+' days to the exam':days==0?'Exam today — 加油！':'Exam finished'}</h2><p>${SUBJ=='C'?'The plan starts after your listening exam (18 Dec). 30 lessons in 9 days — two steps per lesson, then mock exams. Many HSK 1 words are already in your other subjects, so it goes faster than it looks.':SUBJ=='R'?'The Reading exam is on <b>Wednesday 30 December</b> and has 7 parts: words and pictures, pinyin, word order, sentences and pictures, questions and responses, blanks, and reading. The mock now has the same 7 parts. Three days of words and practice, then light work around your other exams.':SUBJ=='S'&&SOPT!='pre'&&(days==0||days==1)?'Last stretch before the interview: no new lessons now. Practise the interview questions, do two full mocks and rest well. On the exam morning, a short warm-up only.':SUBJ=='S'?'The plan starts after your listening exam (18 Dec). Each lesson: learn → write ×15 → shadow the text → lesson check. The last days are for mock exams.':'The plan starts after your listening exam (18 Dec). Each lesson: learn the characters → write ×15 → lesson check; then mock exams in the last days.'} ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>${estNote()}</div></section>`)+`
- ${progCard(PS)}
- <div class="days">${P.map((day,i)=>{const isT=+day.d==t0,past=+day.d<t0;return `<section class="day${isT?' today':''}${past?' past':''}"><h3>${day.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}${isT?' <span class="tag">Today</span>':''}${dayHead(PS,i)}</h3>${catchUp(PS,i)}${day.items.map((x,j)=>`<label class="step"><input type="checkbox" data-pk="${i}.${j}" ${pd[i+'.'+j]?'checked':''}><span>${esc(x.t)}${stepTime(PS,i,j)}</span><button class="btn sm alt" data-go="${x.go}">Open</button></label>`).join('')}</section>`}).join('')}</div>
+ const t0=+today0(),PS=planStats(P.map(day=>({d:day.d,items:day.items})));if(ad)planScore(SUBJ,P,PS);
+ $('main').innerHTML=(hk?hHero(P,hist):'')+(hk?'':`<section class="hero"><div><p class="eyebrow">${I.e} exam · ${esc(I.lt)}</p><h2>${days==1?'Exam tomorrow — 明天考试':days>0?days+' days to the exam':days==0?'Exam today — 加油！':'Exam finished'}</h2><p>${days==0?'':'This plan starts today and is made for you. Days you missed are not shown: the work that is still open is spread over the days you have left, most important first.'} ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>${days==0?'':estNote()}</div></section>`)+`
+ ${ad?(days>0?planCard(P,PS):''):progCard(PS)}
+ <div class="days">${P.map((day,i)=>{const isT=+day.d==t0,past=+day.d<t0;return `<section class="day${isT?' today':''}${past?' past':''}"><h3>${day.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}${isT?' <span class="tag">Today</span>':''}${dayHead(PS,i)}</h3>${catchUp(PS,i)}${day.items.map((x,j)=>`<label class="step"><input type="checkbox" data-pk="${esc(x.pk)}" ${pd[x.pk]?'checked':''}><span>${esc(x.t)}${stepTime(PS,i,j)}</span><button class="btn sm alt" data-go="${x.go}">Open</button></label>`).join('')}</section>`}).join('')}</div>
+ ${P.extra&&P.extra.length?`<details class="panel pextra"><summary><b>If you have more time</b> <small>${P.extra.length} steps that are not in the plan</small></summary>${P.extra.map(x=>`<label class="step"><input type="checkbox" data-pk="${esc(x.pk)}"><span>${esc(x.t)}<small class="est">⏱ about ${fmtMin(recMin(x))}</small></span><button class="btn sm alt" data-go="${x.go}">Open</button></label>`).join('')}</details>`:''}
  <section class="panel" style="margin-top:18px"><h3 style="margin-top:0">Your ${hk?'units':'lessons'}</h3><div class="lgrid">${lessons.map(x=>`<button class="lcard" data-go="lib:${x.l}"><b>${SUBJ=='C'||hk?LN(x.l):'Lesson '+x.l}</b><span class="zh">${esc(TITLES[x.l][0])}</span><i class="bar2"><i style="width:${x.n?x.d/x.n*100:0}%"></i></i><small>${x.d}/${x.n} written · check ${x.b!=null?x.b+'/'+x.n:'not taken'}</small></button>`).join('')}</div></section>`;
- $('main').querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{const p=prog[pk]||{};p[c.dataset.pk]=c.checked;prog[pk]=p;save()});
+ $('main').querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{const y=scrollY;planTick(SUBJ,c.dataset.pk,c.checked);renderPlanX();window.scrollTo(0,y)});
+ if(ad)planBind(P);
  $('main').querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{e.preventDefault();goX(b.dataset.go)});
  if(hk)hBind();
 }
@@ -400,7 +435,7 @@ function goX(a){const [k,x]=a.split(':');
 /* ================= WEAK AREAS (all subjects) ================= */
 function renderWeak(){
  const rows=[];
- for(const [k,I] of Object.entries(SUBJ_INFO)){if(!DATA[k])continue;const D=DATA[k],TT=D.TITLES,WW=D.LIB.filter(w=>w.c!='pic'&&w.c!='ex');
+ for(const [k,I] of Object.entries(SUBJ_INFO)){if(!DATA[k]||HS(k)!=HS(SUBJ))continue;const D=DATA[k],TT=D.TITLES,WW=D.LIB.filter(w=>w.c!='pic'&&w.c!='ex');
   for(const l of Object.keys(TT)){const n=WW.filter((w,i,a)=>w.l==l&&a.findIndex(x=>x.l==l&&x.e==w.e)==i).length,key=(k=='L'?'#lc':'#lc'+k)+l,b=prog[key];
    const wr=WW.filter(w=>w.l==l),done=wr.filter(w=>isDone(w.h)).length;
    rows.push({k,what:`${lnOf(k,l)} lesson check`,v:b?b.last/n:null,sub:b?`last ${b.last}/${n}, best ${b.b}/${n}`:'not taken yet',go:k+'|lc:'+l});
@@ -494,7 +529,7 @@ function renderCal(){
  <section class="panel">${[[2026,11,'December 2026'],[2027,0,'January 2027']].filter(([y,m])=>E.some(v=>v.d.getFullYear()==y&&v.d.getMonth()==m)).map(([y,m,t],i)=>`<h3${i?' style="margin-top:20px"':''}>${t}</h3><div class="cal"><div class="cw">Mon</div><div class="cw">Tue</div><div class="cw">Wed</div><div class="cw">Thu</div><div class="cw">Fri</div><div class="cw">Sat</div><div class="cw">Sun</div>${grid(y,m)}</div>`).join('')}
  <div class="cal-key">${['L','S','C','R'].map(k=>`<span><i class="dot ev${k}"></i>${SUBJ_INFO[k].e}</span>`).join('')}<span><i class="dot evI"></i>Introduction to China</span></div></section>
  <section class="panel"><h3>All exam dates</h3>${rows}
- <p class="tip">Speaking has <b>two exams</b> and everyone takes both: the <b>Interview</b> on ${ds(SOPT_INFO.int.d)} and the <b>Presentation</b> on ${ds(SOPT_INFO.pre.d)}.</p></section>`;
+ <p class="tip">Speaking has <b>two exams</b> and everyone takes both: the <b>Interview</b> on ${ds(SOPT_INFO.int.d)} and the <b>Presentation</b> on ${ds(SOPT_INFO.pre.d)}.</p>${icsLink()}</section>`;
  $('main').querySelectorAll('[data-cal]').forEach(b=>b.onclick=async()=>{await setSubj(b.dataset.cal);setView('plan');render()});
 }
 
@@ -720,7 +755,7 @@ const mins=s=>Math.floor(s/60);
 function planStats(days){
  const t0=+today0(),o={days:[],due:0,dueDone:0,all:0,allDone:0,catchUp:[],catchMin:0};
  days.forEach((day,i)=>{const past=+day.d<t0,due=+day.d<=t0,row=[];
-  day.items.forEach((it,j)=>{const raw=estMin(it.go,it.t),rec=raw?Math.max(5,Math.round(raw/5)*5):0,sp=mins(stepSec(it.go,it.t)),cr=Math.min(sp,rec),left=Math.max(0,rec-sp);
+  day.items.forEach((it,j)=>{const raw=estMin(it.go,it.t),rec=raw?Math.max(5,Math.round(raw/5)*5):0,sp=mins(Math.max(0,stepSec(it.go,it.t)-(it.b0||0))),cr=Math.min(sp,rec),left=Math.max(0,rec-sp);
    const s={rec,sp,left,done:left==0,warn:past&&left>0,go:it.go,t:it.t,i,j};row.push(s);
    o.all+=rec;o.allDone+=cr;if(due){o.due+=rec;o.dueDone+=cr}if(s.warn){o.catchUp.push(s);o.catchMin+=left}});
   o.days.push({row,past,isT:+day.d==t0})});
@@ -737,10 +772,9 @@ function stepTime(PS,i,j){const s=PS.days[i].row[j],rec=`⏱ about ${fmtMin(s.re
  if(PS.days[i].isT&&s.sp)return `<small class="est">${rec}${you} · <b class="left">${s.left} min left</b></small>`;
  return `<small class="est">${rec}${you}</small>`}
 function dayHead(PS,i){const D=PS.days[i],rec=D.row.reduce((a,s)=>a+s.rec,0),cr=D.row.reduce((a,s)=>a+Math.min(s.sp,s.rec),0),pc=rec?Math.round(cr/rec*100):0;
- const extra=D.isT&&PS.catchMin&&!examToday()?` + ${fmtMin(PS.catchMin)} catch-up`:'';
+ const extra=D.isT&&PS.catchMin?` + ${fmtMin(PS.catchMin)} catch-up`:'';
  return `<span class="daytot">⏱ about ${fmtMin(rec)}${extra}</span>${(D.past||D.isT)&&cr?`<span class="daypc ${pc>=100?'ok':D.past?'bad':''}">${pc}% done</span>`:''}`}
-const examToday=()=>!HS(SUBJ)&&daysTo(SUBJ_INFO[SUBJ].d)===0;  /* exam morning: no catch-up list */
-function catchUp(PS,i){if(examToday()||!PS.days[i].isT||!PS.catchUp.length)return'';
+function catchUp(PS,i){if(PS.adapt||!PS.days[i].isT||!PS.catchUp.length)return'';
  return `<div class="catch"><b>!! Catch up first — ${fmtMin(PS.catchMin)} left from earlier days</b>${PS.catchUp.map(s=>`<div class="step catchstep"><span>${esc(s.t)}<small class="est">recommended ${fmtMin(s.rec)} · you: ${s.sp} min · <b class="late">!! ${s.left} min left</b></small></span><button class="btn sm" data-go="${s.go}">Open</button></div>`).join('')}</div>`}
 function progCard(PS){
  const tt=TDAY[dayKey()]||0;let wk=0;for(let k=0;k<7;k++)wk+=TDAY[dayKey(Date.now()-k*864e5)]||0;
@@ -768,12 +802,12 @@ document.addEventListener('click',e=>{
 /* ---------- plan step bar: finish a part from the plan, then go to the next one ---------- */
 let PSTEP=null,pbConfirm=false;
 try{PSTEP=JSON.parse(localStorage.getItem('w15-pstep'))||null}catch(e){}
-const planKeyOf=s=>s=='L'?'#plan2':s=='R'?'#planR3':'#plan'+s;  /* R3: Reading plan for 30 Dec, new exam format */
+const planKeyOf=s=>s=='L'?'#plan2':'#pt'+s;  /* {step id: day it was ticked} */
 function planList(){
  if(SUBJ=='L')return PLAN.flatMap((d,i)=>d.items.map((it,j)=>({pk:i+'.'+j,go:it[0],t:it[1]})));
- return planX().flatMap((d,i)=>d.items.map((x,j)=>({pk:i+'.'+j,go:x.go,t:x.t})))}
+ const P=planX();return [...P.flatMap(d=>d.items),...(P.extra||[])]}
 const stepDone=(s,it)=>!!((prog[planKeyOf(s)]||{})[it.pk]);
-function setPstep(it){PSTEP=it?{s:SUBJ,pk:it.pk,go:it.go,t:it.t}:null;pbConfirm=false;try{PSTEP?localStorage.setItem('w15-pstep',JSON.stringify(PSTEP)):localStorage.removeItem('w15-pstep')}catch(e){}pbar()}
+function setPstep(it){PSTEP=it?{s:SUBJ,pk:it.pk,go:it.go,t:it.t,b0:it.b0||0}:null;pbConfirm=false;try{PSTEP?localStorage.setItem('w15-pstep',JSON.stringify(PSTEP)):localStorage.removeItem('w15-pstep')}catch(e){}pbar()}
 // remember which plan step the student opened
 document.addEventListener('click',e=>{
  if(view!='plan')return;const b=e.target.closest&&e.target.closest('[data-go]');if(!b||!$('main').contains(b))return;
@@ -782,7 +816,7 @@ document.addEventListener('click',e=>{
  if(it)setPstep(it)},true);
 function pbNext(){
  const s=PSTEP.s,L=planList(),i=L.findIndex(x=>x.pk==PSTEP.pk);
- const p=prog[planKeyOf(s)]||{};p[PSTEP.pk]=true;prog[planKeyOf(s)]=p;save();
+ const p=prog[planKeyOf(s)]||{};p[PSTEP.pk]=dayKey();prog[planKeyOf(s)]=p;save();
  const nx=L.slice(i+1).find(x=>!stepDone(s,x))||L.slice(0,Math.max(0,i)).find(x=>!stepDone(s,x));
  if(!nx){setPstep(null);setView('plan');render();try{say('Every step of your plan is done — well done! 🎉','ok')}catch(x){}return}
  setPstep(nx);qz=null;mk=null;(s=='L'?go:goX)(nx.go)}
@@ -796,9 +830,9 @@ function pbar(){
    if(k=='x'){setPstep(null);return}
    if(k=='plan'){setView('plan');render();pbar();return}
    if(k=='keep'){pbConfirm=false;pbar();return}
-   if(k=='done'){const rec=pbRec(),sp=mins(stepSec(PSTEP.go,PSTEP.t));if(sp<rec&&!pbConfirm){pbConfirm=true;pbar();return}pbNext();return}})}
+   if(k=='done'){const rec=pbRec(),sp=mins(Math.max(0,stepSec(PSTEP.go,PSTEP.t)-(PSTEP.b0||0)));if(sp<rec&&!pbConfirm){pbConfirm=true;pbar();return}pbNext();return}})}
  bar.hidden=false;
- const rec=pbRec(),sp=mins(stepSec(PSTEP.go,PSTEP.t)),ok=sp>=rec,L=planList(),idx=L.findIndex(x=>x.pk==PSTEP.pk);
+ const rec=pbRec(),sp=mins(Math.max(0,stepSec(PSTEP.go,PSTEP.t)-(PSTEP.b0||0))),ok=sp>=rec,L=planList(),idx=L.findIndex(x=>x.pk==PSTEP.pk);
  const doneAlready=stepDone(SUBJ,PSTEP);
  if(window.matchMedia&&matchMedia('(max-width:600px)').matches){
   /* phone: one small button above the notebook; the !! check opens as a small card above it */
@@ -1012,7 +1046,7 @@ function lcAsk(l){const r=lcGet();if(!r||r.s!==SUBJ||r.l!=l||!r.res||!r.res.leng
  return true}
 /* finishing the check ticks every plan step that is this lesson's check */
 function lcPlanDone(l){try{const key=SUBJ+':lc:'+l,L=planList(),pk=planKeyOf(SUBJ),p=prog[pk]||{};let n=0;
- L.forEach(it=>{if(stepKeys(it.go,it.t).includes(key)&&!p[it.pk]){p[it.pk]=true;n++}});
+ L.forEach(it=>{if(stepKeys(it.go,it.t).includes(key)&&!p[it.pk]){p[it.pk]=dayKey();n++}});
  if(n){prog[pk]=p;save()}return n}catch(e){return 0}}
 
 /* ---------- Library: sort by topic (fruit & vegetables, directions…) — topics are in src/data (field "k"), made by tools/data/categories.py ---------- */
@@ -1219,11 +1253,9 @@ function openSettings(){const vb=document.querySelector('[data-voice][aria-press
  ${who?`<section class="xs-sec"><h4>Account</h4><div class="xs-row"><span>${who.innerHTML.replace(/ · <button[\s\S]*$/,'')}</span><button type="button" class="btn sm alt" data-st="logout">Log out</button></div><p class="tip">Your progress is saved to your account and works on any phone after logging in.</p></section>`:''}
  <section class="xs-sec about"><h4>About</h4><p><b>${typeof APPNAME!='undefined'?APPNAME:'中文 Exam prep'}</b> — a free revision app for our class at JUFE (Jiangxi University of Finance and Economics · 江西财经大学). The official textbooks and your teacher are the main reference.</p>
   <p>Made by Harbil Abdelghafour, Oussama Ziane, Ayoub Akacha, Islame Chahboune and Hafasa Mounji.</p>
-  <p class="tip">Character meanings: CC-CEDICT (CC BY-SA 4.0). Pictures and emoji: Microsoft Fluent Emoji (MIT); flags: Twemoji (CC BY 4.0). HSK 1–4 word list: HSK 3.0 syllabus (via hsk30, MIT; complete-hsk-vocabulary, MIT). Some example sentences: Tatoeba (CC BY 2.0 FR), English checked by us. Stroke order: Hanzi Writer data (Arphic Public License).</p>
-  ${new Date()<EXAM_END?`<p><button type="button" class="btn sm alt" data-st="preview">${LAOSHI?'Back to the exam app (hide HSK 1–4)':'Preview My-Laoshi: HSK 1–4 (opens after the exams)'}</button></p>`:''}</section>`,e=>{
+  <p class="tip">Character meanings: CC-CEDICT (CC BY-SA 4.0). Pictures and emoji: Microsoft Fluent Emoji (MIT); flags: Twemoji (CC BY 4.0). HSK 1–4 word list: HSK 3.0 syllabus (via hsk30, MIT; complete-hsk-vocabulary, MIT). Some example sentences: Tatoeba (CC BY 2.0 FR), English checked by us. Stroke order: Hanzi Writer data (Arphic Public License).</p></section>`,e=>{
   const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
   if(ds.st=='timer'){openTimer();return}
-  if(ds.st=='preview'){try{if(LAOSHI)localStorage.removeItem('w15-preview');else{localStorage.setItem('w15-preview','1');localStorage.removeItem('w15-hsk-seen')}}catch(x){}location.reload();return}
   if(ds.st=='logout'){const lb=document.querySelector('footer.credits .who button');xsClose();if(lb)lb.click();return}
   if(ds.stVoice){const x=document.querySelector(`[data-voice="${ds.stVoice}"]`);if(x)x.click()}
   else if(ds.stSpeed){const x=document.querySelector(`[data-speed="${ds.stSpeed}"]`);if(x)x.click()}
@@ -1267,19 +1299,17 @@ async function spkRecord(btn,h){if(SPKREC&&SPKREC.state=='recording'){SPKREC.sto
 
 /* ================= My-Laoshi: HSK 1–4 (self-paced plan, level guide, device-voice audio) ================= */
 function hPace(){return Math.max(1,Math.min(4,+(prog['#hp'+SUBJ]||1)))}
-function hStart(){let v=prog['#hs'+SUBJ];if(!v){v=+today0();prog['#hs'+SUBJ]=v;save()}return new Date(v)}
-function planH(){const ls=LS(),pace=hPace(),start=hStart(),T=[],RPH=[1,4,6,2,5,3];
- ls.forEach((l,i)=>{const n=W.filter(w=>w.l==l).length,hasD=DATA[SUBJ].DLG&&DATA[SUBJ].DLG[l],day=Math.floor(i/pace);
-  T.push({day,t:`${LN(l)}: learn the ${n} words — listen, read the example, say each word (🎙 Speak)`,go:'lib:'+l});
-  T.push({day,t:`${LN(l)}: write every word ×${typeof TOTAL!="undefined"?TOTAL:10}`,go:'write:'+l});
-  if(hasD)T.push({day,t:`${LN(l)}: dialogue — listen first, then role-play`,go:'dlg:'+l});
-  if(i%2==1&&SB){const p=RPH[(i>>1)%6];T.push({day,t:`Mock part ${p}: ${SB.PARTS[p-1].n} (${SB.PARTS[p-1].e})`,go:'mockp:'+p})}
-  T.push({day,t:`${LN(l)}: lesson check (no hints)`,go:'lc:'+l})});
- const nd=Math.ceil(ls.length/pace),out=[];for(let i=0;i<nd+2;i++)out.push({d:new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),items:[]});
- T.forEach(x=>out[x.day].items.push({t:x.t,go:x.go}));
- out[nd].items.push({t:`Full ${SUBJ_INFO[SUBJ].n} practice mock`,go:'full'},{t:'Check Weak areas and revise the lowest part',go:'weak'},{t:'Write your missed words ×15',go:'review'});
- out[nd+1].items.push({t:'Final full mock — aim for 85%+',go:'full'});
- return out}
+function planH(){const ls=LS(),pace=hPace(),RPH=[1,4,6,2,5,3],t0=today0(),U=[],k=SUBJ;
+ ls.forEach((l,i)=>{const n=W.filter(w=>w.l==l).length,T=[],hasD=DATA[k].DLG&&DATA[k].DLG[l],add=(go,t)=>T.push({pk:go,go,t,b0:0});
+  add('lib:'+l,`${LN(l)}: learn the ${n} words — listen, read the example, say each word (🎙 Speak)`);add('write:'+l,`${LN(l)}: write every word ×${typeof TOTAL!="undefined"?TOTAL:10}`);
+  if(hasD)add('dlg:'+l,`${LN(l)}: dialogue — listen first, then role-play`);
+  if(i%2==1&&SB){const p=RPH[(i>>1)%6];T.push({pk:'mockp:'+p+'#'+l,go:'mockp:'+p,t:`Mock part ${p}: ${SB.PARTS[p-1].n} (${SB.PARTS[p-1].e})`,b0:0})}
+  add('lc:'+l,`${LN(l)}: lesson check (no hints)`);U.push(T)});
+ const end=[[['full#1','full',`Full ${SUBJ_INFO[k].n} practice mock`],['weak#1','weak','Check Weak areas and revise the lowest part'],['review#1','review','Write your missed words']],[['full#2','full','Final full mock — aim for 85%+']]].map(a=>a.map(([pk,go,t])=>({pk,go,t,b0:0})));
+ // steps finished on earlier days disappear, everything else moves up to today
+ const left=a=>a.map(T=>T.filter(x=>!doneBefore(k,x.pk))).filter(T=>T.length),R1=left(U),out=[],day=i=>new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+i);
+ for(let i=0;i<R1.length;i+=pace)out.push(R1.slice(i,i+pace).flat());left(end).forEach(T=>out.push(T));
+ return out.map((items,i)=>({d:day(i),items}))}
 function guideCard(){const G=(DATA[SUBJ]||{}).GUIDE;if(!G)return'';const f=a=>a[0]==a[1]?a[1]:`${a[0]} new · ${a[1]} total`;
  return `<details class="panel hguide"${prog['#hg'+SUBJ]?'':' open'}><summary><span class="hg-ic" aria-hidden="true">${emo('open-book')}</span><b>HSK ${G.level} level guide</b><small>exam format · word counts · key grammar${G.hw?' · characters to write':''}</small></summary>
  <p>${esc(G.about)}</p>
@@ -1293,11 +1323,11 @@ function guideCard(){const G=(DATA[SUBJ]||{}).GUIDE;if(!G)return'';const f=a=>a[
 function hHero(P,hist){const I=SUBJ_INFO[SUBJ],pace=hPace(),end=P.length?P[P.length-1].d:today0(),nU=LS().length;
  return `<section class="hero hhero"><div><p class="eyebrow">My-Laoshi · 我的老师 · ${esc(I.lt)}</p><h2>${I.n} — your study plan</h2>
  <p>${nU} units · ${W.length} words. Each unit: learn → write → ${DATA[SUBJ].DLG&&Object.keys(DATA[SUBJ].DLG).length?'dialogue → ':''}lesson check. A mock part every 2 units, full mock tests at the end. ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>
- <div class="hpace" role="group" aria-label="Units per day"><span>Speed</span>${[1,2,3].map(n=>`<button type="button" data-hp="${n}" aria-pressed="${pace==n}">${n} unit${n>1?'s':''} a day</button>`).join('')}<button type="button" class="linkbtn" data-hrestart="1">Start again from today</button></div>
- <p class="tip">Finish: <b>${end.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</b> · changing the speed keeps your time and progress.</p></div></section>${guideCard()}`}
+ <div class="hpace" role="group" aria-label="Units per day"><span>Speed</span>${[1,2,3].map(n=>`<button type="button" data-hp="${n}" aria-pressed="${pace==n}">${n} unit${n>1?'s':''} a day</button>`).join('')}<button type="button" class="linkbtn" data-hrestart="1">Start from Unit 1 again</button></div>
+ <p class="tip">Finish: <b>${end.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</b> · missed days are not lost: the plan always continues from today.</p></div></section>${guideCard()}`}
 function hBind(){const m=$('main');
- m.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{prog['#hp'+SUBJ]=+b.dataset.hp;prog['#plan'+SUBJ]={};save();renderPlanX()});
- const r=m.querySelector('[data-hrestart]');if(r)r.onclick=()=>{prog['#hs'+SUBJ]=+today0();prog['#plan'+SUBJ]={};save();renderPlanX()};
+ m.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{prog['#hp'+SUBJ]=+b.dataset.hp;save();renderPlanX()});
+ const r=m.querySelector('[data-hrestart]');if(r)r.onclick=()=>{if(!confirm('Clear the ticks of this plan and start again from Unit 1? Your words and scores stay.'))return;prog[planKeyOf(SUBJ)]={};save();renderPlanX()};
  const d=m.querySelector('.hguide');if(d)d.addEventListener('toggle',()=>{prog['#hg'+SUBJ]=d.open?0:1;save()});
  m.querySelectorAll('.hguide [data-say]').forEach(b=>b.onclick=e=>{e.preventDefault();sayEnd(b.dataset.say)})}
 /* audio: a recording if there is one, otherwise the device voice (HSK sections have no recordings) */
@@ -1473,6 +1503,27 @@ function wxFab(){let f=$('wxfab');if(!WX){if(f)f.hidden=true;return}
   if(!st.j&&(st.n||0)<3&&st.d!==today){const tryShow=()=>{const g=document.querySelector('.gate-page');if((g&&g.getClientRects().length)||($('xs')&&!$('xs').hidden)){setTimeout(tryShow,3000);return}
    const s2=wxState();if(s2.j||s2.d===today)return;wxSet({n:(s2.n||0)+1,d:today});wxOpen(true)};setTimeout(tryShow,1800)}}catch(e){}})();
 
+/* ================= Reminders: a card once a day (exams in 4 days or less), phone calendar file, emails (website only) ================= */
+const ONWEB=/^http/.test(location.protocol)&&!/claude|claudeusercontent/.test(location.hostname);
+const icsLink=()=>ONWEB?`<a class="btn sm alt" href="exams.ics" download="exams.ics">📅 Add the exams to my phone calendar</a>`:'';
+function remOpen(){const E=calEvents().map(v=>({...v,n0:daysTo(v.d)})).filter(v=>v.n0>=0);if(!E.length)return false;
+ const near=E.filter(v=>v.n0<=4),L=near.length?near:E.slice(0,1),x=L[0],w=n=>n==0?'today':n==1?'tomorrow':'in '+n+' days',first=E.find(v=>!v.only);
+ xsOpen('rem',`${xsHead('🔔',x.n0<=1?`${esc(x.e)} exam ${w(x.n0)}`:'Your exams are close')}
+ <div class="rem-l">${L.map(v=>`<div class="rem-i${v.n0<=1?' hot':''}"><i class="dot ev${v.k}"></i><div><b>${esc(v.e)}</b> <span class="zh">${v.n}</span><small>${v.d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</small></div><strong>${w(v.n0)}</strong></div>`).join('')}</div>
+ <p>${first?'Your plan is ready for today. It starts from now and puts the most important steps first.':'Look at your class notes today.'}</p>
+ <div class="row">${first?`<button type="button" class="btn" data-rem="${first.k}">Open today’s ${esc(SUBJ_INFO[first.k].e)} plan</button>`:''}<button type="button" class="btn alt" data-xs="close">Later</button></div>${ONWEB?`<p class="rem-cal">${icsLink()}</p>`:''}`,
+ e=>{const b=e.target.closest('[data-rem]');if(b){xsClose();setView('plan');if(b.dataset.rem==SUBJ)render();else setSubj(b.dataset.rem)}});return true}
+(()=>{if(LAOSHI)return;let last='';try{last=localStorage.getItem('w15-rem')||''}catch(e){}if(last===dayKey())return;
+ const go=()=>{if(document.documentElement.classList.contains('gated')||($('xs')&&!$('xs').hidden)||document.hidden){setTimeout(go,2500);return}if(remOpen())try{localStorage.setItem('w15-rem',dayKey())}catch(e){}};setTimeout(go,1500)})();
+/* Dashboard → Reminders */
+async function meMail(){const el=$('me-mail');if(!el)return;const M=window.__mail;let s=null;if(M)try{s=await M.state()}catch(e){}if(!el.isConnected)return;
+ const cal=`<h4>Phone calendar</h4><p class="tip">Your phone reminds you 4 days and 1 day before each exam, even when the app is closed. In WeChat, first open the app in your browser (··· → Open in browser).</p>${icsLink()}`;
+ el.innerHTML=`<h3>Reminders</h3>${s&&s.ready?`<form class="me-mf"><label>Email for reminders<input type="email" name="email" value="${esc(s.email||'')}" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com or name@outlook.com"></label><button class="btn sm">Save</button></form>
+ <label class="me-chk"><input type="checkbox"${s.off?'':' checked'}> Send me exam and study reminders by email</label><p class="tip" role="status"></p>`:''}${ONWEB?cal:''}`;
+ el.hidden=!ONWEB;const f=el.querySelector('form'),st=el.querySelector('[role=status]'),say2=t=>{if(st)st.textContent=t};
+ if(f)f.onsubmit=async e=>{e.preventDefault();say2('Saving…');const r=await M.set(f.email.value).catch(()=>({error:'No connection. Try again.'}));say2(r.ok?'Saved ✓':r.error||'Could not save. Try again.')};
+ const k=el.querySelector('.me-chk input');if(k)k.onchange=async()=>{const r=await M.off(!k.checked).catch(()=>({}));if(!r.ok){k.checked=!k.checked;say2('Could not save. Try again.')}else say2(k.checked?'Reminders are on ✓':'Reminders are off')}}
+
 /* ================= Brand icons: browser tab, phone home screen ================= */
 (function(){try{const h=document.head,add=(rel,href,x)=>{const l=document.createElement('link');l.rel=rel;l.href=href;if(x)Object.assign(l,x);h.appendChild(l)};
  h.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(l=>l.remove());
@@ -1498,7 +1549,7 @@ async function renderMe(){const t0=tok;
  const bySub={},byAct={};Object.entries(TIME).forEach(([k,v])=>{const [sb,ac]=k.split(':');bySub[sb]=(bySub[sb]||0)+v;const a={lib:'Library',write:'Writing',review:'Writing',quiz:'Quizzes',lc:'Lesson checks',mock:'Mock exams',dlg:'Dialogues',speak:'Speaking',plan:'Plan',track:'Tracker'}[ac]||'Other';byAct[a]=(byAct[a]||0)+v});
  const studyTot=Object.values(bySub).reduce((a,b)=>a+b,0)||1;
  
- const subs=LAOSHI?['H1','H2','H3','H4','L','S','C','R']:['L','S','C','R'];
+ const subs=subjKeys();
  const th=themeGet(),init=(name||'?').trim().charAt(0).toUpperCase();
  const bar=(lab,v,max,extra)=>`<div class="me-bar"><span>${lab}</span><div><i style="width:${Math.max(2,Math.round(v/max*100))}%"></i></div><b>${extra}</b></div>`;
  $('main').innerHTML=`<section class="me">
@@ -1517,6 +1568,8 @@ async function renderMe(){const t0=tok;
 
  <section class="panel" id="me-notes"></section>
 
+ <section class="panel" id="me-mail" hidden></section>
+
  <section class="panel"><h3>Appearance</h3><div class="me-theme" role="group" aria-label="Theme">${[['auto','Auto','Follows your phone'],['light','Light','Always light'],['dark','Dark','Easier at night']].map(([v,l,d])=>`<button type="button" data-theme-set="${v}" aria-pressed="${th==v}"><span class="me-sw ${v}"></span><b>${l}</b><small>${d}</small></button>`).join('')}</div>
   <p class="tip">Sound, Arabic meanings, pinyin and writing repetitions are in <button type="button" class="linkbtn" data-me="settings">Settings</button>.</p></section>
  </section>`;
@@ -1525,7 +1578,7 @@ async function renderMe(){const t0=tok;
  m.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{const a=b.dataset.me;
   if(a=='settings')openSettings();
   if(a=='logout'){const lo=document.querySelector('footer .who .linkbtn, footer .who button');if(lo)lo.click()}});
- meNotes();
+ meNotes();meMail();
  // tracker per subject (loads each subject's word list)
  const stats=(()=>{try{return JSON.parse(localStorage.getItem('w15-stats')||'{}')}catch(e){return {}}})();
  for(const k of subs){const D=await meData(k);if(t0!==tok||view!='me')return;const el=m.querySelector(`.me-sub[data-k="${k}"] .me-ld`);if(!el)continue;

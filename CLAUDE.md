@@ -49,13 +49,27 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
 ## My-Laoshi: HSK 1–4 (from 31 Dec 2026)
 
 - After the class exams (from 31 Dec 2026) the app shows **My-Laoshi** (我的老师): subjects HSK 1–4 (`H1`–`H4` in SUBJ_INFO), class exams behind a
-  "Class exams" button. Before that date only the exam app shows. Preview: open the site with `?preview=laoshi` (`?preview=off` to undo) or Settings → About.
+  "Class exams" button. Only ONE group is ever on the page (subjKeys: HSK levels or class exams; the button switches). Before that date HSK is hidden for everyone.
+  Owner preview: `?preview=laoshi` (this tab only, `?preview=off` to undo). The old synced flag w15-preview is ignored and removed.
 - Data: `hsk/data_H1..4.json` (LIB with per-word Arabic `ar`, SENT, NOTES = key grammar, TITLES = units by topic, DLG, BANK mock, GUIDE = exam format/counts/
   tips/grammar/handwriting characters, PYM) and `hsk/strokes_H1..4.json` (extra Hanzi Writer data). They are NOT inlined: loaded from /hsk/ when a level opens.
 - Rebuild the HSK data: `tools/data/hsk/` — merge_words.py → topics.py → pick_sent.py → build_hsk.py, then `cd tools/data/emoji && python build_emoji.py`
   (pictures), then `python build/build.py`. Translations: tr_*.tsv (English + Arabic), sentences: sent_pick.tsv + sent_en_*.tsv (reviewed English; X = own sentence).
   Hand-written guide, grammar and dialogues: content_hsk.py. Sources: hsk30 (MIT), complete-hsk-vocabulary (MIT), Tatoeba (CC BY 2.0 FR), hanzi-writer-data (Arphic PL).
-- HSK plan is self-paced (planH: 1–3 units a day, start date in prog['#hsH*']); audio = device voice (no recordings), via auPlay/sayEnd.
+- HSK plan is self-paced (planH: 1–3 units a day, always continues from today, finished units disappear); audio = device voice (no recordings), via auPlay/sayEnd.
+
+## Personal plan and reminders (24 Dec 2026)
+
+- Speaking / Comprehensive / Reading plans are made for each student each day (planAdapt in subj.js): always start today, no past days, unfinished work is
+  spread over the days left, by priority (`p` in planTasks: 1 most important … 4 only with spare time; what does not fit goes to "If you have more time").
+  One study time a day for all exams (prog['#pbAll'], default 4 h) is shared by planShare. Today's list is frozen once a day in prog['#pd'+subject].
+  Steps are also done without a tick when the app knows it (planKnown: study time, check ≥80%, 90% of the words known, coach stars).
+- Exam dates are in FOUR places: SUBJ_INFO/SOPT_INFO/calEvents (subj.js), EXAMS (admin.html), lib/exams.js (emails), exams.ics (phone calendar). Change all of them.
+- Writing: a mistake adds 1 extra try, once per word (EXMAX in patch.py).
+- Email (…@gmail.com / …@outlook.com only) is required at sign-up and log-in, and must match the account. Old accounts are asked once (api/email.js, gate.js askMail).
+- Reminders: card in the app once a day (remOpen, exams ≤4 days away), exams.ics with alarms, emails by api/cron.js (Vercel cron, 08:00–09:00 China, at most one
+  email a day per student: 4 days before, 1 day before, or a plan reminder after a day without opening the app). Texts and rules: lib/mail.js. Unsubscribe: api/unsub.js.
+- Everything works without the new SQL functions (NO_SCHEMA fallback): emails are then checked but not stored.
 
 ## Build rules (read before editing)
 
@@ -72,7 +86,7 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
 
 ## App state (localStorage)
 
-- `write15-v1` = `prog` (per-word writing progress `{r,m,x,v(memorized time)}`, plan ticks `#plan2` (Listening) / `#planS|R|C`, lesson checks `#lc<l>` / `#lc<S><l>`, mocks…)
+- `write15-v1` = `prog` (per-word writing progress `{r,m,x,v(memorized time)}`, plan ticks `#plan2` (Listening) / `#ptS|R|C|H1..4` = {step id: day ticked}, lesson checks `#lc<l>` / `#lc<S><l>`, mocks…)
 - Keys starting `w15-` or `write15-` sync to the student's account via /api/progress (except w15-tok, w15-name, w15-pend, w15-savedAt).
   e.g. `w15-time` (study seconds per part), `w15-tday`, `w15-stats`, `w15-pstep` (current plan step), `w15-lcrun` (lesson check in progress), `w15-sopt` (old speaking option — no longer used: everyone takes BOTH speaking exams; SOPT now follows the date: 'int' until 21 Dec, then 'pre'; the Speaking mock page has two tabs, SVIEW).
 - `cfb-queue` (offline feedback) is not synced.
@@ -80,10 +94,11 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
 ## Backend (Vercel + Supabase)
 
 - Env vars (Vercel → Settings → Environment Variables): `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (from the Vercel–Supabase integration), `ADMIN_KEY` (admin password, ≥12 chars),
+  for emails: `BREVO_API_KEY`, `MAIL_FROM` (sender verified in Brevo), `CRON_SECRET` (≥16 chars; also signs unsubscribe links).
   Env var changes only apply after a new deployment (push a commit).
 - Database: private schema `app` (students, tokens (sha256 only), events, rate_limits, progress, feedback), RLS on; only SECURITY DEFINER functions `app_*`
   callable by service_role. Change `supabase/schema.sql` and re-run it in the Supabase SQL Editor (it is idempotent).
-- Students: sign up with name + WeChat ID (+ consent), log in with WeChat ID; token valid 365 days. No passwords by design.
+- Students: sign up with name + WeChat ID + email (+ consent), log in with WeChat ID + email; token valid 365 days. No passwords by design.
 
 ## Testing
 
@@ -122,7 +137,7 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
   get the model's default reading.
 - Reading mock (real 7-part exam format, given 24 Dec 2026): questions in `tools/data/reading/exam_bank.py` → BANK (V:2) in data_R.json. After editing run it, then
   `cd tools/data/emoji && python build_emoji.py` (embeds the pictures it uses), then the build. Engine: renderRQ2/pickR/pyCheck/rOk in subj.js (types tf, py, or, pm, qa, cl, rd).
-  Other subjects still use the plain multiple-choice engine (renderRMQ). Results: prog['#mockR2'], time keys R:mock:q1–q7 / R:mock:full2, plan ticks '#planR3' (planR, fixed dates).
+  Other subjects still use the plain multiple-choice engine (renderRMQ). Results: prog['#mockR2'], time keys R:mock:q1–q7 / R:mock:full2, plan steps: planTasks('R').
   The old character bank (strokes, radicals…) was removed; it is in git before 25 Dec 2026.
 - Copyright: the official textbooks are the main reference; do NOT add textbook scans/PDFs to this PUBLIC repo. The supervisor asked that the link not be posted in the official class group.
 - Speaking presentation: the teacher's 10 topics + model talks, key words, sentence patterns and preparation tips are in data_S.json BANK.PRES / PRESG,

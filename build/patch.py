@@ -56,10 +56,10 @@ R("""<span>${esc(it[1])}</span><button class="btn sm alt" data-go="${it[0]}">Ope
   """<span>${esc(it[1])}${estTag(it[0],it[1])}</span><button class="btn sm alt" data-go="${it[0]}">Open</button>""")
 R("""<p class="tip">Thursday 17 December. Start today with Lesson 1 and follow one day at a time — each step opens the right practice.</p>""",
   """<p class="tip">Thursday 17 December. Start today with Lesson 1 and follow one day at a time — each step opens the right practice.</p>${estNote()}""")
-# --- mistakes: the FIRST mistake on a character adds 5 extra tries, once; later mistakes add nothing ---
-R("const EXMAX=15;const extra=h=>Math.min(EXMAX,(prog[h]&&prog[h].x)||0);", "const EXMAX=5;const extra=h=>((prog[h]&&prog[h].x)||0)>0?EXMAX:0;")
-R("Every wrong stroke adds one more try (up to 15 extra).", "Your first mistake on a character adds 5 extra tries — only once; later mistakes add nothing.")
-R('<span class="xtra">15 + ${X} extra for mistakes</span>', '<span class="xtra">${TOTAL} + ${X} extra for your first mistake</span>')
+# --- mistakes: a mistake adds 1 extra try, once per word (owner's request, 24 Dec 2026; it was 5) ---
+R("const EXMAX=15;const extra=h=>Math.min(EXMAX,(prog[h]&&prog[h].x)||0);", "const EXMAX=1;const extra=h=>((prog[h]&&prog[h].x)||0)>0?EXMAX:0;")
+R("Every wrong stroke adds one more try (up to 15 extra).", "If you make a mistake, you write the word 1 more time — only once.")
+R('<span class="xtra">15 + ${X} extra for mistakes</span>', '<span class="xtra">${TOTAL} + ${X} extra for a mistake</span>')
 # --- "I already know this word": mark as mastered without writing it (undo available) ---
 R("const isDone=h=>reps(h)>=tgt(h);", "const isKnown=h=>!!(prog[h]&&prog[h].k);const isDone=h=>isKnown(h)||reps(h)>=tgt(h);")
 R("done=r>=T,", "done=isDone(w.h),")
@@ -154,7 +154,7 @@ R("then(([d,D])=>{S=d;LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D
   "then(([d,D])=>{S=d;DATA.L=D;PYM=D.PYM||{};arData(D);LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;")
 m = re.search(r"if\(!window\.HanziWriter\)throw 1;meter\(\);render\(\)\}\)", t)
 assert m
-t = t[:m.start()] + "if(!window.HanziWriter)throw 1;meter();subjBar();let s0='L';try{s0=localStorage.getItem('w15-subj')||'L'}catch(e){}if(s0!='L'&&SUBJ_INFO[s0])setSubj(s0);else render()})" + t[m.end():]
+t = t[:m.start()] + "if(!window.HanziWriter)throw 1;meter();subjBar();let s0='L';try{s0=localStorage.getItem('w15-subj')||''}catch(e){}if(!SUBJ_INFO[s0]||(HS(s0)&&!LAOSHI))s0=((calEvents().find(v=>!v.only&&daysTo(v.d)>=0))||{k:'L'}).k;if(s0!='L'&&SUBJ_INFO[s0])setSubj(s0);else render()})" + t[m.end():]
 R("<style>\n" + open(APP + 'views.css', encoding='utf-8').read() + "\n</style>", "<style>\n" + open(APP + 'views.css', encoding='utf-8').read() + "\n" + open(APP + 'subj.css', encoding='utf-8').read() + "\n</style>")
 R('</nav>', '</nav>\n<div class="refnote"><div class="wrap">📘 A revision tool only — the <b>official textbooks are the main reference</b>. If something here looks different, follow the textbook and your teacher.</div></div>')
 R('</body>', '<footer class="credits"><img class="ft-logo" src="brand/logo-white.png" alt="My-Laoshi 我的老师" width="224" height="70" loading="lazy"><p class="uni">This app is a revision aid. The official textbooks are the main reference for the exams.</p><p class="uni">Character meanings: CC-CEDICT (CC BY-SA 4.0). Pictures and emoji: Microsoft Fluent Emoji (MIT); flags: Twemoji by Twitter (CC BY 4.0).</p><p>Made by: <b>Harbil Abdelghafour</b>, <b>Oussama Ziane</b>, <b>Ayoub Akacha</b>, <b>Islame Chahboune</b> and <b>Hafasa Mounji</b></p><p class="uni"><b>JUFE</b>: Jiangxi University of Finance and Economics <span style="white-space:nowrap">· 江西财经大学</span></p></footer>\n</body>')

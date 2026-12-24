@@ -71,6 +71,19 @@ create table if not exists app.feedback (
 create index if not exists feedback_created_idx on app.feedback (created_at);
 alter table app.feedback enable row level security;
 
+-- Email for reminders (Gmail or Outlook). mail_off = the student stopped the reminder emails.
+alter table app.students add column if not exists email text
+  check (email is null or email ~ '^[a-z0-9._%+-]{1,64}@(gmail|outlook)\.com$');
+alter table app.students add column if not exists mail_off boolean not null default false;
+
+create table if not exists app.mail_log (
+  student_id  bigint not null references app.students(id) on delete cascade,
+  kind        text not null,                 -- e.g. "exam4:R:2026-12-30", "exam1:R:2026-12-30", "plan:2026-12-26"
+  sent_at     timestamptz not null default now(),
+  primary key (student_id, kind)             -- the same reminder is never sent twice
+);
+alter table app.mail_log enable row level security;
+
 -- ---------- functions (called by the website's server only) ----------
 
 -- Count one hit for a key; returns true when the key is over its limit in the current window.
@@ -118,6 +131,87 @@ begin
   return json_build_object('id', v_id, 'name', v_name);
 end $$;
 
+-- Sign up with an email. An existing account keeps its email: a different one returns {err:'mail'}.
+create or replace function public.app_register_mail(p_name text, p_wechat text, p_device text, p_token_hash text, p_email text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare v_id bigint; v_mail text; v_name text;
+begin
+  select id, email into v_id, v_mail from app.students where lower(wechat) = lower(p_wechat);
+  if v_id is not null and v_mail is not null and v_mail <> p_email then return json_build_object('err', 'mail'); end if;
+  insert into app.students (name, wechat, device, email) values (p_name, p_wechat, p_device, p_email)
+  on conflict ((lower(wechat))) do update set name = excluded.name, device = excluded.device, last_seen = now(),
+    email = coalesce(app.students.email, excluded.email)
+  returning id, name into v_id, v_name;
+  insert into app.tokens (token_hash, student_id) values (p_token_hash, v_id);
+  return json_build_object('id', v_id, 'name', v_name);
+end $$;
+
+-- Log in with WeChat ID + email. null = no such student, {err:'mail'} = wrong email. An account without an email gets this one.
+create or replace function public.app_login_mail(p_wechat text, p_token_hash text, p_email text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare v_id bigint; v_mail text; v_name text;
+begin
+  select id, email, name into v_id, v_mail, v_name from app.students where lower(wechat) = lower(p_wechat);
+  if v_id is null then return null; end if;
+  if v_mail is not null and v_mail <> p_email then return json_build_object('err', 'mail'); end if;
+  insert into app.tokens (token_hash, student_id) values (p_token_hash, v_id);
+  update app.students set last_seen = now(), email = coalesce(email, p_email) where id = v_id;
+  return json_build_object('id', v_id, 'name', v_name);
+end $$;
+
+create or replace function public.app_mail_state(p_token_hash text)
+returns json language sql security definer set search_path = '' as $$
+  select coalesce((select json_build_object('ok', true, 'email', s.email, 'off', s.mail_off)
+    from app.tokens t join app.students s on s.id = t.student_id where t.token_hash = p_token_hash and t.expires_at > now()), json_build_object('ok', false));
+$$;
+
+create or replace function public.app_set_email(p_token_hash text, p_email text)
+returns boolean language sql security definer set search_path = '' as $$
+  with u as (update app.students s set email = p_email from app.tokens t
+    where t.token_hash = p_token_hash and t.expires_at > now() and s.id = t.student_id returning 1) select exists (select 1 from u);
+$$;
+
+create or replace function public.app_mail_off(p_token_hash text, p_off boolean)
+returns boolean language sql security definer set search_path = '' as $$
+  with u as (update app.students s set mail_off = p_off from app.tokens t
+    where t.token_hash = p_token_hash and t.expires_at > now() and s.id = t.student_id returning 1) select exists (select 1 from u);
+$$;
+
+create or replace function public.app_mail_off_id(p_id bigint)
+returns boolean language sql security definer set search_path = '' as $$
+  with u as (update app.students set mail_off = true where id = p_id returning 1) select exists (select 1 from u);
+$$;
+
+-- Students who can get reminders today: active = opened the app yesterday or today (China time), sent = reminders already sent.
+create or replace function public.app_mail_due(p_today date)
+returns json language sql security definer set search_path = '' as $$
+  select coalesce(json_agg(json_build_object('id', s.id, 'name', s.name, 'email', s.email,
+    'active', (s.last_seen at time zone 'Asia/Shanghai')::date >= p_today - 1,
+    'sent', (select coalesce(json_agg(m.kind), '[]') from app.mail_log m where m.student_id = s.id))), '[]')
+  from app.students s where s.email is not null and not s.mail_off
+    -- at most one email a day, also when the job runs twice
+    and not exists (select 1 from app.mail_log m where m.student_id = s.id and (m.sent_at at time zone 'Asia/Shanghai')::date = p_today);
+$$;
+
+-- Mark reminders as sent before sending. Returns false when any of them was already sent.
+create or replace function public.app_mail_claim(p_id bigint, p_kinds text[])
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  insert into app.mail_log (student_id, kind) select p_id, k from unnest(p_kinds) k;
+  return true;
+exception when unique_violation then return false;
+end $$;
+
+create or replace function public.app_mail_unclaim(p_id bigint, p_kinds text[])
+returns void language sql security definer set search_path = '' as $$
+  delete from app.mail_log where student_id = p_id and kind = any (p_kinds);
+$$;
+
+create or replace function public.app_admin_clear_email(p_id bigint)
+returns boolean language sql security definer set search_path = '' as $$
+  with u as (update app.students set email = null where id = p_id returning 1) select exists (select 1 from u);
+$$;
+
 -- Record one usage event. Returns false when the token is unknown or expired (the phone must log in again).
 create or replace function public.app_track(p_token_hash text, p_ev text, p_section text, p_subject text)
 returns boolean language plpgsql security definer set search_path = '' as $$
@@ -157,7 +251,9 @@ returns json language sql security definer set search_path = '' as $$
                  'id', s.id, 'name', s.name, 'wechat', s.wechat, 'device', s.device,
                  'created', (extract(epoch from s.created_at) * 1000)::bigint,
                  'lastSeen', (extract(epoch from s.last_seen) * 1000)::bigint,
-                 'opens', s.opens,
+                 'opens', s.opens, 'email', s.email, 'mailOff', s.mail_off,
+                 'mails', (select count(*) from app.mail_log m where m.student_id = s.id),
+                 'lastMail', (select (extract(epoch from max(m.sent_at)) * 1000)::bigint from app.mail_log m where m.student_id = s.id),
                  'stats', (select p.data->>'w15-stats' from app.progress p where p.student_id = s.id),
                  'tday', (select p.data->>'w15-tday' from app.progress p where p.student_id = s.id),
                  'app', (select p.data->>'w15-app' from app.progress p where p.student_id = s.id),
@@ -230,7 +326,10 @@ begin
     'public.app_register(text,text,text,text)', 'public.app_login(text,text)',
     'public.app_track(text,text,text,text)', 'public.app_admin_stats(int)', 'public.app_delete_student(bigint)',
     'public.app_save_progress(text,jsonb,bigint)', 'public.app_load_progress(text)',
-    'public.app_feedback(text,text,text,text,int,text[],text)'
+    'public.app_feedback(text,text,text,text,int,text[],text)',
+    'public.app_register_mail(text,text,text,text,text)', 'public.app_login_mail(text,text,text)', 'public.app_mail_state(text)',
+    'public.app_set_email(text,text)', 'public.app_mail_off(text,boolean)', 'public.app_mail_off_id(bigint)', 'public.app_mail_due(date)',
+    'public.app_mail_claim(bigint,text[])', 'public.app_mail_unclaim(bigint,text[])', 'public.app_admin_clear_email(bigint)'
   ] loop
     execute 'revoke all on function ' || f || ' from public';
     if exists (select 1 from pg_roles where rolname = 'anon') then

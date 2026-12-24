@@ -1,0 +1,83 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//My-Laoshi//Exam prep//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:JUFE Chinese exams
+BEGIN:VEVENT
+UID:exam-I-20261225@chinese-prep-app
+DTSTAMP:20261224T120000Z
+DTSTART;VALUE=DATE:20261225
+DTEND;VALUE=DATE:20261226
+SUMMARY:Introduction to China (中国概况) exam
+DESCRIPTION:Revise with https://chinese-prep-app.vercel.app
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Introduction to China (中国概况) exam in 4 days. Open the
+  app and follow your plan.
+TRIGGER:-P3DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Introduction to China (中国概况) exam tomorrow. 加油！
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:exam-S-20261228@chinese-prep-app
+DTSTAMP:20261224T120000Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:Speaking: Presentation (口语 · 演讲) exam
+DESCRIPTION:Revise with https://chinese-prep-app.vercel.app
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Speaking: Presentation (口语 · 演讲) exam in 4 days. Ope
+ n the app and follow your plan.
+TRIGGER:-P3DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Speaking: Presentation (口语 · 演讲) exam tomorrow. 加
+ 油！
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:exam-C-20261229@chinese-prep-app
+DTSTAMP:20261224T120000Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:Comprehensive (综合) exam
+DESCRIPTION:Revise with https://chinese-prep-app.vercel.app
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Comprehensive (综合) exam in 4 days. Open the app and follo
+ w your plan.
+TRIGGER:-P3DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Comprehensive (综合) exam tomorrow. 加油！
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:exam-R-20261230@chinese-prep-app
+DTSTAMP:20261224T120000Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:Reading (阅读) exam
+DESCRIPTION:Revise with https://chinese-prep-app.vercel.app
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reading (阅读) exam in 4 days. Open the app and follow your
+  plan.
+TRIGGER:-P3DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reading (阅读) exam tomorrow. 加油！
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

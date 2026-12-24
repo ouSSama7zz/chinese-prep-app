@@ -476,7 +476,7 @@ header h1 .h1zh{font-size:.6em;color:var(--mute);margin-left:6px;font-weight:600
 .hhero h2{margin-bottom:6px}
 .hpace{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 2px}
 .hpace>span{font-size:.85rem;color:var(--mute);font-weight:700;margin-right:2px}
-.hpace button[data-hp]{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+.hpace button[data-hp],.hpace button[data-pb]{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
 .hpace button[aria-pressed="true"]{border-color:var(--red);background:var(--tint);color:var(--red)}
 .hpace .linkbtn{flex:none;margin-left:4px}
 .hguide{margin:14px 0 4px}
@@ -713,3 +713,12 @@ footer.credits .ft-logo{display:block;margin:0 auto 14px;width:224px;max-width:7
 .opt.pic svg,.rvp svg{background:#fff;border-radius:10px;padding:4px;box-sizing:border-box}
 .r2 .btn:disabled{opacity:.4;cursor:default}
 @media (max-width:600px){body:has(.r2) #nbfab,body:has(.r2) #wxfab{display:none}}
+
+/* personal plan, reminders */
+section.prog{height:auto;overflow:visible}.prog .hpace{margin-top:12px}.prog .hpace>span{flex-basis:100%}.pextra summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pextra small{color:var(--mute)}
+.rem-l{display:grid;gap:8px;margin:6px 0 12px}.rem-i{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.rem-i>div{flex:1;min-width:0}.rem-i small{display:block;color:var(--mute)}.rem-i strong{white-space:nowrap}.rem-i.hot{border:2px solid var(--red)}.rem-i.hot strong{color:var(--red)}.rem-i .dot{flex:none;width:12px;height:12px;border-radius:4px}
+.rem-cal{margin:12px 0 0}a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.me-mf{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.me-mf label{flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9rem}.me-mf input{font:inherit;font-size:16px;padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.me-chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px}.me-chk input{width:20px;height:20px}#me-mail h4{margin:14px 0 2px}
+@media(max-width:600px){.subj .exbtn{grid-column:1/-1;flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px}.subj .exbtn .en{font-size:.95rem}}
+.nw{white-space:nowrap}
