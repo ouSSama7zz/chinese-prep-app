@@ -15,8 +15,9 @@ PARTS = [
  {'n': '问答配对', 'e': 'Choose the question or response for each sentence', 'k': 5},
  {'n': '选词填空', 'e': 'Fill in the blanks with the right words', 'k': 5},
  {'n': '阅读理解', 'e': 'Reading comprehension', 'k': 5}]
+for _p, _y in zip(PARTS, ('kàn tú pànduàn', 'xiě pīnyīn', 'lián cí chéng jù', 'kàn jùzi xuǎn túpiàn', 'wèndá pèiduì', 'xuǎn cí tiánkòng', 'yuèdú lǐjiě')): _p['py'] = _y
 INTRO = ('This mock follows the 7 parts of your real Reading exam. The teacher did not say how many questions each part has, so we use 5 per part. '
-         'Practice shows the answer, pinyin and English after each question; the full mock shows everything at the end.')
+         'Practice shows pinyin and English to help you. The full mock starts without them, like the real exam. Use the two buttons on each question to turn them on or off.')
 
 # --- 1. word | picture | group (a wrong picture always comes from another group)
 P1 = '''西瓜|watermelon|food
@@ -411,6 +412,13 @@ def see(s): USED.update(c for c in s if isH(c))
 PK = {'horse': 'horse'}
 pic = lambda k: ['clock', *map(int, k.split(':')[1:])] if k.startswith('clock') else 'w:' + k
 LIBW = set(w['h'] for w in json.load(open(f'{SRC}/data_R.json', encoding='utf-8'))['LIB'])
+GL = {}  # answer option -> [pinyin, English] for the Pinyin / English help
+def blank(a, b): return re.sub(r'\s+([,.?!:])', r'\1', re.sub(r'\s+', ' ', py(a + '＿' + b).replace('＿', ' ____ '))).strip().replace('yī ____', 'yì ____').replace('" ____', '"____')
+OPT = '''美国人=American (person)|英国人=British (person)|中国人=Chinese (person)|很有意思=very interesting|没有意思=not interesting|太贵了=too expensive|十块=10 yuan|五块=5 yuan|两块=2 yuan|五口=five (people)|四口=four (people)|六口=six (people)|下雪了，很冷=it snowed, very cold|下雨了=it rained|很热=very hot|因为他没穿棉衣=because he didn't wear a padded coat|因为他没吃饭=because he didn't eat|因为他没喝水=because he didn't drink water|在睡觉=sleeping|在上课=having class|在打篮球=playing basketball|很大=very big|很小=very small|很长=very long|唱歌和游泳=singing and swimming|跑步和跳舞=running and dancing|看书和写字=reading and writing|不快=not fast|很快=very fast|听不懂=can't be understood|朋友的=a friend's|我的=mine|妈妈的=Mum's|蓝色的衣服=blue clothes|红色的衣服=red clothes|蓝色的鞋=blue shoes|坐公共汽车=by bus|走路=on foot|骑自行车=by bicycle|不远=not far|很远=very far|不知道=don't know|好吃，也便宜=tasty, and cheap too|不好吃=not tasty|七点=seven o'clock|六点半=half past six|八点=eight o'clock|两个小时=two hours|一个小时=one hour|十一个小时=eleven hours|两只=two (animals)|六只=six (animals)|一只=one (animal)|看电影=watching a film|下雪=to snow|天气很好=nice weather|学习中文=studying Chinese|买水果=buying fruit|今天上午=this morning|家里=at home|坐火车=by train|坐飞机=by plane|杯=cup, glass (measure word)|只=(measure word for animals)|本=(measure word for books)|条=(measure word for long things)|件=(measure word for clothes)'''
+OPT = dict(x.split('=') for x in OPT.split('|'))
+low = lambda z: z if re.match('Běijīng|Zhōngguó|Zhōngwén|Měiguó|Yīngguó|Yīngyǔ|Hànyǔ|Wáng|Lǐ ', z) else z[0].lower() + z[1:]
+def gl(s):
+    p = py(s); GL[s] = [low(p), OPT.get(s) or EN[s]]
 def add(**k):
     if k.get('w') and k['w'] not in LIBW: k.pop('w')
     MC.append(k)
@@ -430,34 +438,37 @@ for r in P2.splitlines():
     LEXP = LEX.get(m[2]); full = p.replace(' ', '')
     if LEXP and LEXP.replace(' ', '').replace("'", '') == full: full = LEXP
     if LEXP and LEXP.replace(' ', '').replace("'", '').lower() != full.lower(): print('CHECK pinyin', m[2], LEXP, full)
-    q = m[1] + m[2] + m[3]; saved = LEX.get(m[2]); LEX[m[2]] = full; sent = py(q)
+    q = m[1] + m[2] + m[3]; saved = LEX.get(m[2]); LEX[m[2]] = full; sent = py(q); hp = blank(m[1], m[3])
     if saved: LEX[m[2]] = saved
     else: LEX.pop(m[2])
-    add(p=2, t='py', s=[m[1], m[2], m[3]], sy=sy, x=f'{sent} — {e}', w=m[2])
+    add(p=2, t='py', hp=hp, he=e, s=[m[1], m[2], m[3]], sy=sy, x=f'{sent} — {e}', w=m[2])
 for r in P3.splitlines():
     s, e, alt = r.split('|')
     if alt == 'SKIP': continue
     end = s[-1]; tk = s[:-1].split('/'); see(s); assert end in '。？！' and len(tk) >= 4, r
     al = [a for a in alt.split(';') if a]
     for a in al: assert sorted(a.split('/')) == sorted(tk), r
-    add(p=3, t='or', tk=tk, end=end, alt=[a.replace('/', '') for a in al], x=f"{py(''.join(tk) + end)} — {e}")
+    for x in tk: GL.setdefault(x, [low(py(x)), EN.get(x, '')])
+    add(p=3, t='or', he=e, tk=tk, end=end, alt=[a.replace('/', '') for a in al], x=f"{py(''.join(tk) + end)} — {e}")
 for r in P4.splitlines():
-    k, s, e, g = r.split('|'); see(s); add(p=4, t='pm', pic=pic(k), h=s, g=g.split(), x=f'{py(s)} — {e}')
+    k, s, e, g = r.split('|'); see(s); add(p=4, t='pm', hp=py(s), he=e, pic=pic(k), h=s, g=g.split(), x=f'{py(s)} — {e}')
 for r in P5.splitlines():
-    q, a, e, g = r.split('|'); see(q + a); add(p=5, t='qa', h=q, r=a, g=g.split(), x=f'{py(q)} — {py(a)}', e=e)
+    q, a, e, g = r.split('|'); see(q + a); e1, e2 = e.split(' — '); GL[q] = [py(q), e1]; GL[a] = [py(a), e2]; add(p=5, t='qa', h=q, r=a, g=g.split(), x=f'{py(q)} — {py(a)}', e=e)
 for n, (ws, ss) in enumerate(P6):
     ws = ws.split(); used = []
+    for w in ws: gl(w)
     for s in ss:
         s, e = s.split('|'); m = re.match(r'(.*)（(.+)）(.*)', s); see(s); assert m[2] in ws, s; used.append(m[2])
-        add(p=6, t='cl', set=n, ws=ws, h=f'{m[1]}（　　）{m[3]}', r=m[2], x=f'{m[1]}{m[2]}{m[3]} {py(m[1] + m[2] + m[3])} — {e}', w=m[2])
+        add(p=6, t='cl', hp=blank(m[1], m[3]), set=n, ws=ws, h=f'{m[1]}（　　）{m[3]}', r=m[2], x=f'{m[1]}{m[2]}{m[3]} {py(m[1] + m[2] + m[3])} — {e}', w=m[2])
     assert sorted(used + ws[-1:]) == sorted(ws), ws
 for n, (tx, en, qs) in enumerate(P7):
     see(tx)
     for q in qs:
         q, o, e = q.split('|'); o = o.split('/'); see(q + ''.join(o)); assert len(set(o)) == 3
-        add(p=7, t='rd', set=n, tx=tx, h=q, o=o, a=0, x=f'{py(q)} — {e}', py=py(tx), e=en)
+        for z in o: gl(z)
+        add(p=7, t='rd', hp=py(q), he=e, set=n, tx=tx, h=q, o=o, a=0, x=f'{py(q)} — {e}', py=py(tx), e=en)
 D = json.load(open(f'{SRC}/data_R.json', encoding='utf-8'))
-D['BANK'] = {'V': 2, 'MC': MC, 'PARTS': PARTS, 'INTRO': INTRO}
+D['BANK'] = {'V': 2, 'MC': MC, 'PARTS': PARTS, 'INTRO': INTRO, 'GL': GL}
 json.dump(D, open(f'{SRC}/data_R.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print({p: sum(1 for q in MC if q['p'] == p) for p in range(1, 8)}, 'total', len(MC))
 print('characters not in any class word list:', ' '.join(sorted(USED - ALLOWED)) or 'none')

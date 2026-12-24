@@ -153,6 +153,8 @@ Needs the latest schema.sql and BREVO_API_KEY, MAIL_FROM, CRON_SECRET. Students 
   get the model's default reading.
 - Reading mock (real 7-part exam format, given 24 Dec 2026): questions in `tools/data/reading/exam_bank.py` → BANK (V:2) in data_R.json. After editing run it, then
   `cd tools/data/emoji && python build_emoji.py` (embeds the pictures it uses), then the build. Engine: renderRQ2/pickR/pyCheck/rOk in subj.js (types tf, py, or, pm, qa, cl, rd).
+  Pinyin / English help on each question (RHELP, rQH, rOptH, rTog; localStorage 'cpa-rhelp', this device): on in practice, off at the start of the full mock (owner's request + like the real exam).
+  Texts: hp/he per question and BANK.GL {option: [pinyin, English]}, all written by exam_bank.py. It must never show the answer (part 1 English, part 2 underlined pinyin, part 6 English sentence come after answering).
   Other subjects still use the plain multiple-choice engine (renderRMQ). Results: prog['#mockR2'], time keys R:mock:q1–q7 / R:mock:full2, plan steps: planTasks('R').
   The old character bank (strokes, radicals…) was removed; it is in git before 25 Dec 2026.
 - Reading lessons 1–4 follow the teacher's class slides (25 Dec 2026): `tools/data/reading/class_words.py` holds the class words that were missing (70 to learn, 26 "recognise only"),
