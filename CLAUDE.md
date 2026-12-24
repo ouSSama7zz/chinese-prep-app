@@ -71,6 +71,14 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
   email a day per student: 4 days before, 1 day before, or a plan reminder after a day without opening the app). Texts and rules: lib/mail.js. Unsubscribe: api/unsub.js.
 - Everything works without the new SQL functions (NO_SCHEMA fallback): emails are then checked but not stored.
 
+### Presentation: My information (24 Dec 2026)
+
+- Form (renderMeForm in subj.js) with name, gender, age, birthday, country, city, languages, hobbies, major, family, food… → meVal(topic, gap) fills the talks of
+  topics 1, 2, 3, 5, 7, 10; pcLines adds the extra sentences. Order: choice in step 2 > My information > example (dotted).
+- Saved in localStorage `cpa-me` ONLY (personal data: never sync it, never send it to the server; cleared at log out).
+- Names, countries, cities, languages, jobs with checked pinyin: tools/data/speaking/profile.py → BANK.ME. Add new ones there (check the printed pinyin by eye).
+- Audio: talkPlay plays the whole recording, else the recorded parts (split at ，。), else the device voice. Voice follows the gender.
+
 ### Reminder emails: on/off — currently OFF (paused by the owner, 24 Dec 2026; turn on only when he asks)
 
 To turn on: `MAIL_ON = true` in lib/mail.js, `MAILON=true` in src/app/gate.js, and add to vercel.json

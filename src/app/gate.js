@@ -141,7 +141,7 @@
    var btn=this;btn.disabled=true;btn.textContent='Saving…';
    (syncOn?push(false):Promise.resolve(false)).then(function(ok){
     if(!ok&&!confirm('Your latest progress could not be saved online (no connection?). Log out anyway? It will be removed from this phone.')){btn.disabled=false;btn.textContent='Log out';return}
-    var s=snap();for(var k in s)ls.d(k);ls.d('w15-savedAt');ls.d(TK);ls.d(PD);ls.d(NM);location.reload()});
+    var s=snap();for(var k in s)ls.d(k);ls.d('w15-savedAt');ls.d('cpa-me');ls.d(TK);ls.d(PD);ls.d(NM);location.reload()});
   };
  }
  if(!live)return; // opened as a local file: no server, no sign-up

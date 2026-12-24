@@ -348,7 +348,7 @@ const planShare=(k,d)=>{const w=x=>{const n=Math.round((examDay(x)-d)/864e5);ret
 const REPGO=/^(full|weak|mock|review)(:|$)/;  // REPGO: steps that are done again and again, so old study time does not count
 // p: 1 = most important … 4 = only if there is time
 function planTasks(k){const ls=LS(),T=[],hasD=l=>DATA[k].DLG&&DATA[k].DLG[l],n=l=>W.filter(w=>w.l==l).length,add=(p,go,t,id)=>T.push({id:id||go,go,t,p,s:T.length});
- if(k=='S'){add(1,'mock','Pick your topic (📌) and build your own talk: coach steps 1 and 2','mock#1');add(1,'mock','Memorize your talk: coach step 3','mock#2');add(1,'mock','Say it all, then exam practice: coach steps 4 and 5 (4/6 or more)','mock#3');
+ if(k=='S'){add(1,'mock','Fill in 👤 My information, pick your topic (📌) and build your talk: coach steps 1 and 2','mock#1');add(1,'mock','Memorize your talk: coach step 3','mock#2');add(1,'mock','Say it all, then exam practice: coach steps 4 and 5 (4/6 or more)','mock#3');
   ls.forEach(l=>{add(2,'lib:'+l,`${LN(l)}: learn the ${n(l)} words, say each one out loud`);add(3,'speak:'+l,`${LN(l)}: repeat the text line by line (Speak)`);add(3,'lc:'+l,`${LN(l)}: lesson check`);if(hasD(l))add(4,'dlg:'+l,`${LN(l)}: dialogues`);add(4,'write:'+l,`${LN(l)}: write every word`)})}
  else if(k=='R'){const P=SB.PARTS,pt=i=>add(1,'mockp:'+i,`Mock part ${i}: ${P[i-1].e}`);
   add(1,'full','Full mock (35 questions): see the exam and find your weak parts','full#1');pt(1);pt(2);
@@ -1350,7 +1350,7 @@ function presHelp(B,pb){const G=B.PRESG||{},op=prog['#presOpen'];
   <h4>Linking words</h4><div class="pr-w">${G.links.map(w=>`<span class="pr-chip"><b class="zh">${esc(w[0])}</b> ${esc(w[1])} · ${esc(w[2])}${A(w[2])}</span>`).join('')}</div>
   <h4>6 steps to prepare</h4><ol class="pr-ol">${G.steps.map(x=>`<li>${esc(x)}${A(x)}</li>`).join('')}</ol>
   <h4>On the exam day</h4><ul class="pr-ol">${G.day.map(x=>`<li>${esc(x)}${A(x)}</li>`).join('')}</ul></details>`:'';
- return pcPlan()+gen+`<h3 class="pr-h">The 10 topics <small>— the presentation is in Chinese. Open a topic to prepare, then press 🎙 Practise.</small></h3><div class="pr-trans" role="group" aria-label="Translation"><span>Translation</span><button type="button" data-prar="0" aria-pressed="${!ARON}">English</button><button type="button" data-prar="1" aria-pressed="${!!ARON}">English + العربية</button></div><div class="pr-list">${B.PRES.map((t,i)=>{const X=t[5]||{};return `<details class="panel pr-t" data-pi="${i}"${op===i?' open':''}><summary><span class="tn">${i+1}</span><span class="pr-ti"><b class="zh">${esc(t[0])}${prog['#myTopic']===i?' <span class="pr-pin">📌 my topic</span>':''}</b><small>${esc(t[2])}${X.ls?' · '+esc(X.ls):''}</small>${A(t[2])}</span><span class="pr-stars" aria-label="${pcStars(i).n} of 5 steps done">${pcStars(i).html}</span></summary>
+ return pcPlan()+meCard()+gen+`<h3 class="pr-h">The 10 topics <small>— the presentation is in Chinese. Open a topic to prepare, then press 🎙 Practise.</small></h3><div class="pr-trans" role="group" aria-label="Translation"><span>Translation</span><button type="button" data-prar="0" aria-pressed="${!ARON}">English</button><button type="button" data-prar="1" aria-pressed="${!!ARON}">English + العربية</button></div><div class="pr-list">${B.PRES.map((t,i)=>{const X=t[5]||{};return `<details class="panel pr-t" data-pi="${i}"${op===i?' open':''}><summary><span class="tn">${i+1}</span><span class="pr-ti"><b class="zh">${esc(t[0])}${prog['#myTopic']===i?' <span class="pr-pin">📌 my topic</span>':''}</b><small>${esc(t[2])}${X.ls?' · '+esc(X.ls):''}</small>${A(t[2])}</span><span class="pr-stars" aria-label="${pcStars(i).n} of 5 steps done">${pcStars(i).html}</span></summary>
   <div class="pr-start"><button class="btn" data-coach="${i}">${pcStars(i).n?'▶ Continue':'▶ Start'} the 5-step coach</button><button type="button" class="linkbtn" data-pin="${i}">${prog['#myTopic']===i?'Unpin':'📌 This is my topic'}</button></div>
   <h4>What to say — the 5 points</h4><ol class="pr-ol pr-pts">${(X.ol||t[3].map(x=>[x,'',''])).map(o=>`<li><span class="zh">${esc(o[0])}</span> ${say(o[0])}${o[1]?`<span class="sp">${esc(o[1])}</span>`:''}${o[2]?`<small>${esc(o[2])}</small>`:''}${A(o[2])}</li>`).join('')}</ol>
   ${X.w?`<h4>Key words</h4><div class="pr-w">${X.w.map(w=>`<button type="button" class="pr-chip" data-psay="${esc(w[0])}"><b class="zh">${esc(w[0])}</b> ${esc(w[1])} · ${esc(w[2])}${A(w[2])}</button>`).join('')}</div>`:''}
@@ -1360,6 +1360,7 @@ function presHelp(B,pb){const G=B.PRESG||{},op=prog['#presOpen'];
   <p class="tip">Make it yours: change the names, numbers, places and food to your real life. Keep the same sentence patterns.${ARON?'<small class="pr-ar" dir="rtl" lang="ar">اجعله خاصًّا بك: غيّر الأسماء والأرقام والأماكن والطعام حسب حياتك الحقيقية، واحتفظ بنفس أنماط الجمل.</small>':''}</p>
   <div class="row"><button class="btn" data-coach="${i}">${pcStars(i).n?'Continue':'Start'} the 5-step coach</button><button class="btn alt" data-tp="${i}">🎙 Exam practice (scored)</button></div></details>`}).join('')}</div>`}
 function presBind(){const m=$('main');
+ m.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>meOpen(null));
  m.querySelectorAll('[data-coach]').forEach(b=>b.onclick=e=>{e.preventDefault();const i=+b.dataset.coach;PC={i,s:pcNext(i),k:0};renderCoach();window.scrollTo(0,0)});
  m.querySelectorAll('[data-pin]').forEach(b=>b.onclick=e=>{e.preventDefault();const i=+b.dataset.pin;prog['#myTopic']=prog['#myTopic']===i?null:i;save();const y=window.scrollY;renderMockS();window.scrollTo(0,y)});
  m.querySelectorAll('[data-prar]').forEach(b=>b.onclick=()=>setAr(b.dataset.prar=='1'));
@@ -1370,6 +1371,115 @@ function presBind(){const m=$('main');
 
 /* ================= Presentation coach: 5 steps for beginners (listen → build → memorize → say → exam) ================= */
 var PC=null;
+/* ================= My information: one form, then every talk is about the student =================
+   Saved only on this device (localStorage 'cpa-me', NOT synced): age, birthday and family details are personal. Data: BANK.ME (tools/data/speaking/profile.py). */
+let ME={};try{ME=JSON.parse(localStorage.getItem('cpa-me')||'{}')||{}}catch(e){}
+const meSave=()=>{try{localStorage.setItem('cpa-me',JSON.stringify(ME))}catch(e){}},MD=()=>(DATA.S&&DATA.S.BANK&&DATA.S.BANK.ME)||(SB&&SB.ME)||null;
+const isZh=s=>/[\u4e00-\u9fff]/.test(s||''),plain=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+function meNum(n){const Z='零一二三四五六七八九十',P=['líng','yī','èr','sān','sì','wǔ','liù','qī','bā','jiǔ','shí'];if(n<=10)return [Z[n],P[n],String(n)];const t=n/10|0,u=n%10;
+ return [(t>1?Z[t]:'')+'十'+(u?Z[u]:''),(t>1?P[t]:'')+'shí'+(u?(u==2?"'":'')+P[u]:''),String(n)]}
+let CHPY=null;function zhPy(z,person){if(!CHPY){CHPY={};(MD().CH||'').split(' ').forEach(x=>CHPY[x[0]]=x.slice(1))}const a=[...z].map(c=>CHPY[c]);if(!a.length||a.some(x=>!x))return'';
+ const join=x=>x.reduce((o,s)=>o+(o&&/^[aāáǎàoōóǒòeēéěè]/.test(s)?"'":'')+s,''),cap=s=>s?s[0].toUpperCase()+s.slice(1):s;return person&&a.length>1&&a.length<4&&MD().SUR.includes(z[0])?cap(a[0])+' '+cap(join(a.slice(1))):cap(join(a))}
+/* a name in any alphabet -> [Chinese, pinyin, as typed] */
+function meName(t,g){t=String(t||'').trim();if(!t)return null;const M=MD();if(isZh(t)){const y=[...M.NM,...M.NW].find(n=>n[0]==t),q=y?y[1]:zhPy(t,true)||t;return [t,q,y?y[2][0]:q]}const L=g=='f'?[...M.NW,...M.NM]:[...M.NM,...M.NW],tr=[t,t.split(/[\s-]+/)[0]].map(plain);
+ for(const q of tr){if(!q)continue;const x=L.find(n=>n[2].some(e=>plain(e)==q));if(x)return [x[0],x[1],t]}return [t,t,t]}
+const mePick=(k,L)=>{const v=ME[k];if(v==null||v==='')return null;if(v==='o'){const t=(ME[k+'o']||'').trim();if(!t)return null;const x=meWord(t);return x||[t,isZh(t)?zhPy(t)||t:t,t]}return L[+v]||null};
+// a word typed by hand (Chinese or English) that the app knows
+function meWord(t){const M=MD(),n=s=>s.toLowerCase().replace(/^(a|an|the) /,'').trim(),all=[...M.JOB,...M.MAJ,...Object.values(SB.PRES).flatMap(p=>((p[5]||{}).b||[]).flatMap(l=>Object.values(l[3]||{}).flat()))];return all.find(x=>x[0]==t||n(x[2])==n(t))||null}
+const meOpt=(i,k)=>(((SB.PRES[i][5]||{}).b||[]).map(l=>(l[3]||{})[k]).find(Boolean))||[];
+const meCity=()=>{const t=(ME.ct||'').trim();if(!t)return null;if(isZh(t)){const y=MD().CITY.find(c=>c[0]==t);return [t,y?y[1]:zhPy(t)||t,y?y[2][0]:t]}const x=MD().CITY.find(c=>c[2].some(e=>plain(e)==plain(t)));return x?[x[0],x[1],t]:[t,t,t]};
+const meCtry=()=>{if(ME.c==='o'){const t=(ME.co||'').trim();return t?[t,zhPy(t)||t,t]:null}const x=ME.c!=null&&ME.c!==''?MD().C[+ME.c]:null;return x?[x[0],x[1],x[3]]:null};
+const TIMES=[['一个月','yí ge yuè','one month'],['两个月','liǎng ge yuè','two months'],['三个月','sān ge yuè','three months'],['四个月','sì ge yuè','four months'],['半年','bàn nián','half a year'],['一年','yì nián','one year'],['两年','liǎng nián','two years'],['三年','sān nián','three years']];
+const SIBS=[['ob','哥哥','gēge','older brother'],['os','姐姐','jiějie','older sister'],['yb','弟弟','dìdi','younger brother'],['ys','妹妹','mèimei','younger sister']],MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const sibSet=()=>SIBS.some(s=>ME[s[0]]!=null&&ME[s[0]]!==''),sibSum=()=>SIBS.reduce((a,s)=>a+(+ME[s[0]]||0),0);
+function andList(L,sep){const j=(x,a,b)=>x.length<2?x.join(''):x.slice(0,-1).join(a)+b+x[x.length-1];return [j(L.map(x=>x[0]),'、','和'),j(L.map(x=>x[1]),', ',' hé '),j(L.map(x=>x[2]),', ',' and ')]}
+function meVal(i,k){const M=MD();if(!M)return null;const age=v=>v>0&&v<100?meNum(+v):null;
+ switch(i+k){
+  case'0n':{const z=(ME.zh||'').trim();if(z){const y=meName(z);return [z,y[1],(ME.nm||'').trim()||y[2]]}return meName(ME.nm,ME.g)}
+  case'0c':return meCtry();case'0a':return age(ME.a);case'0h':return meCity();
+  case'0b':{const m=+ME.bm;if(!m)return null;const n=meNum(m);return [n[0]+'月',(m==1?'yī':n[1])+' yuè',MON[m-1]]}
+  case'0d':{const d=+ME.bd;if(!d)return null;const n=meNum(d);return [n[0]+'号',n[1]+' hào',String(d)]}
+  case'0t':return ME.t!=null&&ME.t!==''?TIMES[+ME.t]:null;case'0j':return mePick('mj',M.MAJ);
+  case'0x':return mePick('h1',meOpt(0,'x'));case'0y':return mePick('h2',meOpt(0,'x'));
+  case'0l':{const L=(ME.lg||[]).map(n=>M.L[n]).filter(Boolean);return L.length?andList(L):null}
+  case'1n':{const n=+ME.fam||(sibSet()?3+sibSum():0);return n?(n==2?['两','liǎng','2']:meNum(n)):null}
+  case'1s':{const L=SIBS.filter(s=>+ME[s[0]]).map(s=>{const n=+ME[s[0]],q=n==1?['一个','yí ge',/^o/.test(s[3])?'an':'a']:n==2?['两个','liǎng ge','two']:[meNum(n)[0]+'个',meNum(n)[1]+' ge',String(n)];return [q[0]+s[1],q[1]+' '+s[2],q[2]+' '+s[3]+(n>1?'s':'')]});return L.length?andList(L):null}
+  case'1f':return meName(ME.fn,'m');case'1m':return meName(ME.mn,'f');case'1a':return age(ME.fa);case'1b':return age(ME.ma);
+  case'1j':return mePick('fj',M.JOB);case'1k':return mePick('mk',M.JOB);
+  case'2t':return mePick('ts',meOpt(2,'t'));case'2k':return mePick('ts',meOpt(2,'t'))?['口语','kǒuyǔ','speaking']:null;
+  case'4f':return mePick('fd',meOpt(4,'f'));case'4d':return mePick('dr',meOpt(4,'d'));case'4x':case'9x':return mePick('ds',meOpt(4,'x'));
+  case'4c':case'9c':{const x=meCtry();return x?[x[0]+'菜',x[1]+' cài',x[2]+' food']:null}
+  case'6w':{const x=meName(ME.fr,'');return x?['我的朋友'+x[0],'wǒ de péngyou '+x[1],'my friend '+x[2]]:null}}return null}
+/* extra sentences for the self-introduction: on when filled in (gender: only if the student wants it) */
+const XTRA=[['h','City','我家在{h}。','Wǒ jiā zài {h}.','My home is in {h}.',1],['g','Gender','','','',1],['b','Birthday','我的生日是{b}{d}。','Wǒ de shēngrì shì {b} {d}.','My birthday is {d} {b}.',2],['t','Time in China','我来中国{t}了。','Wǒ lái Zhōngguó {t} le.','I have been in China for {t}.',4],['j','Major','我以后想学习{j}。','Wǒ yǐhòu xiǎng xuéxí {j}.','In the future I want to study {j}.',4]];
+const xHas=k=>k=='g'?!!ME.g:k=='b'?!!(+ME.bm&&+ME.bd):!!meVal(0,k),xOn=k=>xHas(k)&&(((ME.x||{})[k])??(k=='g'?0:1));
+function pcLines(i){const b=((SB.PRES[i][5]||{}).b||[]).slice();if(!MD())return b;
+ if(i==0){const o=[];b.forEach((l,n)=>{o.push(l);XTRA.forEach(x=>{if(x[5]==n&&xOn(x[0]))o.push(x[0]=='g'?(ME.g=='f'?['我是女生。','Wǒ shì nǚshēng.','I am a girl.']:['我是男生。','Wǒ shì nánshēng.','I am a boy.']):[x[2],x[3],x[4]])})});return o}
+ if(i==1){if(sibSet()&&!sibSum())b[2]=['我没有兄弟姐妹。','Wǒ méiyǒu xiōngdì jiěmèi.','I have no brothers or sisters.'];
+  if(ME.fo||ME.mo){b[3]=ME.fo&&ME.mo?null:ME.fo?['我妈妈叫{m}。','Wǒ māma jiào {m}.','My mum is called {m}.']:['我爸爸叫{f}。','Wǒ bàba jiào {f}.','My dad is called {f}.'];if(ME.fo)b[4]=null;if(ME.mo)b[5]=null}}
+ return b.filter(Boolean)}
+/* play a sentence: whole recording, else part by part (recorded parts + device voice). Voice = the student's gender. */
+const talkVoice=()=>ME.g=='m'?'m':ME.g=='f'?'f':VOICE;
+async function talkPlay(t,tt){tt=tt??tok;if(hasRec('s',t))return auPlay('s',t,talkVoice());const P=t.match(/[^，。！？]+[，。！？]?/g)||[t],K=P.map(x=>x.replace(/[，。！？]$/,'')+'。');
+ const bd=t.match(/^(我的生日是.{1,2}月)(.{1,3}号)。$/);if(bd&&hasRec('s',bd[1]+'。')&&hasRec('s',bd[2]+'。')){await auPlay('s',bd[1]+'。',talkVoice());if(tt===tok)await auPlay('s',bd[2]+'。',talkVoice());return}
+ if(!K.some(k=>hasRec('s',k)))return sayEnd(t);for(let n=0;n<P.length;n++){if(tt!==tok)return;await(hasRec('s',K[n])?auPlay('s',K[n],talkVoice()):sayEnd(P[n]))}}
+const meCount=()=>{const v=k=>ME[k]!=null&&ME[k]!=='',L=[v('nm')||v('zh'),v('g'),v('a'),v('bm')&&v('bd'),v('c'),v('ct'),v('t'),(ME.lg||[]).length>0,v('mj'),v('h1'),v('h2'),sibSet()||v('fam'),v('fn')||ME.fo,v('fj')||ME.fo,v('mn')||ME.mo,v('mk')||ME.mo,v('fd'),v('dr'),v('ds')];return [L.filter(Boolean).length,L.length]};
+const meAr=e=>{const a=ARON&&(SB.PRESAR||{})[e];return a?`<small class="pr-ar" dir="rtl" lang="ar">${esc(a)}</small>`:''};
+function meCard(small){if(!MD())return'';const [n,t]=meCount(),nm=n?meVal(0,'n'):null;
+ return `<section class="panel me-card${small?' sm':''}"><span class="me-ic" aria-hidden="true">👤</span><div><b>My information <span class="zh">我的信息</span></b><small>${n?`${nm?esc(nm[0])+' · ':''}${n} of ${t} filled in. Your talks use it.`:'Fill in your name, age, country, family… once. The app puts them in your talks.'}</small>${n?'':meAr('Fill in your name, age, country, family… once. The app puts them in your talks.')}</div><button type="button" class="btn${n?' alt':''}" data-me="1">${n?'✎ Edit':'Fill in (2 min)'}</button></section>`}
+/* a field of the form that also exists as a choice in step 2: the newest answer wins */
+const MEMAP={nm:['0n'],zh:['0n'],zp:['0n'],a:['0a'],c:['0c','4c','9c'],co:['0c','4c','9c'],h1:['0x'],h2:['0y'],lg:['0l'],fam:['1n'],ob:['1n','1s'],os:['1n','1s'],yb:['1n','1s'],ys:['1n','1s'],fn:['1f'],mn:['1m'],fa:['1a'],ma:['1b'],fj:['1j'],fjo:['1j'],mk:['1k'],mko:['1k'],ts:['2t','2k'],fd:['4f'],dr:['4d'],ds:['4x','9x'],fr:['6w']};
+function meSet(k,v){ME[k]=v;meSave();const V=prog['#ptalk'];let ch=false;(MEMAP[k]||[]).forEach(x=>{if(V&&V[x[0]]&&V[x[0]][x[1]]!=null){delete V[x[0]][x[1]];ch=true}});if(ch)save()}
+let MEB=null,MEP=0;
+function meOpen(back){MEB=back;const my=prog['#myTopic'];MEP=back??(my!=null&&[0,1,2,4,6,9].includes(my)?my:0);renderMeForm();window.scrollTo(0,0)}
+function meLangs(){const M=MD(),C=ME.c!=null&&ME.c!==''&&ME.c!=='o'?M.C[+ME.c][4]:[],lg=ME.lg||[],top=[...new Set([...C,...lg,0,2,1])],ch=n=>`<button type="button" class="pc-op" data-ml="${n}" aria-pressed="${lg.includes(n)}"><b class="zh">${M.L[n][0]}</b><small>${M.L[n][2]}</small></button>`;
+ return `<div class="pc-opts">${top.map(ch).join('')}</div><details class="me-more"><summary>More languages</summary><div class="pc-opts">${M.L.map((_,n)=>n).filter(n=>!top.includes(n)).map(ch).join('')}</div></details>`}
+function meTalk(){const i=MEP,b=pcLines(i),T=[0,1,2,4,6,9],ex=new Set();b.forEach(l=>[...l[0].matchAll(/\{(\w)\}/g)].forEach(m=>{if(!pcOwn(i,m[1]))ex.add(m[1])}));
+ return `<h3>Your talk now</h3><div class="pr-trans" role="group" aria-label="Topic">${T.map(n=>`<button type="button" data-mt="${n}" aria-pressed="${n==i}">${n+1} · ${esc(SB.PRES[n][2])}</button>`).join('')}</div>
+ ${i==0&&XTRA.some(x=>xHas(x[0]))?`<p class="tip">Extra sentences: tap to add or remove.</p><div class="me-x">${XTRA.filter(x=>xHas(x[0])).map(x=>`<button type="button" data-mx="${x[0]}" aria-pressed="${!!xOn(x[0])}">${xOn(x[0])?'✓':'＋'} ${x[1]}</button>`).join('')}</div>`:''}
+ <p class="tip pc-leg"><mark>Yellow</mark> = your words. ${ex.size?'<mark class="ex">Dotted</mark> = still an example: fill it in above, or choose it in the coach.':'No examples left ✓'}</p>
+ <div class="pr-m">${b.map(l=>{const f=pcFill(i,l,true);return `<div class="pr-l"><div><span class="zh">${pcHL(f[0])}</span><span class="sp">${pcHL(f[1])}</span><small>${pcHL(f[2])}</small></div><button type="button" class="ib" data-msay="${esc(pcFill(i,l)[0])}" aria-label="Listen">▶</button></div>`}).join('')}</div>
+ <div class="row" style="margin-top:12px"><button type="button" class="btn alt" data-mall="1">▶ Listen to all</button><button type="button" class="btn" data-mgo="1">Practise this talk with the coach ›</button></div>`}
+function meNameHint(k){const v=k=='nm'?((ME.zh||'').trim()?null:meName(ME.nm,ME.g)):meName(ME[k],k=='mn'?'f':k=='fn'?'m':'');if(!v)return'';return isZh(v[0])?`In Chinese: <b class="zh">${esc(v[0])}</b> ${esc(v[1])}`:'No Chinese version in the app. Your talk uses the name as you typed it. You can type a Chinese name instead.'}
+function renderMeForm(){const M=MD(),sel=(k,L,o={})=>`<select data-mk="${k}">${`<option value="">—</option>`}${L.map((x,n)=>`<option value="${o.v?o.v(x,n):n}"${String(ME[k]??'')===String(o.v?o.v(x,n):n)?' selected':''}>${esc(o.t?o.t(x):x[0]+' · '+x[2])}</option>`).join('')}${o.other?`<option value="o"${ME[k]==='o'?' selected':''}>Other…</option>`:''}</select>${o.other?`<input data-mk="${k}o" class="me-o" maxlength="20" value="${esc(ME[k+'o']||'')}" placeholder="Write it in Chinese" ${ME[k]==='o'?'':'hidden'}>`:''}`,
+  inp=(k,a='')=>`<input data-mk="${k}" maxlength="30" autocomplete="off" value="${esc(ME[k]??'')}" ${a}>`,num=(k,a,b)=>`<input data-mk="${k}" type="number" inputmode="numeric" min="${a}" max="${b}" value="${esc(ME[k]??'')}">`,
+  f=(l,z,ctl,h='')=>`<label class="me-f"><span>${l} <i class="zh">${z}</i>${meAr(l)}</span>${ctl}${h}</label>`,hint=k=>`<small class="me-h" data-mh="${k}">${meNameHint(k)}</small>`,
+  N=(a,b)=>Array.from({length:b-a+1},(_,n)=>[String(a+n)]),sib=s=>f(s[3][0].toUpperCase()+s[3].slice(1)+'s',s[1],sel(s[0],N(0,6),{v:x=>x[0],t:x=>x[0]}));
+ const par=(who,z,n,a,j,x)=>`<fieldset class="me-g"${ME[x]?' data-off="1"':''}><legend>${who} <span class="zh">${z}</span></legend><label class="me-chk"><input type="checkbox" data-mc="${x}"${ME[x]?' checked':''}> Do not talk about ${who=='My father'?'him':'her'} in my talk</label><div class="me-r" ${ME[x]?'hidden':''}>${f('Name','名字',inp(n,'placeholder="e.g. '+(n=='fn'?'Karim':'Fatima')+'"'),hint(n))}${f('Age','年龄',num(a,25,99))}${f('Job','工作',sel(j,M.JOB,{other:1}))}</div></fieldset>`;
+ $('main').innerHTML=`<section class="pc-wrap me-form"><button type="button" class="linkbtn" data-mb="1">‹ Back</button>
+ <h2>👤 My information <span class="zh">我的信息</span></h2><p class="tip">Fill in what you want, you can leave fields empty. The app writes the sentences in Chinese for you and saves as you type.${meAr('Fill in what you want, you can leave fields empty.')}</p>
+ <p class="tip me-priv">🔒 Saved only on this device. It is not sent to the website or to the admin.${meAr('Saved only on this device.')}</p>
+ <fieldset class="me-g"><legend>About me <span class="zh">我</span></legend><div class="me-r">
+  ${f('First name','名字',inp('nm','placeholder="e.g. Oussama" autocapitalize="words"'),hint('nm'))}
+  ${f('Chinese name (if you have one)','中文名字',inp('zh','lang="zh" placeholder="e.g. 王明"'))}
+  ${f('Gender','性别',sel('g',[['m','男 · Male'],['f','女 · Female']],{v:x=>x[0],t:x=>x[1]}),'<small class="me-h">Also chooses a male or female voice for your talk.</small>')}
+  ${f('Age','年龄',num('a',10,80))}
+  <div class="me-f"><span>Birthday <i class="zh">生日</i>${meAr('Birthday')}</span><div class="me-2">${sel('bm',MON.map((m,n)=>[String(n+1),m]),{v:x=>x[0],t:x=>x[1]}).replace('<select','<select aria-label="Month"')}${sel('bd',N(1,31),{v:x=>x[0],t:x=>x[0]}).replace('<select','<select aria-label="Day"')}</div></div>
+  ${f('Country','国家',sel('c',M.C,{t:x=>x[2]+' · '+x[0],other:1}))}
+  ${f('City (home)','家在哪儿',inp('ct','list="me-cities" placeholder="e.g. Tangier"')+`<datalist id="me-cities">${M.CITY.map(x=>`<option value="${esc(x[2][0])}">${x[0]}</option>`).join('')}</datalist>`,'<small class="me-h" data-mh="ct"></small>')}
+  ${f('Time in China','来中国多久',sel('t',TIMES))}</div></fieldset>
+ <fieldset class="me-g"><legend>Languages I speak <span class="zh">语言</span></legend>${meAr('Languages I speak')}<div id="me-lang">${meLangs()}</div></fieldset>
+ <fieldset class="me-g"><legend>Study and hobbies <span class="zh">学习和爱好</span></legend><div class="me-r">
+  ${f('Future major','专业',sel('mj',M.MAJ,{other:1}))}${f('Hobby 1','爱好',sel('h1',meOpt(0,'x'),{other:1}))}${f('Hobby 2','爱好',sel('h2',meOpt(0,'x'),{other:1}))}
+  ${f('Speaking teacher (surname)','口语老师',sel('ts',meOpt(2,'t'),{t:x=>x[0]+' · '+x[1],other:1}))}${f('A good friend (name)','好朋友',inp('fr','placeholder="e.g. David"'),hint('fr'))}</div></fieldset>
+ <fieldset class="me-g"><legend>My family <span class="zh">我的家</span></legend><div class="me-r me-4">${SIBS.map(sib).join('')}${f('People in my family','几口人',sel('fam',N(2,15),{v:x=>x[0],t:x=>x[0]}),'<small class="me-h">Empty = you + parents + brothers and sisters.</small>')}</div></fieldset>
+ ${par('My father','爸爸','fn','fa','fj','fo')}${par('My mother','妈妈','mn','ma','mk','mo')}
+ <fieldset class="me-g"><legend>Food and drink <span class="zh">吃和喝</span></legend><div class="me-r">${f('Favourite food','最喜欢吃',sel('fd',meOpt(4,'f'),{other:1}))}${f('Favourite drink','最喜欢喝',sel('dr',meOpt(4,'d'),{other:1}))}${f('A dish I can cook','我会做',sel('ds',meOpt(4,'x'),{other:1}))}</div></fieldset>
+ <section class="panel" id="me-talk">${meTalk()}</section>
+ <p style="margin-top:16px"><button type="button" class="linkbtn" data-mdel="1">Delete my information from this device</button></p></section>`;
+ const m=$('main'),q=s=>m.querySelector(s);
+ const live=()=>{const t=q('#me-talk');if(!t)return;t.innerHTML=meTalk();bindTalk();['nm','fn','mn','fr'].forEach(k=>{const h=q(`[data-mh="${k}"]`);if(h)h.innerHTML=meNameHint(k)});const h=q('[data-mh="ct"]'),v=meCity();if(h)h.innerHTML=v?(isZh(v[0])?`In Chinese: <b class="zh">${esc(v[0])}</b> ${esc(v[1])}`:'Not in the list. You can write it in Chinese.'):''};
+ const bindTalk=()=>{m.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{++tok;MEP=+b.dataset.mt;live()});m.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{const k=b.dataset.mx;ME.x=Object.assign({},ME.x,{[k]:xOn(k)?0:1});meSave();live()});
+  m.querySelectorAll('[data-msay]').forEach(b=>b.onclick=()=>{++tok;talkPlay(b.dataset.msay)});
+  q('[data-mall]').onclick=()=>{const tt=++tok;(async()=>{for(const l of pcLines(MEP)){if(tt!==tok)return;await talkPlay(pcFill(MEP,l)[0],tt);await wait(250)}})()};
+  q('[data-mgo]').onclick=()=>{++tok;PC={i:MEP,s:2,k:0};renderCoach();window.scrollTo(0,0)}};
+ const langs=()=>{const el=q('#me-lang');el.innerHTML=meLangs();el.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{const n=+b.dataset.ml,L=(ME.lg||[]).slice(),j=L.indexOf(n);j<0?L.push(n):L.splice(j,1);meSet('lg',L);const op=el.querySelector('details').open;langs();el.querySelector('details').open=op;live()})};
+ m.querySelectorAll('[data-mk]').forEach(e=>{const k=e.dataset.mk;e.addEventListener(e.tagName=='SELECT'?'change':'input',()=>{let v=e.value;if(e.type=='number'){v=v===''?'':Math.max(0,Math.min(99,Math.round(+v)||0))}
+   meSet(k,v);if(e.tagName=='SELECT'){const o=e.parentNode.querySelector(`[data-mk="${k}o"]`);if(o){o.hidden=v!=='o';if(v==='o')o.focus()}}if(k=='c')langs();live()})});
+ m.querySelectorAll('[data-mc]').forEach(e=>e.onchange=()=>{meSet(e.dataset.mc,e.checked);const g=e.closest('fieldset');g.toggleAttribute('data-off',e.checked);g.querySelector('.me-r').hidden=e.checked;live()});
+ q('[data-mb]').onclick=()=>{++tok;if(MEB!=null){PC={i:MEB,s:2,k:0};renderCoach()}else{PC=null;renderMockS()}window.scrollTo(0,0)};
+ q('[data-mdel]').onclick=()=>{if(!confirm('Delete your information from this device?'))return;ME={};try{localStorage.removeItem('cpa-me')}catch(e){}renderMeForm();window.scrollTo(0,0)};
+ langs();live()}
 const PSTEPS=[null,{z:'听',n:'Listen & repeat',d:'Hear each sentence of the model talk and say it after the voice.'},{z:'编',n:'Build my talk',d:'Tap choices to turn the model into YOUR talk — your name, family, food, city…'},
  {z:'记',n:'Memorize',d:'Read your talk aloud while the text slowly disappears.'},{z:'说',n:'Say it all',d:'Say your whole talk with only the 5 questions in front of you.'},{z:'考',n:'Exam practice',d:'Like the real exam: 60 s to prepare, then talk. Scored 0–6.'}];
 const pcStrip=t=>String(t).replace(/[\s，。？！、：；“”‘’,.?!:;"'（）()…—]/g,'');
@@ -1382,10 +1492,14 @@ function pcStar(i,n){const d=pcData(i);if(!d.st[n]){d.st[n]=1;pcSave(i,d);pcToas
 function pcToast(t){let el=document.getElementById('pc-toast');if(!el){el=document.createElement('div');el.id='pc-toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.className='show';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',2600)}
 function pcSlots(i){const b=(SB.PRES[i][5]||{}).b||[],S={};b.forEach(l=>Object.entries(l[3]||{}).forEach(([k,v])=>{if(!S[k])S[k]=v}));return S}
 function pcVals(i){const V=prog['#ptalk']||{};return V[i]||{}}
-function pcVal(i,k){const S=pcSlots(i),v=pcVals(i)[k];if(v&&typeof v=='object')return [v.z,v.p||'',v.p||v.z];return (S[k]||[])[+v||0]||['','','']}
-function pcFill(i,line,hl){const f=(t,j)=>t.replace(/\{(\w)\}/g,(m,k)=>{const v=pcVal(i,k)[j];return hl?`\u0001${v}\u0002`:v});return [f(line[0],0),f(line[1],1),f(line[2],2)]}
-function myTalk(i,onlyIfBuilt){const b=(SB.PRES[i][5]||{}).b;if(!b)return null;if(onlyIfBuilt&&!pcData(i).st[2])return null;return b.map(l=>pcFill(i,l))}
-const pcHL=t=>esc(t).replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>');
+// value of one gap: the student's choice in step 2, else My information, else the example (first option)
+function pcVal(i,k){const S=pcSlots(i),v=pcVals(i)[k];if(v&&typeof v=='object')return [v.z,v.p||'',v.p||v.z];if(v==null){const m=meVal(i,k);if(m)return m;
+  const o=PAIR[i+k];if(o){const a=pcVal(i,o)[0];if(a==((S[k]||[])[0]||[])[0])return S[k][1]||S[k][0]}}return (S[k]||[])[+v||0]||['','','']}
+const PAIR={'0y':'x','4e':'d','5b':'a'};  // two gaps that must not be the same
+const pcOwn=(i,k)=>pcVals(i)[k]!=null||!!meVal(i,k);
+function pcFill(i,line,hl){const f=(t,j)=>t.replace(/\{(\w)\}/g,(m,k)=>{const v=pcVal(i,k)[j];return hl?`${pcOwn(i,k)?'\u0001':'\u0003'}${v}\u0002`:v});return [f(line[0],0),f(line[1],1),f(line[2],2)]}
+function myTalk(i,onlyIfBuilt){const b=pcLines(i);if(!b.length)return null;if(onlyIfBuilt&&!pcData(i).st[2])return null;return b.map(l=>pcFill(i,l))}
+const pcHL=t=>esc(t).replace(/\u0003/g,'<mark class="ex">').replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>');
 function pcPlan(){const n=daysTo(SOPT_INFO.pre.d);if(n==null||n<0)return'';
  const rows=n>=8?[['Day 1','①听 Listen & repeat + ②编 Build my talk'],['Days 2–4','③记 Memorize — 10 min, twice a day'],['Days 5–7','④说 Say it all — 3 times a day'],['Last days','⑤考 Exam practice — morning and evening']]:
   n>=3?[['Today','①听 + ②编 — build your talk'],['Next day','③记 Memorize'],['Then','④说 Say it all, 3 times a day'],['Last day','⑤考 Exam practice twice']]:[['Today','②编 Build → ③记 Memorize → ④说 Say it all'],['Tomorrow','⑤考 Exam practice twice, then rest']];
@@ -1403,11 +1517,11 @@ function renderCoach(){const i=PC.i,T=SB.PRES[i],X=T[5]||{},st=PC.s,A=e=>{const 
   <div class="zh pc-heard" id="pc-heard"></div><div id="pc-res">${best!=null?`<p class="tip">Best: <b>${best}%</b></p>`:''}</div>
   <p class="tip">Tip: listen once, then say it <b>with</b> the voice (shadowing), then alone.</p></div>
   <div class="row pc-nav"><button type="button" class="btn alt" data-pk="${k-1}" ${k?'':'disabled'}>‹ Back</button>${k<L.length-1?`<button type="button" class="btn" data-pk="${k+1}">Next sentence ›</button>`:`<button type="button" class="btn" data-pfin="1">Done — go to step 2 ›</button>`}</div>`}
- if(st==2){const b=X.b||[],seen={};
-  body=`<p class="tip">Tap the choices. The <mark>coloured</mark> words change. Not your situation? Tap <b>✎ My own</b> and type it in Chinese.</p>
-  <div class="pc-build">${b.map((l,j)=>{const f=pcFill(i,l,true),ks=[...new Set([...l[0].matchAll(/\{(\w)\}/g)].map(m=>m[1]))].filter(k=>!seen[k]&&(seen[k]=1));
+ if(st==2){const b=pcLines(i),seen={},ex=new Set();b.forEach(l=>[...l[0].matchAll(/\{(\w)\}/g)].forEach(m=>{if(!pcOwn(i,m[1]))ex.add(m[1])}));
+  body=`${meCard(true)}<p class="tip pc-leg"><mark>Yellow</mark> = your words. <mark class="ex">Dotted</mark> = still an example${ex.size?` (<b>${ex.size}</b> left)`:' (none left ✓)'}. Tap your answer, or <b>✎ My own</b> to type it in Chinese.</p>
+  <div class="pc-build">${b.map((l,j)=>{const f=pcFill(i,l,true),ks=[...new Set([...l[0].matchAll(/\{(\w)\}/g)].map(m=>m[1]))].filter(k=>!seen[k]&&(seen[k]=1)&&pcSlots(i)[k]);
    return `<div class="pc-bl"><div class="pc-bs"><span class="pc-n">${j+1}</span><div><div class="zh pc-zh2">${pcHL(f[0])}</div><div class="sp">${pcHL(f[1])}</div><small>${pcHL(f[2])}</small></div><button type="button" class="ib" data-psay="${esc(pcFill(i,l)[0])}" aria-label="Listen">▶</button></div>
-   ${ks.map(k=>{const S=pcSlots(i)[k],v=pcVals(i)[k],cust=v&&typeof v=='object';return `<div class="pc-opts" role="group">${S.map((o,n)=>`<button type="button" class="pc-op" data-sk="${k}" data-sv="${n}" aria-pressed="${!cust&&(+v||0)==n}"><b class="zh">${esc(o[0])}</b><small>${esc(o[2])}</small></button>`).join('')}<button type="button" class="pc-op own" data-own="${k}" aria-pressed="${!!cust}">✎ My own</button>
+   ${ks.map(k=>{const S=pcSlots(i)[k],v=pcVals(i)[k],cust=v&&typeof v=='object',mv=meVal(i,k);return `<div class="pc-opts" role="group">${mv?`<button type="button" class="pc-op" data-sme="${k}" aria-pressed="${v==null}"><b class="zh">👤 ${esc(mv[0])}</b><small>${esc(mv[2])}</small></button>`:''}${S.filter(o=>!mv||o[0]!=mv[0]).map(o=>[o,S.indexOf(o)]).map(([o,n])=>`<button type="button" class="pc-op" data-sk="${k}" data-sv="${n}" aria-pressed="${v!=null&&!cust&&+v==n}"><b class="zh">${esc(o[0])}</b><small>${esc(o[2])}</small></button>`).join('')}<button type="button" class="pc-op own" data-own="${k}" aria-pressed="${!!cust}">✎ My own</button>
     <div class="pc-ownf" id="pc-own-${k}" ${cust?'':'hidden'}><input class="zh" id="pc-oz-${k}" placeholder="中文 (Chinese)" value="${cust?esc(v.z):''}" lang="zh"><input id="pc-op-${k}" placeholder="pinyin (optional)" value="${cust?esc(v.p||''):''}"><button type="button" class="btn sm" data-ownok="${k}">OK</button></div></div>`}).join('')}</div>`}).join('')}</div>
   <div class="row pc-nav"><button type="button" class="btn alt" data-pall2="1">▶ Listen to my whole talk</button><button type="button" class="btn" data-pfin="2">Save my talk — go to step 3 ›</button></div>`}
  if(st==3){const L=myTalk(i)||T[4],lv=PC.lv||1,d=pcData(i),cues=X.ol||[];
@@ -1436,10 +1550,11 @@ function renderCoach(){const i=PC.i,T=SB.PRES[i],X=T[5]||{},st=PC.s,A=e=>{const 
  pcBind()}
 function pcBind(){const m=$('main'),i=PC.i,T=SB.PRES[i],q=s=>m.querySelector(s);
  const rr=()=>{const y=window.scrollY;renderCoach();window.scrollTo(0,y)};
- const playAll=()=>{const L=myTalk(i)||T[4];(async()=>{const tt=++tok;for(const x of L){if(tt!==tok)return;await auPlay('s',x[0],VOICE);await wait(250)}})()};
+ const playAll=()=>{const L=myTalk(i)||T[4];(async()=>{const tt=++tok;for(const x of L){if(tt!==tok)return;await talkPlay(x[0],tt);await wait(250)}})()};
  m.querySelectorAll('[data-pback]').forEach(b=>b.onclick=()=>{++tok;PC=null;renderMockS();window.scrollTo(0,0)});
  m.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{++tok;PC.s=+b.dataset.ps;PC.k=0;renderCoach();window.scrollTo(0,0)});
- m.querySelectorAll('[data-psay]').forEach(b=>b.onclick=()=>{++tok;auPlay('s',b.dataset.psay,VOICE)});
+ m.querySelectorAll('[data-psay]').forEach(b=>b.onclick=()=>{++tok;talkPlay(b.dataset.psay)});
+ m.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{++tok;meOpen(i)});
  m.querySelectorAll('[data-pall2]').forEach(b=>b.onclick=playAll);
  if(PC.s==1){const L=T[4],k=Math.min(PC.k,L.length-1),x=L[k],d=pcData(i);
   const res=(sc,html)=>{d.ln[k]=Math.max(d.ln[k]||0,sc);pcSave(i,d);m.querySelector('#pc-res').innerHTML=html;m.querySelectorAll('.pc-dots button')[k].classList.add('done')};
@@ -1451,6 +1566,7 @@ function pcBind(){const m=$('main'),i=PC.i,T=SB.PRES[i],q=s=>m.querySelector(s);
   const f=q('[data-pfin="1"]');if(f)f.onclick=()=>{pcStar(i,1);PC.s=2;PC.k=0;renderCoach();window.scrollTo(0,0)}}
  if(PC.s==2){const set=(k,v)=>{const V=prog['#ptalk']||{};V[i]=Object.assign({},V[i]||{},{[k]:v});prog['#ptalk']=V;save();rr()};
   m.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>set(b.dataset.sk,+b.dataset.sv));
+  m.querySelectorAll('[data-sme]').forEach(b=>b.onclick=()=>{const V=prog['#ptalk']||{};if(V[i])delete V[i][b.dataset.sme];prog['#ptalk']=V;save();rr()});
   m.querySelectorAll('[data-own]').forEach(b=>b.onclick=()=>{const f=q('#pc-own-'+b.dataset.own);f.hidden=false;f.querySelector('input').focus()});
   m.querySelectorAll('[data-ownok]').forEach(b=>b.onclick=()=>{const k=b.dataset.ownok,z=q('#pc-oz-'+k).value.trim(),p=q('#pc-op-'+k).value.trim();if(!z){q('#pc-oz-'+k).focus();return}set(k,{z,p})});
   const f=q('[data-pfin="2"]');if(f)f.onclick=()=>{pcStar(i,2);PC.s=3;PC.lv=1;renderCoach();window.scrollTo(0,0)}}
