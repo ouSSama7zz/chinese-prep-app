@@ -1422,7 +1422,8 @@ function pcLines(i){const b=((SB.PRES[i][5]||{}).b||[]).slice();if(!MD())return 
 const talkVoice=()=>ME.g=='m'?'m':ME.g=='f'?'f':VOICE;
 async function talkPlay(t,tt){tt=tt??tok;if(hasRec('s',t))return auPlay('s',t,talkVoice());const P=t.match(/[^，。！？]+[，。！？]?/g)||[t],K=P.map(x=>x.replace(/[，。！？]$/,'')+'。');
  const bd=t.match(/^(我的生日是.{1,2}月)(.{1,3}号)。$/);if(bd&&hasRec('s',bd[1]+'。')&&hasRec('s',bd[2]+'。')){await auPlay('s',bd[1]+'。',talkVoice());if(tt===tok)await auPlay('s',bd[2]+'。',talkVoice());return}
- if(!K.some(k=>hasRec('s',k)))return sayEnd(t);for(let n=0;n<P.length;n++){if(tt!==tok)return;await(hasRec('s',K[n])?auPlay('s',K[n],talkVoice()):sayEnd(P[n]))}}
+ if(!K.some(k=>hasRec('s',k)))return sayEnd(t);let V=talkVoice();if(K.some(k=>hasRec('s',k)&&!((IDX.s||{})[V]||{})[k]))V='f';  // one voice for the whole sentence
+ for(let n=0;n<P.length;n++){if(tt!==tok)return;await(hasRec('s',K[n])?auPlay('s',K[n],V):sayEnd(P[n]))}}
 const meCount=()=>{const v=k=>ME[k]!=null&&ME[k]!=='',L=[v('nm')||v('zh'),v('g'),v('a'),v('bm')&&v('bd'),v('c'),v('ct'),v('t'),(ME.lg||[]).length>0,v('mj'),v('h1'),v('h2'),sibSet()||v('fam'),v('fn')||ME.fo,v('fj')||ME.fo,v('mn')||ME.mo,v('mk')||ME.mo,v('fd'),v('dr'),v('ds')];return [L.filter(Boolean).length,L.length]};
 const meAr=e=>{const a=ARON&&(SB.PRESAR||{})[e];return a?`<small class="pr-ar" dir="rtl" lang="ar">${esc(a)}</small>`:''};
 function meCard(small){if(!MD())return'';const [n,t]=meCount(),nm=n?meVal(0,'n'):null;

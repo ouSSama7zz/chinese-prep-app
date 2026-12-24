@@ -78,6 +78,7 @@ tests/browser/        example Playwright test scripts (paths inside may need adj
 - Saved in localStorage `cpa-me` ONLY (personal data: never sync it, never send it to the server; cleared at log out).
 - Names, countries, cities, languages, jobs with checked pinyin: tools/data/speaking/profile.py → BANK.ME. Add new ones there (check the printed pinyin by eye).
 - Audio: talkPlay plays the whole recording, else the recorded parts (split at ，。), else the device voice. Voice follows the gender.
+  Recorded parts (24 Dec 2026): 我叫+name, 我是+country+人, ages 16–35, 我家在+city, majors, time in China, birthday (month + day). Not recorded because the check failed: 突尼斯, 的黎波里, 拉各斯.
 
 ### Reminder emails: on/off — currently OFF (paused by the owner, 24 Dec 2026; turn on only when he asks)
 
