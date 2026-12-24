@@ -555,7 +555,7 @@ function lessonChars(l){return lessonWords(l).filter(w=>!isKnown(w.h)).reduce((a
 function estMin(go,t){const [k,x]=String(go).split(':'),l=parseInt(x,10)||0,n=l?lessonWords(l).length:0;t=String(t||'');
  const wr=l?Math.round(lessonChars(l)*TOTAL*8/60):0;
  switch(k){
-  case 'lib':return Math.max(10,Math.round(n*1.2))+(/write/i.test(t)?wr:0);
+  case 'lib':return Math.max(10,Math.round(n*(SUBJ=='R'?.6:1.2)))+(/write/i.test(t)?wr:0);
   case 'write':return wr?Math.max(5,wr):0; // 0 = every word already known
   case 'dlg':return /check/i.test(t)?25:15;
   case 'lc':return Math.max(8,Math.round(n*0.35));

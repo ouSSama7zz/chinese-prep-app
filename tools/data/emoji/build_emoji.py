@@ -90,6 +90,10 @@ WORD_PIC.update({'冰箱':'ice','冰激凌':'soft-ice-cream','啤酒':'beer-mug'
 '发烧':'face-with-thermometer','感冒':'face-with-thermometer','咳嗽':'face-with-medical-mask','头痛':'face-with-head-bandage','打针':'syringe','睡觉':'sleeping-face',
 '太阳':'sun','雨':'cloud-with-rain','雪':'snowflake','春天':'blossom','夏天':'sun','秋天':'maple-leaf','冬天':'snowman','时间':'alarm-clock','秒':'stopwatch',
 '生日':'birthday-cake','新年':'fireworks','过年':'firecracker','节日':'party-popper','聚会':'party-popper','干杯':'clinking-glasses','电视':'television','电话':'telephone'})
+# Reading lessons 1-4, class words (25 Dec 2026)
+WORD_PIC.update({'松鼠':'chipmunk','在家':'house','上山':'mountain','几只':'paw-prints','燕子':'bird','爷爷':'old-man','奶奶':'old-woman','叔叔':'man','阿姨':'woman','十一月':'tear-off-calendar',
+'家人':'tw:family-man-woman-girl-boy','火腿':'bacon','冰水':'cup-with-straw','牛肉':'cut-of-meat','女朋友':'tw:couple-with-heart','开心':'smiling-face-with-smiling-eyes','南瓜':'jack-o-lantern','芒果':'mango','国王':'crown',
+'王后':'princess','王子':'prince','开车':'automobile','三文鱼':'sushi','钓鱼':'fishing-pole','上班':'briefcase','期末':'memo','大象':'elephant'})
 # emoji used in the interface (topics, buttons, assistant)
 UI = ['waving-hand','name-badge','people-hugging','person-raising-hand','red-question-mark','input-numbers','straight-ruler','money-bag','alarm-clock','compass',
  'cityscape','globe-showing-asia-australia','red-apple','steaming-bowl','t-shirt','backpack','bus','panda','sun-behind-rain-cloud','red-heart','soccer-ball',

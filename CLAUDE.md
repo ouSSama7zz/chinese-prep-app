@@ -155,6 +155,10 @@ Needs the latest schema.sql and BREVO_API_KEY, MAIL_FROM, CRON_SECRET. Students 
   `cd tools/data/emoji && python build_emoji.py` (embeds the pictures it uses), then the build. Engine: renderRQ2/pickR/pyCheck/rOk in subj.js (types tf, py, or, pm, qa, cl, rd).
   Other subjects still use the plain multiple-choice engine (renderRMQ). Results: prog['#mockR2'], time keys R:mock:q1–q7 / R:mock:full2, plan steps: planTasks('R').
   The old character bank (strokes, radicals…) was removed; it is in git before 25 Dec 2026.
+- Reading lessons 1–4 follow the teacher's class slides (25 Dec 2026): `tools/data/reading/class_words.py` holds the class words that were missing (70 to learn, 26 "recognise only"),
+  our own example sentences, notes (word families, dates, how many, 四/十) and Arabic. The slides themselves and their sentences/pictures are NOT in the repo (publisher's copyright, public repo).
+  Order after editing: class_words.py → arabic/build_ar.py → categories.py → reading/exam_bank.py → reading/fill_chars.py (strokes + meanings) → emoji/build_emoji.py → build.py.
+  class_words.py only ADDS missing words; to change one that is already in data_R.json, edit it there too. 只 is taught as 几只 because HSK 1 has 只 zhǐ (same audio key).
 - Copyright: the official textbooks are the main reference; do NOT add textbook scans/PDFs to this PUBLIC repo. The supervisor asked that the link not be posted in the official class group.
 - Speaking presentation: the teacher's 10 topics + model talks, key words, sentence patterns and preparation tips are in data_S.json BANK.PRES / PRESG,
   written by `python tools/data/speaking/pres_topics.py` (edit the topics there). Arabic: pres_en.txt ↔ pres_ar.txt (same line order) → BANK.PRESAR,

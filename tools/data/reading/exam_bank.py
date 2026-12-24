@@ -64,7 +64,30 @@ P1 = '''西瓜|watermelon|food
 睡觉|sleeping-face|action
 唱歌|microphone|action
 生日|birthday-cake|day
-结婚|wedding|day'''
+结婚|wedding|day
+松鼠|chipmunk|animal
+鸟|bird|animal
+大象|elephant|animal
+羊|ewe|animal
+雨伞|umbrella|sky
+冰|ice|sky
+火|fire|sky
+山|mountain|sky
+芒果|mango|food
+南瓜|jack-o-lantern|food
+牛肉|cut-of-meat|food
+孩子|child|person
+家人|tw:family-man-woman-girl-boy|person
+爷爷|old-man|person
+奶奶|old-woman|person
+老师|teacher|person
+王子|prince|person
+开心|smiling-face-with-smiling-eyes|action
+钓鱼|fishing-pole|sport
+开车|automobile|transport
+手|raised-hand|body
+门|door|thing
+刀|kitchen-knife|thing'''
 
 # --- 2. sentence with [underlined] word | pinyin | English
 P2 = '''我[妹妹]今年八岁。|mèi mei|My younger sister is eight this year.
@@ -112,7 +135,33 @@ P2 = '''我[妹妹]今年八岁。|mèi mei|My younger sister is eight this year
 弟弟[长大]了。|zhǎng dà|My younger brother has grown up.
 这条裤子太[长]了。|cháng|These trousers are too long.
 我的[同学]是美国人。|tóng xué|My classmate is American.
-[服务员]，我要一杯咖啡。|fú wù yuán|Waiter, I'd like a cup of coffee.'''
+[服务员]，我要一杯咖啡。|fú wù yuán|Waiter, I'd like a cup of coffee.
+我的[家人]都很好。|jiā rén|My family are all well.
+今天[天气]很好。|tiān qì|The weather is nice today.
+我[每天]七点起床。|měi tiān|I get up at seven every day.
+我们[上午]有汉语课。|shàng wǔ|We have a Chinese class in the morning.
+[下午]我去图书馆。|xià wǔ|In the afternoon I go to the library.
+爸爸九点[上班]。|shàng bān|Dad starts work at nine.
+妈妈六点[下班]。|xià bān|Mum finishes work at six.
+晚上我在房间[上网]。|shàng wǎng|In the evening I go online in my room.
+[中午]我们去食堂吃饭。|zhōng wǔ|At noon we eat in the canteen.
+我在[中国]学习汉语。|Zhōng guó|I study Chinese in China.
+[周末]我和朋友去看电影。|zhōu mò|At the weekend I go to see a film with a friend.
+外面下雨，你有[雨伞]吗？|yǔ sǎn|It's raining outside. Do you have an umbrella?
+王老师有两个[孩子]。|hái zi|Teacher Wang has two children.
+他[儿子]今年五岁。|ér zi|His son is five this year.
+她[女儿]很漂亮。|nǚ ér|Her daughter is very pretty.
+我坐[公共汽车]去学校。|gōng gòng qì chē|I take the bus to school.
+弟弟骑[自行车]去上课。|zì xíng chē|My younger brother cycles to class.
+这个[苹果]很甜。|píng guǒ|This apple is sweet.
+今天我很[开心]。|kāi xīn|I'm very happy today.
+中午我想吃[牛肉]。|niú ròu|I want to eat beef at noon.
+[星期日]你做什么？|xīng qī rì|What are you doing on Sunday?
+医生让我多喝[热水]。|rè shuǐ|The doctor told me to drink more hot water.
+爷爷在河边[钓鱼]。|diào yú|Grandpa is fishing by the river.
+我没看见[老虎]。|lǎo hǔ|I didn't see a tiger.
+我[看见]李老师了。|kàn jiàn|I saw Teacher Li.
+[期末]我们有考试。|qī mò|We have exams at the end of term.'''
 
 # --- 3. words in the right order + end mark | English | other accepted orders (;)
 P3 = '''我/有/两个/妹妹。|I have two younger sisters.|
@@ -146,7 +195,21 @@ P3 = '''我/有/两个/妹妹。|I have two younger sisters.|
 他们/正在/打/篮球。|They are playing basketball.|
 你/为什么/不/高兴？|Why are you unhappy?|为什么/你/不/高兴
 火车站/离/我家/很/远。|The train station is far from my home.|我家/离/火车站/很/远
-我/今年/十九/岁。|I am nineteen this year.|今年/我/十九/岁'''
+我/今年/十九/岁。|I am nineteen this year.|今年/我/十九/岁
+我的/家人/都/在/美国。|My family are all in the USA.|
+爸爸/每天/九点/上班。|Dad starts work at nine every day.|每天/爸爸/九点/上班
+北京/今天的/天气/很/好。|The weather in Beijing is nice today.|
+你家/有/几只/猫？|How many cats do you have at home?|
+树上/有/三只/松鼠。|There are three squirrels in the tree.|
+弟弟/骑/自行车/去/学校。|My younger brother cycles to school.|
+王老师/有/两个/孩子。|Teacher Wang has two children.|
+周末/我/和/朋友/去/钓鱼。|At the weekend I go fishing with a friend.|我/周末/和/朋友/去/钓鱼;周末/朋友/和/我/去/钓鱼;我/和/朋友/周末/去/钓鱼;朋友/和/我/周末/去/钓鱼;朋友/周末/和/我/去/钓鱼
+我们/中午/在/食堂/吃饭。|We eat in the canteen at noon.|中午/我们/在/食堂/吃饭
+妈妈/最/喜欢的/水果/是/西瓜。|Mum's favourite fruit is watermelon.|西瓜/是/妈妈/最/喜欢的/水果
+这/是/谁的/雨伞？|Whose umbrella is this?|
+他/每天/都/很/开心。|He is happy every day.|每天/他/都/很/开心
+爷爷/今天/不/在家。|Grandpa is not at home today.|今天/爷爷/不/在家
+你/今天/几点/下班？|What time do you finish work today?|今天/你/几点/下班'''
 
 # --- 4. picture | sentence | English | tags (sentences shown together never share a tag)
 P4 = '''cat-face|小猫在椅子下面。|The kitten is under the chair.|animal room
@@ -190,7 +253,20 @@ deciduous-tree|学校里有很多大树。|There are many big trees in the schoo
 crescent-moon|你看，今天的月亮真漂亮！|Look, the moon is so beautiful today!|sky nature
 bed|房间里有一张床。|There is a bed in the room.|room sleep
 wedding|他们明天结婚。|They are getting married tomorrow.|day person
-watch|我的手表是去年买的。|I bought my watch last year.|wear time shop'''
+watch|我的手表是去年买的。|I bought my watch last year.|wear time shop
+chipmunk|树上有一只小松鼠。|There is a little squirrel in the tree.|animal nature
+umbrella|这是我新买的雨伞。|This is the umbrella I just bought.|weather wear shop
+elephant|这只大象真大！|This elephant is really big!|animal
+cut-of-meat|妈妈买了两斤牛肉。|Mum bought a kilo of beef.|food shop
+mango|我最喜欢的水果是芒果。|My favourite fruit is mango.|food fruit
+jack-o-lantern|这个南瓜很大，也很好看。|This pumpkin is big, and it looks nice too.|food
+tw:family-man-woman-girl-boy|这是我的家人。|This is my family.|person
+fishing-pole|爷爷在河边钓鱼。|Grandpa is fishing by the river.|sport nature animal
+automobile|爸爸开车去上班。|Dad drives to work.|transport
+mountain|中国有很多山。|There are many mountains in China.|nature
+smiling-face-with-smiling-eyes|今天他非常开心。|He is very happy today.|feeling person
+red-apple|苹果五块钱一斤。|Apples are five yuan per half kilo.|food fruit shop
+teacher|王老师在教室里上课。|Teacher Wang is teaching in the classroom.|person study'''
 
 # --- 5. question/sentence | response | English of both | category (one per category in a set, so only one answer fits)
 P5 = '''你叫什么名字？|我叫李月。|What is your name? — My name is Li Yue.|name
@@ -226,7 +302,20 @@ P5 = '''你叫什么名字？|我叫李月。|What is your name? — My name is 
 我们一起去看电影吧！|好啊，几点去？|Let's go and see a film! — OK, what time?|invite
 你买了几本书？|我买了三本。|How many books did you buy? — I bought three.|count
 你觉得汉语怎么样？|我觉得汉语很有意思。|What do you think of Chinese? — I think it's interesting.|opinion
-你喜欢什么颜色？|我喜欢红色。|What colour do you like? — I like red.|colour'''
+你喜欢什么颜色？|我喜欢红色。|What colour do you like? — I like red.|colour
+你家有几只猫？|我家有两只猫。|How many cats do you have? — Two.|count
+昨天天气怎么样？|昨天很热。|How was the weather yesterday? — It was hot.|weather
+你中午在哪儿吃饭？|我在学校食堂吃。|Where do you eat at noon? — In the school canteen.|place food
+周末你想做什么？|我想在家休息。|What do you want to do at the weekend? — I want to rest at home.|doing place
+你爸爸几点下班？|他晚上七点下班。|What time does your father finish work? — At seven in the evening.|time
+你妈妈在家吗？|不在，她去超市了。|Is your mum at home? — No, she has gone to the supermarket.|place person
+这是谁的雨伞？|是王老师的。|Whose umbrella is this? — Teacher Wang's.|person name
+你今天为什么很开心？|因为今天是我的生日。|Why are you happy today? — Because it's my birthday.|reason date
+你喝不喝冰水？|不喝，我喝热水。|Would you like ice water? — No, I drink hot water.|food
+你怎么去上班？|我开车去。|How do you go to work? — I drive.|travel
+你儿子喜欢什么水果？|他喜欢苹果和芒果。|What fruit does your son like? — Apples and mangoes.|food
+你会开车吗？|不会，我坐公共汽车。|Can you drive? — No, I take the bus.|ability travel
+汉语难不难？|不太难，很有意思。|Is Chinese difficult? — Not too difficult, it's interesting.|opinion'''
 
 # --- 6. sets: word bank (last word = extra, not used) / 5 sentences with （word） | English
 P6 = [
@@ -238,6 +327,11 @@ P6 = [
  ('下雨 离 给 条 最 医院', ['你看，外面（下雨）了！|Look, it\'s raining outside!', '我家（离）学校不远。|My home is not far from school.', '我（给）妈妈打电话。|I phone my mum.', '我买了一（条）鱼。|I bought a fish.', '水果里，我（最）喜欢吃西瓜。|Of all fruits, I like watermelon most.']),
  ('从 别 真 起床 颜色 多少', ['我（从）美国来。|I come from the USA.', '上课了，（别）说话！|Class has started; don\'t talk!', '这个西瓜（真）甜！|This watermelon is really sweet!', '我每天早上七点（起床）。|I get up at seven every morning.', '你喜欢什么（颜色）？|What colour do you like?']),
  ('觉得 快 长 让 有时候 苹果', ['我（觉得）汉语很有意思。|I think Chinese is interesting.', '坐飞机比坐火车（快）。|Flying is faster than taking the train.', '这条裤子太（长）了。|These trousers are too long.', '老师（让）我们写汉字。|The teacher asks us to write characters.', '星期天我（有时候）去游泳，有时候在家看书。|On Sundays I sometimes swim and sometimes read at home.']),
+ # words of lessons 1-4 as taught in class
+ ('天气 上网 家人 只 中午 期末', ['今天的（天气）真好，我们去散步吧。|The weather is really nice today, let\'s go for a walk.', '晚上我在房间（上网）。|In the evening I go online in my room.', '我常常给（家人）打电话。|I often phone my family.', '树上有三（只）鸟。|There are three birds in the tree.', '（中午）十二点，我们去食堂吃饭。|At twelve noon we go to eat in the canteen.']),
+ ('雨伞 自行车 孩子 开心 牛奶 国王', ['下雨了！你没有（雨伞）吗？|It\'s raining! Don\'t you have an umbrella?', '天气好的时候，我骑（自行车）去学校。|When the weather is good I cycle to school.', '李老师的（孩子）今年五岁。|Teacher Li\'s child is five this year.', '今天是我的生日，我很（开心）。|Today is my birthday, I\'m very happy.', '妹妹早上喝一杯（牛奶）。|My younger sister drinks a glass of milk in the morning.']),
+ ('上班 下课 明天 中国 几 水果', ['爸爸每天八点去公司（上班）。|Dad goes to work at the company at eight every day.', '老师说：“（下课）！同学们再见！”|The teacher says: "Class is over! Goodbye, everyone!"', '今天星期四，（明天）星期五。|Today is Thursday, tomorrow is Friday.', '我在（中国）学习汉语。|I study Chinese in China.', '你家有（几）口人？|How many people are in your family?']),
+ ('公共汽车 昨天 周末 牛肉 没有 太阳', ['我坐（公共汽车）去上班。|I take the bus to work.', '（昨天）是星期一，今天是星期二。|Yesterday was Monday, today is Tuesday.', '星期六和星期天是（周末）。|Saturday and Sunday are the weekend.', '中午我想吃（牛肉）面条儿。|At noon I want to eat beef noodles.', '他（没有）女朋友。|He doesn\'t have a girlfriend.']),
 ]
 
 # --- 7. text | English | questions: q | right / wrong / wrong | English of the question
@@ -272,6 +366,18 @@ P7 = [
  ('我每天早上六点半起床，七点吃早饭，八点上课。中午十二点在食堂吃午饭。晚上我学习两个小时，十一点睡觉。',
   'I get up at 6:30 every morning, eat breakfast at seven and have class at eight. I eat lunch in the canteen at noon. In the evening I study for two hours and go to sleep at eleven.',
   ['他几点吃早饭？|七点/六点半/八点|What time does he eat breakfast?', '他晚上学习多长时间？|两个小时/一个小时/十一个小时|How long does he study in the evening?']),
+ ('我家有六口人：爷爷、奶奶、爸爸、妈妈、弟弟和我。爸爸每天开车去上班，妈妈在家。弟弟喜欢猫，我家有两只猫。周末，爷爷和弟弟常常去河边钓鱼。',
+  'There are six people in my family: Grandpa, Grandma, Dad, Mum, my younger brother and me. Dad drives to work every day and Mum is at home. My brother likes cats; we have two. At the weekend Grandpa and my brother often go fishing by the river.',
+  ['他家有几只猫？|两只/六只/一只|How many cats does the family have?', '爸爸怎么去上班？|开车/坐公共汽车/骑自行车|How does Dad go to work?', '周末爷爷和弟弟常常做什么？|钓鱼/看电影/上网|What do Grandpa and the brother often do at the weekend?']),
+ ('今天是星期日。上午外面下雨，我在家上网学习中文。中午我和家人一起吃饭。下午天气很好，我和女朋友去买水果。我们买了苹果、芒果和西瓜。今天我很开心。',
+  'Today is Sunday. In the morning it rained outside and I studied Chinese online at home. At noon I ate with my family. In the afternoon the weather was nice and I went to buy fruit with my girlfriend. We bought apples, mangoes and a watermelon. I\'m very happy today.',
+  ['上午天气怎么样？|下雨/下雪/天气很好|How was the weather in the morning?', '他上午做什么？|学习中文/看电影/买水果|What did he do in the morning?', '他们没买什么？|香蕉/芒果/西瓜|What did they NOT buy?']),
+ ('昨天我和朋友一起上山。山上有很多树，树上有三只小松鼠，真漂亮！我们没看见老虎。朋友说：“老虎不在家！”',
+  'Yesterday my friend and I went up the mountain. There are many trees there, and three little squirrels were in the trees. So pretty! We didn\'t see a tiger. My friend said: "The tiger is not at home!"',
+  ['他们看见了什么？|松鼠/老虎/大象|What did they see?', '他们什么时候上山的？|昨天/今天上午/周末|When did they go up the mountain?']),
+ ('期末到了，李月很忙。她每天上午上课，下午在图书馆学习，晚上也不上网。考试以后，她想和同学一起坐火车去北京旅游。',
+  'It is the end of term and Li Yue is busy. Every day she has class in the morning and studies in the library in the afternoon; in the evening she doesn\'t go online either. After the exams she wants to travel to Beijing by train with a classmate.',
+  ['下午李月在哪儿学习？|图书馆/教室/家里|Where does Li Yue study in the afternoon?', '考试以后，她想怎么去北京？|坐火车/坐飞机/开车|How does she want to go to Beijing after the exams?']),
 ]
 
 # ---------- pinyin for the explanations: class word lists first (longest match), then pypinyin ----------
@@ -286,7 +392,7 @@ LEX.update({'喜欢': 'xǐhuan', '有意思': 'yǒu yìsi', '好吃': 'hǎochī'
  '的': 'de', '了': 'le', '得': 'de', '还': 'hái', '教': 'jiāo', '觉得': 'juéde', '都': 'dōu', '银行': 'yínháng', '一个': 'yí ge', '个': 'ge', '不': 'bù', '好': 'hǎo', '为什么': 'wèi shénme', '李': 'Lǐ', '王': 'Wáng',
  '李月': 'Lǐ Yuè', '几': 'jǐ', '那儿': 'nàr', '桌子上': 'zhuōzi shang', '学校里': 'xuéxiào li', '教室里': 'jiàoshì li', '房间里': 'fángjiān li', '水果里': 'shuǐguǒ li', '同学们': 'tóngxuémen', '一条': 'yì tiáo', '一本': 'yì běn',
  '一杯': 'yì bēi', '一斤': 'yì jīn', '一张': 'yì zhāng', '她们': 'tāmen', '他们': 'tāmen', '很好吃': 'hěn hǎochī', '美国人': 'Měiguórén', '英国人': 'Yīngguórén', '中国人': 'Zhōngguórén', '这个': 'zhège', '那个': 'nàge', '每天': 'měitiān', '吃饭': 'chīfàn', '唱歌': 'chànggē', '一件': 'yí jiàn', '一下': 'yíxià', '一百': 'yìbǎi', '不客气': 'bú kèqi', '不去': 'bú qù', '不快': 'bú kuài', '不贵': 'bú guì', '要': 'yào', '小狗': 'xiǎogǒu', '小猫': 'xiǎomāo',
- '晴天': 'qíngtiān', '大树': 'dà shù', '走路': 'zǒulù', '听懂': 'tīngdǒng', '大学生': 'dàxuéshēng', '十一点': 'shíyī diǎn', '十二点': 'shí\'èr diǎn', '十二月': 'shí\'èr yuè', '三十号': 'sānshí hào', '一百二十': 'yìbǎi èrshí', '二十': 'èrshí', '十九': 'shíjiǔ', '九月': 'jiǔ yuè', '一个小时': 'yí ge xiǎoshí', '两个小时': 'liǎng ge xiǎoshí', '十一个小时': 'shíyī ge xiǎoshí', '骑': 'qí', '没有意思': 'méiyǒu yìsi', '国': 'guó', '谁的': 'shéi de', '钱': 'qián', '点': 'diǎn', '便宜': 'piányi'})
+ '晴天': 'qíngtiān', '大树': 'dà shù', '走路': 'zǒulù', '听懂': 'tīngdǒng', '大学生': 'dàxuéshēng', '十一点': 'shíyī diǎn', '十二点': 'shí\'èr diǎn', '十二月': 'shí\'èr yuè', '三十号': 'sānshí hào', '一百二十': 'yìbǎi èrshí', '二十': 'èrshí', '十九': 'shíjiǔ', '九月': 'jiǔ yuè', '一个小时': 'yí ge xiǎoshí', '两个小时': 'liǎng ge xiǎoshí', '十一个小时': 'shíyī ge xiǎoshí', '骑': 'qí', '没有意思': 'méiyǒu yìsi', '国': 'guó', '只': 'zhī', '几只': 'jǐ zhī', '一只': 'yì zhī', '两只': 'liǎng zhī', '三只': 'sān zhī', '六只': 'liù zhī', '不在': 'bú zài', '在家': 'zài jiā', '树上': 'shù shang', '山上': 'shān shang', '河边': 'hé biān', '王老师': 'Wáng lǎoshī', '李老师': 'Lǐ lǎoshī', '不太': 'bú tài', '难不难': 'nán bu nán', '喝不喝': 'hē bu hē', '不会': 'bú huì', '新买的': 'xīn mǎi de', '好看': 'hǎokàn', '时候': 'shíhou', '家里': 'jiāli', '汉语课': 'Hànyǔ kè', '上山': 'shàng shān', '钓鱼': 'diào yú', '看电影': 'kàn diànyǐng', '晚上': 'wǎnshang', '早上': 'zǎoshang', '谁的': 'shéi de', '钱': 'qián', '点': 'diǎn', '便宜': 'piányi'})
 PUN = {'，': ', ', '。': '.', '？': '?', '！': '!', '：': ': ', '、': ', ', '“': '"', '”': '"', '（': '(', '）': ')'}
 def py(s):
     out = []; i = 0
