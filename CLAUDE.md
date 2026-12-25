@@ -130,6 +130,11 @@ Needs the latest schema.sql and BREVO_API_KEY, MAIL_FROM, CRON_SECRET. Students 
 - Arabic meanings (optional, "English + العربية"): `src/data/ar.json` = {w:{English meaning: Arabic}, s:{English sentence: Arabic}}, built by
   `python tools/data/arabic/build_ar.py` from the TSV files there (export words_en.tsv/sents_en.tsv, translate into *_ar_*.tsv). New words/sentences
   without a translation simply show English only. Runtime: arData() in subj.js keeps the original in w.e0 / sentence[3].
+- Mongolian meanings (optional, "English + Монгол", Cyrillic): `src/data/mn.json` = {w, s, p (presentation lines + form labels)}, built by
+  `python tools/data/mongolian/build_mn.py` from words_mn.txt, s1/s2/s3.txt, pres_mn.txt, labels_mn.txt (one line per row of arabic/words_en.tsv, sents_en.tsv,
+  speaking/pres_en.txt, same order). To correct a translation: edit the .txt line, run build_mn.py, then build/build.py. `--review FILE.tsv` writes all lines
+  side by side for a native checker. HSK 1–4 (My-Laoshi) words have Arabic but no Mongolian yet: they show English only.
+  Runtime: `ML` in subj.js is '' | 'ar' | 'mn' (localStorage `w15-ar`: '0' | '1' = Arabic | 'mn'); a new language = one entry in MLANGS + its json + build_web.py list.
 - Pictures & emoji: Microsoft Fluent Emoji Flat (MIT) + Twemoji flags (CC BY 4.0), embedded as SVG in src/vendor/icons.js by
   `cd tools/data/emoji && npm install && python build_emoji.py` (PIC = old picture keys → emoji, WORD_PIC = word → emoji, UI = interface emoji;
   draw UI emoji with emo('name')). Keys without an emoji keep the original hand-drawn SVG in icons.js.

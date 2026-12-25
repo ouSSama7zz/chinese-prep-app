@@ -35,7 +35,7 @@ m = re.search(r'<script src="icons\.js"[^>]*></script>', t); assert m
 t = t[:m.start()] + '<script>\n' + ic.replace('</script', '<\\/script') + '\n</script>' + t[m.end():]
 
 # 3) data inline + fetch shim (data files only; audio still loads from /audio)
-data = {n: open(D + n, encoding='utf-8').read() for n in ('data.json', 'data_S.json', 'data_R.json', 'data_C.json', 'strokes.json', 'nbdict.json', 'chars.json', 'ar.json')}
+data = {n: open(D + n, encoding='utf-8').read() for n in ('data.json', 'data_S.json', 'data_R.json', 'data_C.json', 'strokes.json', 'nbdict.json', 'chars.json', 'ar.json', 'mn.json')}
 blobs = ''.join(f'<script type="application/json" id="inl-{n.replace(".", "_")}">{v.replace("</", "<\\/")}</script>\n' for n, v in data.items())
 shim = '''<script>
 (function(){var names=%s;var _f=window.fetch?window.fetch.bind(window):null;

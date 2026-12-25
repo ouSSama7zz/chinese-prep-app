@@ -1071,7 +1071,7 @@ const TOPICS=[
 const TOPIC={};TOPICS.forEach(t=>TOPIC[t[0]]=t);
 var LIBBY='lesson',LIBT='',TQ=null,TP=null;
 try{LIBBY=localStorage.getItem('w15-libby')==='topic'?'topic':'lesson'}catch(e){}
-function libByBar(){return `<div class="libby" role="group" aria-label="Sort the words by"><span>Sort by</span><button type="button" data-libby="lesson" aria-pressed="${LIBBY=='lesson'}">${emo('open-book')} Lesson</button><button type="button" data-libby="topic" aria-pressed="${LIBBY=='topic'}">${emo('card-index-dividers')} Topic</button><button type="button" class="arq" data-arset="${ARON?'0':'1'}" aria-pressed="${ARON}" lang="ar" title="Show Arabic meanings">${emo('globe-with-meridians')} عربي ${ARON?'✓':''}</button></div>`}
+function libByBar(){return `<div class="libby" role="group" aria-label="Sort the words by"><span>Sort by</span><button type="button" data-libby="lesson" aria-pressed="${LIBBY=='lesson'}">${emo('open-book')} Lesson</button><button type="button" data-libby="topic" aria-pressed="${LIBBY=='topic'}">${emo('card-index-dividers')} Topic</button><span class="arqs">${Object.keys(MLANGS).map(k=>`<button type="button" class="arq" data-arq="${k}" aria-pressed="${ML==k}" lang="${k}" title="${MLANGS[k].t}">${emo('globe-with-meridians')} ${MLANGS[k].s} ${ML==k?'✓':''}</button>`).join('')}</span></div>`}
 function topicLib(ls,match,card){
  const P=LIB.filter(w=>ls.includes(w.l)&&match(w)&&w.k),by={};P.forEach(w=>(by[w.k]=by[w.k]||[]).push(w));
  const list=TOPICS.filter(t=>by[t[0]]);if(LIBT&&!by[LIBT])LIBT='';
@@ -1121,19 +1121,26 @@ function renderPlanClosed(){const I=SUBJ_INFO[SUBJ],d=examDay(SUBJ),L=(()=>{try{
 /* a plan step of a finished exam can't stay as the "Next part" step */
 try{if(PSTEP&&PSTEP.s&&examOver(PSTEP.s))setPstep(null)}catch(e){}
 
-/* ---------- Arabic meanings (optional): English + العربية for words and example sentences ---------- */
-var ARON=false,AR=null;try{ARON=localStorage.getItem('w15-ar')==='1'}catch(e){}
-const RLI='\u2067',PDI='\u2069';
-function arData(D){if(!D||!D.LIB)return;const on=ARON&&AR;
- D.LIB.forEach(w=>{if(w.e0==null)w.e0=w.e;const a=on&&(w.ar||AR.w[w.e0]);w.e=a?w.e0+' · '+RLI+a+PDI:w.e0});
- const S=D.SENT||{};Object.keys(S).forEach(h=>S[h].forEach(x=>{if(x.length<3)return;if(x[3]==null)x[3]=x[2];const a=on&&AR.s[x[3]];x[2]=a?x[3]+'\n'+RLI+a+PDI:x[3]}))}
+/* ---------- Second language for the meanings (optional): English + العربية or English + Монгол ---------- */
+const MLANGS={ar:{n:'العربية',s:'عربي',f:'ar.json',t:'Show Arabic meanings'},mn:{n:'Монгол',s:'Монгол',f:'mn.json',t:'Show Mongolian meanings'}};
+var ML='',TR={};try{const v=localStorage.getItem('w15-ar');ML=v==='1'?'ar':MLANGS[v]?v:''}catch(e){}   // '1' = Arabic (older versions), 'mn' = Mongolian
+const RLI='\u2067',PDI='\u2069',mlWrap=a=>ML=='ar'?RLI+a+PDI:a;
+function arData(D){if(!D||!D.LIB)return;const T=ML&&TR[ML];
+ D.LIB.forEach(w=>{if(w.e0==null)w.e0=w.e;const a=T&&((ML=='ar'&&w.ar)||T.w[w.e0]);w.e=a?w.e0+' · '+mlWrap(a):w.e0});
+ const S=D.SENT||{};Object.keys(S).forEach(h=>S[h].forEach(x=>{if(x.length<3)return;if(x[3]==null)x[3]=x[2];const a=T&&T.s[x[3]];x[2]=a?x[3]+'\n'+mlWrap(a):x[3]}))}
 function arAll(){Object.keys(DATA).forEach(k=>arData(DATA[k]));try{W.forEach(x=>{const l=LIB.find(w=>w.h==x.h&&w.l==x.l)||LIB.find(w=>w.h==x.h);if(l)x.e=l.e})}catch(e){}
- document.documentElement.classList.toggle('ar-on',!!(ARON&&AR));document.querySelectorAll('[data-arset]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.arset=='1')==ARON)))}
-function arLoad(){if(AR)return Promise.resolve(AR);return fetch('ar.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{AR=j;return j}).catch(()=>null)}
-async function setAr(on){ARON=!!on;try{localStorage.setItem('w15-ar',on?'1':'0')}catch(e){}if(on)await arLoad();arAll();const y=window.scrollY;render();window.scrollTo(0,y)}
-if(ARON)arLoad().then(()=>{arAll();if(DATA[SUBJ]){const y=window.scrollY;render();window.scrollTo(0,y)}});
-function arSwitch(cls){return `<div class="arsw ${cls||''}" role="group" aria-label="Meanings language"><span>Meanings</span><button type="button" data-arset="0" aria-pressed="${!ARON}">English</button><button type="button" data-arset="1" aria-pressed="${ARON}" lang="ar">English + العربية</button></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-arset]');if(!b)return;e.preventDefault();e.stopPropagation();setAr(b.dataset.arset=='1')},true);
+ const C=document.documentElement.classList;C.toggle('ar-on',!!(ML=='ar'&&TR.ar));C.toggle('mn-on',!!(ML=='mn'&&TR.mn));document.querySelectorAll('[data-arset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arset==(ML||'0'))))}
+function arLoad(){const k=ML;if(!k||TR[k])return Promise.resolve(TR[k]);return fetch(MLANGS[k].f).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>TR[k]=j).catch(()=>null)}
+async function setAr(k){ML=MLANGS[k]?k:'';try{localStorage.setItem('w15-ar',ML=='ar'?'1':ML||'0')}catch(e){}const want=ML;if(ML)await arLoad();if(ML!==want)return;arAll();const y=window.scrollY;render();window.scrollTo(0,y)}
+if(ML)arLoad().then(()=>{arAll();if(DATA[SUBJ]){const y=window.scrollY;render();window.scrollTo(0,y)}});
+/* one translated line under an English line (presentation, My information) */
+const MAKEIT='Make it yours: change the names, numbers, places and food to your real life. Keep the same sentence patterns.';
+const MAKEIT_AR='اجعله خاصًّا بك: غيّر الأسماء والأرقام والأماكن والطعام حسب حياتك الحقيقية، واحتفظ بنفس أنماط الجمل.';
+function mlOf(e){return ML=='ar'?(e==MAKEIT?MAKEIT_AR:((SB||{}).PRESAR||{})[e]):ML=='mn'&&TR.mn?TR.mn.p[e]:''}
+function mlSmall(e){const a=mlOf(e);return a?ML=='ar'?`<small class="pr-ar" dir="rtl" lang="ar">${esc(a)}</small>`:`<small class="pr-mn" lang="mn">${esc(a)}</small>`:''}
+function mlBtns(){return `<button type="button" data-arset="0" aria-pressed="${!ML}">English</button>${Object.keys(MLANGS).map(k=>`<button type="button" data-arset="${k}" aria-pressed="${ML==k}" lang="${k}">English + ${MLANGS[k].n}</button>`).join('')}`}
+function arSwitch(cls){return `<div class="arsw ${cls||''}" role="group" aria-label="Meanings language"><span>Meanings</span>${mlBtns()}</div>`}
+document.addEventListener('click',e=>{const q=e.target.closest('[data-arq]');if(q){e.preventDefault();e.stopPropagation();setAr(ML==q.dataset.arq?'':q.dataset.arq);return}const b=e.target.closest('[data-arset]');if(!b)return;e.preventDefault();e.stopPropagation();setAr(b.dataset.arset)},true);
 /* computer: next to Voice / Speed in the header */
 (function(){const v=document.querySelector('header .vsw');if(v&&!document.querySelector('header .arsw')){const d=document.createElement('div');d.innerHTML=arSwitch('hdr');v.parentNode.insertBefore(d.firstChild,v.nextSibling)}})();
 
@@ -1257,7 +1264,7 @@ function openSettings(){const vb=document.querySelector('[data-voice][aria-press
  <section class="xs-sec"><h4>Study time</h4><div class="xs-row"><span>In the app today</span><b>${fmtDur(apptToday())}</b></div><div class="xs-row"><span>Last 7 days</span><b>${fmtDur(apptWeek())}</b></div>
   <button type="button" class="btn sm" data-st="timer">${ICO.clock} ${SESS?'Open the running session':'Plan a study session'}</button></section>
  <section class="xs-sec"><h4>Sound</h4><div class="xs-row"><span>Voice</span>${seg([['f','Female'],['m','Male']],vb?vb.dataset.voice:'f','data-st-voice')}</div><div class="xs-row"><span>Speed</span>${seg([['0','Normal'],['1','Slow']],sb?sb.dataset.speed:'0','data-st-speed')}</div></section>
- <section class="xs-sec"><h4>Meanings</h4><div class="xs-row"><span>Language</span><div class="xs-seg"><button type="button" data-arset="0" aria-pressed="${!ARON}">English</button><button type="button" data-arset="1" aria-pressed="${ARON}" lang="ar">English + العربية</button></div></div></section>
+ <section class="xs-sec"><h4>Meanings</h4><div class="xs-row wrap"><span>Language</span><div class="xs-seg ml-seg">${mlBtns()}</div></div></section>
  <section class="xs-sec"><h4>Show while studying</h4><div class="xs-row"><span>Pinyin</span>${seg([[1,'Show'],[0,'Hide']],SHOW.py?1:0,'data-st-py')}</div><div class="xs-row"><span>English</span>${seg([[1,'Show'],[0,'Hide']],SHOW.en?1:0,'data-st-en')}</div><p class="tip">Hidden text is blurred — tap it to peek.</p></section>
  <section class="xs-sec"><h4>Writing practice</h4><div class="xs-row wrap"><span>Write each character</span>${seg([[5,'×5'],[10,'×10'],[15,'×15'],[20,'×20'],[30,'×30']],TOTAL,'data-st-reps')}</div><p class="tip">×10 is recommended.</p></section>
  ${who?`<section class="xs-sec"><h4>Account</h4><div class="xs-row"><span>${who.innerHTML.replace(/ · <button[\s\S]*$/,'')}</span><button type="button" class="btn sm alt" data-st="logout">Log out</button></div><p class="tip">Your progress is saved to your account and works on any phone after logging in.</p></section>`:''}
@@ -1354,26 +1361,25 @@ const _rpc=renderPlanClosed;renderPlanClosed=function(){_rpc();if(!LAOSHI)return
 
 /* ================= Speaking · presentation: the teacher's 10 topics with preparation help ================= */
 function presHelp(B,pb){const G=B.PRESG||{},op=prog['#presOpen'];
- const AR_=B.PRESAR||{},A=e=>{const a=ARON&&AR_[e];return a?`<small class="pr-ar" dir="rtl" lang="ar">${esc(a)}</small>`:''};const say=(t,l)=>`<button type="button" class="ib" data-psay="${esc(t)}" aria-label="Listen${l?' to '+esc(l):''}">▶</button>`;
+ const A=mlSmall;const say=(t,l)=>`<button type="button" class="ib" data-psay="${esc(t)}" aria-label="Listen${l?' to '+esc(l):''}">▶</button>`;
  const gen=G.structure?`<details class="panel pr-gen"><summary><b>How to prepare</b> <small>structure · linking words · steps · on the exam day</small></summary>
   <h4>Structure of your talk (1–2 minutes)</h4><div class="pr-st">${G.structure.map(x=>`<div><b>${esc(x[0])}</b><span class="zh">${esc(x[1])}</span>${x[2]?`<span class="sp">${esc(x[2])}</span>`:''}<small>${esc(x[3])}</small>${A(x[0])}${A(x[3])}</div>`).join('')}</div>
   <h4>Linking words</h4><div class="pr-w">${G.links.map(w=>`<span class="pr-chip"><b class="zh">${esc(w[0])}</b> ${esc(w[1])} · ${esc(w[2])}${A(w[2])}</span>`).join('')}</div>
   <h4>6 steps to prepare</h4><ol class="pr-ol">${G.steps.map(x=>`<li>${esc(x)}${A(x)}</li>`).join('')}</ol>
   <h4>On the exam day</h4><ul class="pr-ol">${G.day.map(x=>`<li>${esc(x)}${A(x)}</li>`).join('')}</ul></details>`:'';
- return pcPlan()+meCard()+gen+`<h3 class="pr-h">The 10 topics <small>— the presentation is in Chinese. Open a topic to prepare, then press 🎙 Practise.</small></h3><div class="pr-trans" role="group" aria-label="Translation"><span>Translation</span><button type="button" data-prar="0" aria-pressed="${!ARON}">English</button><button type="button" data-prar="1" aria-pressed="${!!ARON}">English + العربية</button></div><div class="pr-list">${B.PRES.map((t,i)=>{const X=t[5]||{};return `<details class="panel pr-t" data-pi="${i}"${op===i?' open':''}><summary><span class="tn">${i+1}</span><span class="pr-ti"><b class="zh">${esc(t[0])}${prog['#myTopic']===i?' <span class="pr-pin">📌 my topic</span>':''}</b><small>${esc(t[2])}${X.ls?' · '+esc(X.ls):''}</small>${A(t[2])}</span><span class="pr-stars" aria-label="${pcStars(i).n} of 5 steps done">${pcStars(i).html}</span></summary>
+ return pcPlan()+meCard()+gen+`<h3 class="pr-h">The 10 topics <small>— the presentation is in Chinese. Open a topic to prepare, then press 🎙 Practise.</small></h3><div class="pr-trans" role="group" aria-label="Translation"><span>Translation</span>${mlBtns()}</div><div class="pr-list">${B.PRES.map((t,i)=>{const X=t[5]||{};return `<details class="panel pr-t" data-pi="${i}"${op===i?' open':''}><summary><span class="tn">${i+1}</span><span class="pr-ti"><b class="zh">${esc(t[0])}${prog['#myTopic']===i?' <span class="pr-pin">📌 my topic</span>':''}</b><small>${esc(t[2])}${X.ls?' · '+esc(X.ls):''}</small>${A(t[2])}</span><span class="pr-stars" aria-label="${pcStars(i).n} of 5 steps done">${pcStars(i).html}</span></summary>
   <div class="pr-start"><button class="btn" data-coach="${i}">${pcStars(i).n?'▶ Continue':'▶ Start'} the 5-step coach</button><button type="button" class="linkbtn" data-pin="${i}">${prog['#myTopic']===i?'Unpin':'📌 This is my topic'}</button></div>
   <h4>What to say — the 5 points</h4><ol class="pr-ol pr-pts">${(X.ol||t[3].map(x=>[x,'',''])).map(o=>`<li><span class="zh">${esc(o[0])}</span> ${say(o[0])}${o[1]?`<span class="sp">${esc(o[1])}</span>`:''}${o[2]?`<small>${esc(o[2])}</small>`:''}${A(o[2])}</li>`).join('')}</ol>
   ${X.w?`<h4>Key words</h4><div class="pr-w">${X.w.map(w=>`<button type="button" class="pr-chip" data-psay="${esc(w[0])}"><b class="zh">${esc(w[0])}</b> ${esc(w[1])} · ${esc(w[2])}${A(w[2])}</button>`).join('')}</div>`:''}
   ${X.f?`<h4>Sentence patterns — fill in your own information</h4><div class="pr-f">${X.f.map(f=>`<div><span class="zh">${esc(f[0])}</span><span class="sp">${esc(f[1])}</span><small>${esc(f[2])}</small>${A(f[2])}</div>`).join('')}</div>`:''}
   <h4>Model talk <button type="button" class="btn sm alt" data-pall="${i}">▶ Listen to all</button></h4><div class="pr-m">${t[4].map(x=>`<div class="pr-l"><div><span class="zh">${esc(x[0])}</span><span class="sp">${esc(x[1])}</span><small>${esc(x[2])}</small>${A(x[2])}</div>${say(x[0])}</div>`).join('')}</div>
   ${X.tip?`<p class="tip pr-tip">💡 ${esc(X.tip)}${A(X.tip)}</p>`:''}
-  <p class="tip">Make it yours: change the names, numbers, places and food to your real life. Keep the same sentence patterns.${ARON?'<small class="pr-ar" dir="rtl" lang="ar">اجعله خاصًّا بك: غيّر الأسماء والأرقام والأماكن والطعام حسب حياتك الحقيقية، واحتفظ بنفس أنماط الجمل.</small>':''}</p>
+  <p class="tip">${MAKEIT}${mlSmall(MAKEIT)}</p>
   <div class="row"><button class="btn" data-coach="${i}">${pcStars(i).n?'Continue':'Start'} the 5-step coach</button><button class="btn alt" data-tp="${i}">🎙 Exam practice (scored)</button></div></details>`}).join('')}</div>`}
 function presBind(){const m=$('main');
  m.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>meOpen(null));
  m.querySelectorAll('[data-coach]').forEach(b=>b.onclick=e=>{e.preventDefault();const i=+b.dataset.coach;PC={i,s:pcNext(i),k:0};renderCoach();window.scrollTo(0,0)});
  m.querySelectorAll('[data-pin]').forEach(b=>b.onclick=e=>{e.preventDefault();const i=+b.dataset.pin;prog['#myTopic']=prog['#myTopic']===i?null:i;save();const y=window.scrollY;renderMockS();window.scrollTo(0,y)});
- m.querySelectorAll('[data-prar]').forEach(b=>b.onclick=()=>setAr(b.dataset.prar=='1'));
  m.querySelectorAll('[data-psay]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();++tok;auPlay('s',b.dataset.psay,VOICE)});
  m.querySelectorAll('[data-pall]').forEach(b=>b.onclick=e=>{e.preventDefault();const t=SB.PRES[+b.dataset.pall];(async()=>{const tt=++tok;for(const x of t[4]){if(tt!==tok)return;await auPlay('s',x[0],VOICE);await wait(250)}})()});
  m.querySelectorAll('.pr-t').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){prog['#presOpen']=+d.dataset.pi;save();m.querySelectorAll('.pr-t').forEach(o=>{if(o!==d)o.open=false})}}))}
@@ -1435,7 +1441,7 @@ async function talkPlay(t,tt){tt=tt??tok;if(hasRec('s',t))return auPlay('s',t,ta
  if(!K.some(k=>hasRec('s',k)))return sayEnd(t);let V=talkVoice();if(K.some(k=>hasRec('s',k)&&!((IDX.s||{})[V]||{})[k]))V='f';  // one voice for the whole sentence
  for(let n=0;n<P.length;n++){if(tt!==tok)return;await(hasRec('s',K[n])?auPlay('s',K[n],V):sayEnd(P[n]))}}
 const meCount=()=>{const v=k=>ME[k]!=null&&ME[k]!=='',L=[v('nm')||v('zh'),v('g'),v('a'),v('bm')&&v('bd'),v('c'),v('ct'),v('t'),(ME.lg||[]).length>0,v('mj'),v('h1'),v('h2'),sibSet()||v('fam'),v('fn')||ME.fo,v('fj')||ME.fo,v('mn')||ME.mo,v('mk')||ME.mo,v('fd'),v('dr'),v('ds')];return [L.filter(Boolean).length,L.length]};
-const meAr=e=>{const a=ARON&&(SB.PRESAR||{})[e];return a?`<small class="pr-ar" dir="rtl" lang="ar">${esc(a)}</small>`:''};
+const meAr=mlSmall;
 function meCard(small){if(!MD())return'';const [n,t]=meCount(),nm=n?meVal(0,'n'):null;
  return `<section class="panel me-card${small?' sm':''}"><span class="me-ic" aria-hidden="true">👤</span><div><b>My information <span class="zh">我的信息</span></b><small>${n?`${nm?esc(nm[0])+' · ':''}${n} of ${t} filled in. Your talks use it.`:'Fill in your name, age, country, family… once. The app puts them in your talks.'}</small>${n?'':meAr('Fill in your name, age, country, family… once. The app puts them in your talks.')}</div><button type="button" class="btn${n?' alt':''}" data-me="1">${n?'✎ Edit':'Fill in (2 min)'}</button></section>`}
 /* a field of the form that also exists as a choice in step 2: the newest answer wins */
@@ -1518,7 +1524,7 @@ function pcPlan(){const n=daysTo(SOPT_INFO.pre.d);if(n==null||n<0)return'';
  return `<section class="panel pc-plan"><div class="pc-plan-h"><span class="pc-big">${n}</span><div><b>${n==1?'day':'days'} to your presentation</b><small>10 minutes a day is enough if you follow the 5 steps.</small></div></div>
  <ol class="pc-days">${rows.map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ol>
  ${my!=null&&SB.PRES[my]?`<button class="btn" data-coach="${my}">▶ Continue my topic: <span class="zh">${esc(SB.PRES[my][0])}</span> ${pcStars(my).html}</button>`:'<p class="tip">Open a topic below and tap <b>📌 This is my topic</b>, so the app remembers it.</p>'}</section>`}
-function renderCoach(){const i=PC.i,T=SB.PRES[i],X=T[5]||{},st=PC.s,A=e=>{const a=ARON&&(SB.PRESAR||{})[e];return a?`<small class="pr-ar" dir="rtl" lang="ar">${esc(a)}</small>`:''};
+function renderCoach(){const i=PC.i,T=SB.PRES[i],X=T[5]||{},st=PC.s,A=mlSmall;
  let body='';
  if(st==1){const L=T[4],k=Math.min(PC.k,L.length-1),x=L[k],best=pcData(i).ln[k];
   body=`<div class="pc-dots">${L.map((_,j)=>`<button type="button" class="${j==k?'cur':''} ${pcData(i).ln[j]!=null?'done':''}" data-ck="${j}" aria-label="Sentence ${j+1}"></button>`).join('')}</div>
@@ -1698,7 +1704,7 @@ async function renderMe(){const t0=tok;
  <section class="panel" id="me-mail" hidden></section>
 
  <section class="panel"><h3>Appearance</h3><div class="me-theme" role="group" aria-label="Theme">${[['auto','Auto','Follows your phone'],['light','Light','Always light'],['dark','Dark','Easier at night']].map(([v,l,d])=>`<button type="button" data-theme-set="${v}" aria-pressed="${th==v}"><span class="me-sw ${v}"></span><b>${l}</b><small>${d}</small></button>`).join('')}</div>
-  <p class="tip">Sound, Arabic meanings, pinyin and writing repetitions are in <button type="button" class="linkbtn" data-me="settings">Settings</button>.</p></section>
+  <p class="tip">Sound, Arabic or Mongolian meanings, pinyin and writing repetitions are in <button type="button" class="linkbtn" data-me="settings">Settings</button>.</p></section>
  </section>`;
  const m=$('main');
  m.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{themeSet(b.dataset.themeSet);m.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
