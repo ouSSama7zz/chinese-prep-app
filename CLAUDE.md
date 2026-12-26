@@ -26,7 +26,8 @@ api/*.js              Vercel serverless backend: register, login, track, progres
 lib/db.js             Supabase REST helper, rate limits, token hashing
 supabase/schema.sql   database schema + SQL functions (run in the Supabase SQL Editor)
 vercel.json           headers/caching.   .vercelignore keeps src/ build/ tools/ tests/ out of the deployment
-src/app/base.html     the original app core (HTML + CSS + JS): Listening subject, write practice, quizzes, lesson check, mocks
+src/app/base.html     the original app core (HTML + CSS + JS): Listening subject, write practice, quizzes, mocks
+src/app/learn.js      Learn (listen, hanzi, pinyin, meaning), the lesson check, and the separate optional Writing section (inserted after subj.js by patch.py)
 src/app/subj.js       everything added later: subject hub (Speaking/Reading/Comprehensive), plan + time tracking, calendar,
                       notebook, tracker, memorize, feedback, hide-pinyin switch, phone tab bar, Next-part button,
                       lesson-check resume …  (inserted into base.html by build/patch.py)
@@ -105,9 +106,10 @@ Needs the latest schema.sql and BREVO_API_KEY, MAIL_FROM, CRON_SECRET. Students 
 
 ## App state (localStorage)
 
+- **Revision style (owner's decision, 27 Dec 2026): a word is learned by recognition — hear it, read the hanzi, know the pinyin and the meaning. Never put handwriting in a plan step, lesson check or quiz.** Handwriting lives only in the Writing section. `prog[h].q` = skills right so far (1 listening, 2 meaning, 4 pinyin; 7 = learned), `prog[h].v` = memorized, `vm` = already migrated / changed by hand. A wrong answer in a check calls `lnForget` (the word goes back to Learn). Writing test scores: `#wt<S><l>`. Plan steps keep the old id `lib:<l>` but open `learn:<l>`.
 - `write15-v1` = `prog` (per-word writing progress `{r,m,x,v(memorized time)}`, plan ticks `#plan2` (Listening) / `#ptS|R|C|H1..4` = {step id: day ticked}, lesson checks `#lc<l>` / `#lc<S><l>`, mocks…)
 - Keys starting `w15-` or `write15-` sync to the student's account via /api/progress (except w15-tok, w15-name, w15-pend, w15-savedAt).
-  e.g. `w15-time` (study seconds per part), `w15-tday`, `w15-stats`, `w15-pstep` (current plan step), `w15-lcrun` (lesson check in progress), `w15-sopt` (old speaking option — no longer used: everyone takes BOTH speaking exams; SOPT now follows the date: 'int' until 21 Dec, then 'pre'; the Speaking mock page has two tabs, SVIEW).
+  e.g. `w15-time` (study seconds per part), `w15-tday`, `w15-stats`, `w15-pstep` (current plan step), `w15-lcrun2` (lesson check in progress), `w15-lcrun` (writing test in progress), `w15-sopt` (old speaking option — no longer used: everyone takes BOTH speaking exams; SOPT now follows the date: 'int' until 21 Dec, then 'pre'; the Speaking mock page has two tabs, SVIEW).
 - `cfb-queue` (offline feedback) is not synced.
 
 ## Backend (Vercel + Supabase)

@@ -42,12 +42,12 @@ function subjBar(){SUBJ_INFO.S.d=sDate();
 async function setSubj(k){
  if(k==SUBJ&&DATA[k])return;tok++;try{AU.el.pause()}catch(x){}
  SUBJ=k;try{localStorage.setItem('w15-subj',k)}catch(e){}
- qz=null;mk=null;SM=null;RM=null;queue=null;cur=null;lesson=HS(k)?1:0;if(view=='speak'&&k!='S')view='plan';
+ qz=null;mk=null;SM=null;RM=null;queue=null;cur=null;LQ=null;lesson=HS(k)&&view!='learn'&&view!='write'?1:0;if(view=='speak'&&k!='S')view='plan';
  if(!DATA[k]){$('main').innerHTML='<p>Loading…</p>';try{const j=v=>fetch(v).then(r=>{if(!r.ok)throw 0;return r.json()});
   const [D,st]=await Promise.all([j(SUBJ_INFO[k].f),HS(k)?j('hsk/strokes_'+k+'.json').catch(()=>({})):Promise.resolve(null)]);
   if(st&&S)Object.assign(S,st);if(D.PYM)Object.assign(PYM,D.PYM);DATA[k]=D}catch(e){$('main').innerHTML='<div class="panel"><b>This subject could not load.</b> Check your connection and reload.</div>';return}}
  const D=DATA[k];if(D){arData(D);LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;SB=D.BANK||null;if(k=='L')MOCK=D.MOCK;W=LIB.filter(w=>w.c!='pic'&&w.c!='ex').map(w=>({l:w.l,h:w.h,p:w.p,e:w.e}));meter()}
- subjBar();setView(view);render();
+ subjBar();setView(view);WMODE='hub';render();
 }
 $('subj').addEventListener('click',e=>{const x=e.target.closest('[data-ex]');if(x){const h=HS(SUBJ);let to=h?'C':'H1';try{to=sessionStorage.getItem(h?'cpa-ex':'cpa-hs')||to;sessionStorage.setItem(h?'cpa-hs':'cpa-ex',SUBJ)}catch(y){}setView('plan');setSubj(to);return}const b=e.target.closest('[data-s]');if(b)setSubj(b.dataset.s)});
 
@@ -222,13 +222,13 @@ function endSM(){
  <div class="pbars">${byPart.map(b=>`<div class="pb"><span title="${SPARTS[b.p].e}">Part ${b.p}</span><i class="bar2"><i style="width:${b.s/b.n*100}%;background:var(${b.s/b.n>=.8?'--ok':b.s/b.n>=.6?'--gold':'--bad'})"></i></i><b>${b.s}/${b.n}</b><button class="btn sm alt" data-pp="${b.p}">Practise</button></div>`).join('')}</div>
  ${weak.length?`<div class="panel warn"><b>Revise first:</b> ${weak.map(b=>`Part ${b.p} (${SPARTS[b.p].e}, ${Math.round(b.s/b.n*100)}%)`).join(' → ')}</div>`:''}
  <h3>Your answers</h3>${R.map((r,i)=>`<div class="rv"><div><span class="tag2">P${r.it.part}</span> <span class="zh">${esc(r.it.part==6||r.it.part==9?r.it.topic[0]:r.it.part==8?r.it.qshow[0]:r.it.model[0])}</span> <b class="${r.s==r.mx?'okt':r.s?'mid':'badt'}">${r.s}/${r.mx}</b>${r.got!=null?`<div class="tip">Heard: <span class="zh">${esc(r.got||'—')}</span></div>`:''}</div><button class="btn sm alt" data-ri="${i}">▶ Model</button></div>`).join('')}
- <div class="row" style="margin-top:14px">${missW.length?`<button class="btn" id="wr">Write the missed words ×15 (${missW.length})</button>`:''}<button class="btn alt" id="again">Try again</button><button class="btn alt" id="back">All parts</button><button class="btn alt" id="spk">Practise speaking</button></div></div>`;
+ <div class="row" style="margin-top:14px">${missW.length?`<button class="btn" id="wr">Learn the missed words again (${missW.length})</button>`:''}<button class="btn alt" id="again">Try again</button><button class="btn alt" id="back">All parts</button><button class="btn alt" id="spk">Practise speaking</button></div></div>`;
  addFb('S:mock:'+(SM.part||'full'),SM.part=='int'?'Speaking interview mock':SM.part==9?'Speaking presentation mock':SM.part?'Speaking mock part '+SM.part:'Speaking full mock');
  const its=SM.items,part=SM.part,ex=SM.exam,tp=SM.topic;SM=null;
  $('main').querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>playModel(its[+b.dataset.ri]));
  $('main').querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>startSM(+b.dataset.pp,false));
  $('again').onclick=()=>startSM(part,ex,tp);$('back').onclick=()=>renderMockS();$('spk').onclick=()=>{setView('speak');render()};
- if($('wr'))$('wr').onclick=()=>{queue=missW.filter(h=>W.find(w=>w.h==h));cur=queue[0];setView('write');render()};
+ if($('wr'))$('wr').onclick=()=>learnQueue(missW);
 }
 
 /* ================= READING MOCK (multiple choice bank) ================= */
@@ -339,12 +339,12 @@ function endRM(){const V2=SB.V==2,R=RM.items.map((it,i)=>({it,ok:V2?rOk(it,RM.an
  <div class="pbars">${byPart.map(b=>`<div class="pb"><span title="${esc(P[b.p-1].e)}">Part ${b.p}</span><i class="bar2"><i style="width:${b.s/b.n*100}%;background:var(${b.s/b.n>=.8?'--ok':b.s/b.n>=.6?'--gold':'--bad'})"></i></i><b>${b.s}/${b.n}</b><button class="btn sm alt" data-pp="${b.p}">Practise</button></div>`).join('')}</div>
  ${weak.length?`<div class="panel warn"><b>Revise first:</b> ${weak.map(b=>`Part ${b.p} — ${esc(P[b.p-1].e)} (${Math.round(b.s/b.n*100)}%)`).join(' → ')}</div>`:''}
  <h3>Review your mistakes</h3>${R.filter(r=>!r.ok).map(r=>`<div class="rv"><div><div class="rq sm">${V2?rvQ(r.it):r.it.q}</div><div class="tip">${V2?'You: <span class="zh">'+esc(rChose(r.it,r.ans))+'</span> · answer <b class="zh">'+esc(rRight(r.it))+'</b> — '+esc(r.it.x)+(r.it.t=='qa'?' '+esc(r.it.e):'')+'</div>':(r.ans==null?'Skipped':'You chose '+esc(r.it.o[r.ans]))+` · answer <b class="zh">${esc(r.it.o[r.it.a])}</b>${r.it.x?' — '+esc(r.it.x):''}</div>`}${r.it.au?`<button class="btn sm alt" data-rau="${R.indexOf(r)}">▶ Listen</button>`:''}</div></div>`).join('')||'<p>No mistakes. 很好！</p>'}
- <div class="row" style="margin-top:14px">${missW.length?`<button class="btn" id="wr">Write the missed characters ×15 (${missW.length})</button>`:''}<button class="btn alt" id="again">Try again</button><button class="btn alt" id="back">All parts</button></div></div>`;
+ <div class="row" style="margin-top:14px">${missW.length?`<button class="btn" id="wr">Learn the missed words again (${missW.length})</button>`:''}<button class="btn alt" id="again">Try again</button><button class="btn alt" id="back">All parts</button></div></div>`;
  addFb(SUBJ+':mock:'+rmKey(RM.part),SUBJ_INFO[SUBJ].e+(RM.part?' mock part '+RM.part:' full mock'));
  const part=RM.part,ex=RM.exam;RM=null;
  $('main').querySelectorAll('[data-rau]').forEach(b=>b.onclick=async()=>{const it=R[+b.dataset.rau].it,tt=++tok;for(const a of it.au){if(tt!==tok)return;await auPlay(a[0],a[1],a[2]);await wait(300)}});
  $('main').querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>startRM(+b.dataset.pp,false));$('again').onclick=()=>startRM(part,ex);$('back').onclick=()=>renderMockR();
- if($('wr'))$('wr').onclick=()=>{queue=missW;cur=queue[0];setView('write');render()};
+ if($('wr'))$('wr').onclick=()=>learnQueue(missW);
 }
 
 /* ================= PLAN for Speaking / Reading ================= */
@@ -359,16 +359,16 @@ const REPGO=/^(full|weak|mock|review)(:|$)/;  // REPGO: steps that are done agai
 // p: 1 = most important … 4 = only if there is time
 function planTasks(k){const ls=LS(),T=[],hasD=l=>DATA[k].DLG&&DATA[k].DLG[l],n=l=>W.filter(w=>w.l==l).length,add=(p,go,t,id)=>T.push({id:id||go,go,t,p,s:T.length});
  if(k=='S'){add(1,'mock','Fill in 👤 My information, pick your topic (📌) and build your talk: coach steps 1 and 2','mock#1');add(1,'mock','Memorize your talk: coach step 3','mock#2');add(1,'mock','Say it all, then exam practice: coach steps 4 and 5 (4/6 or more)','mock#3');
-  ls.forEach(l=>{add(2,'lib:'+l,`${LN(l)}: learn the ${n(l)} words, say each one out loud`);add(3,'speak:'+l,`${LN(l)}: repeat the text line by line (Speak)`);add(3,'lc:'+l,`${LN(l)}: lesson check`);if(hasD(l))add(4,'dlg:'+l,`${LN(l)}: dialogues`);add(4,'write:'+l,`${LN(l)}: write every word`)})}
+  ls.forEach(l=>{add(2,'learn:'+l,`${LN(l)}: learn the ${n(l)} words (listen, hanzi, pinyin, meaning) and say each one out loud`,'lib:'+l);add(3,'speak:'+l,`${LN(l)}: repeat the text line by line (Speak)`);add(3,'lc:'+l,`${LN(l)}: lesson check`);if(hasD(l))add(4,'dlg:'+l,`${LN(l)}: dialogues`)})}
  else if(k=='R'){const P=SB.PARTS,pt=i=>add(1,'mockp:'+i,`Mock part ${i}: ${P[i-1].e}`);
   add(1,'full','Full mock (35 questions): see the exam and find your weak parts','full#1');pt(1);pt(2);
-  ls.forEach((l,i)=>{add(2,'lib:'+l,`${LN(l)}: read the ${n(l)} words, then check the pinyin and meaning`);if(i%2==1&&3+(i>>1)<=7)pt(3+(i>>1))});if(ls.length<10)for(let i=3+(ls.length>>1);i<=7;i++)pt(i)}
+  ls.forEach((l,i)=>{add(2,'learn:'+l,`${LN(l)}: learn the ${n(l)} words (listen, hanzi, pinyin, meaning)`,'lib:'+l);if(i%2==1&&3+(i>>1)<=7)pt(3+(i>>1))});if(ls.length<10)for(let i=3+(ls.length>>1);i<=7;i++)pt(i)}
  else{const two=l=>/HSK 2/.test(LN(l));  // short on time: the mock and the newer HSK 2 words come before the basic HSK 1 words
   add(1,'full','Full mock exam: find your weak parts first','full#1');
-  ls.forEach(l=>{add(two(l)?1.2:1.5,'lib:'+l,`${LN(l)}: learn the ${n(l)} words (listen, read the meaning)`);add(2,'lc:'+l,`${LN(l)}: lesson check`);if(hasD(l))add(3,'dlg:'+l,`${LN(l)}: dialogues, listen first`);add(4,'write:'+l,`${LN(l)}: write every word`)})}
+  ls.forEach(l=>{add(two(l)?1.2:1.5,'learn:'+l,`${LN(l)}: learn the ${n(l)} words (listen, hanzi, pinyin, meaning)`,'lib:'+l);add(2,'lc:'+l,`${LN(l)}: lesson check`);if(hasD(l))add(3,'dlg:'+l,`${LN(l)}: dialogues, listen first`)})}
  return T}
 const planLast=k=>k=='S'?[{id:'mock#4',go:'mock',t:'Final rehearsal: hear the model once, then give your talk twice with the timer',p:1,s:900}]:
- [{id:'full#2',go:'full',t:'Final full mock: aim for 85% or more',p:1,s:900},{id:'weak#1',go:'weak',t:'Check Weak areas and repeat your lowest part',p:1,s:901},{id:'review#1',go:'review',t:'Write the words you missed',p:2,s:902}];
+ [{id:'full#2',go:'full',t:'Final full mock: aim for 85% or more',p:1,s:900},{id:'weak#1',go:'weak',t:'Check Weak areas and repeat your lowest part',p:1,s:901},{id:'review#1',go:'review',t:'Learn again the words you missed',p:2,s:902}];
 const planExamDay=k=>k=='S'?[{id:'x#1',go:'mock',t:'Warm-up: say your talk once or twice out loud, slowly'},{id:'x#2',go:'mock',t:'Speaking exam today: presentation. Speak slowly and clearly. 加油！'}]:
  [{id:'x#1',go:'weak',t:'Short warm-up: your weakest part once'},{id:'x#2',go:'mock',t:`${SUBJ_INFO[k].e} exam today. Read every question carefully. 加油！`}];
 const recMin=x=>{const r=estMin(x.go,x.t);return r?Math.max(5,Math.round(r/5)*5):0};
@@ -379,13 +379,13 @@ function planKnown(k,x){const [g,l]=x.go.split(':');
  if(x.id=='full#1')return (prog[mockKey(k)]||[]).some(h=>/^Full/.test(h.m||''));
  if(REPGO.test(x.go))return false;if(leftMin(x)<=0)return true;const L=W.filter(w=>w.l==l);
  if(g=='lc'){const b=(prog[LCK(+l)]||{}).b;return b!=null&&L.length>0&&b/L.length>=.8}
- if(g=='lib')return L.length>0&&L.filter(w=>isMem(w.h)||isDone(w.h)).length/L.length>=.9;return false}
+ if(g=='learn')return L.length>0&&L.filter(w=>isMem(w.h)).length/L.length>=.9;return false}
 function planAdapt(k){const n=daysTo(examDay(k)),short=k=='C'&&n<=2,t0=today0(),D=i=>new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+i),tk=dayKey(),ticks=planTicks(k),all=planTasks(k),last=planLast(k).map(x=>short&&x.id=='full#2'?{...x,p:4}:x);
  const mk=(x,b0)=>({pk:x.id,go:x.go,t:x.t,p:x.p,b0:b0==null?(REPGO.test(x.go)?stepSec(x.go,x.t):0):b0}),out=[];out.all=[...all,...last];
  if(n<0){out.push({d:t0,items:out.all.map(x=>mk(x))});return out}
  const exam={d:D(n),items:planExamDay(k).map(x=>mk(x))};if(n==0){out.push(exam);return out}
  const B=planMin(k),busy=new Set(calEvents().map(v=>+v.d)),now=new Date(),tonight=Math.max(0,23*60-now.getHours()*60-now.getMinutes());
- let sn=prog['#pd'+k];if(sn&&(sn.day!==tk||sn.b!==B||!Array.isArray(sn.ids)))sn=null;const inS=new Set(sn?sn.ids:[]);
+ let sn=prog['#pd'+k];if(sn&&(sn.day!==tk||sn.b!==B||sn.v!==2||!Array.isArray(sn.ids)))sn=null;const inS=new Set(sn?sn.ids:[]);
  const cap=[];for(let i=0;i<n;i++)cap.push(Math.min((busy.has(+D(i))?.5:1)*B,i==0&&!sn?tonight:1e4)*planShare(k,D(i)));if(!sn){cap[0]=Math.max(0,cap[0]-out.all.filter(x=>ticks[x.id]===tk).reduce((s,x)=>s+recMin(x),0));if(cap[0]<10&&n>1)cap[0]=0}
  const open=x=>!ticks[x.id]&&!inS.has(x.id)&&!planKnown(k,x),F=last.filter(x=>open(x)&&x.p<4),fin=[];let fs=0;
  for(const x of F){const m=recMin(x);if(!fin.length||fs+m<=cap[n-1]*1.15){fin.push(x);fs+=m}}
@@ -396,7 +396,7 @@ function planAdapt(k){const n=daysTo(examDay(k)),short=k=='C'&&n<=2,t0=today0(),
  pick.sort((a,b)=>a.s-b.s);const days=cap.map(()=>[]);let i=0,u=0;while(i<n&&!rest[i])i++;
  for(const x of pick){while(i<n&&(!rest[i]||(u>0&&u+x.m>rest[i]*1.1))){i++;u=0}if(i>=n)break;days[i].push(x);u+=x.m;x.in=1}
  if(!sn){const now0=[...days[0],...(n==1?fin:[])];
-  if(cap[0]>0&&now0.length){const base={};now0.forEach(x=>{if(REPGO.test(x.go))base[x.id]=stepSec(x.go,x.t)});sn=prog['#pd'+k]={day:tk,b:B,ids:now0.map(x=>x.id),base};save()}}
+  if(cap[0]>0&&now0.length){const base={};now0.forEach(x=>{if(REPGO.test(x.go))base[x.id]=stepSec(x.go,x.t)});sn=prog['#pd'+k]={v:2,day:tk,b:B,ids:now0.map(x=>x.id),base};save()}}
  const by=Object.fromEntries(out.all.map(x=>[x.id,x])),ids=sn?sn.ids.filter(id=>by[id]):[],also=Object.keys(ticks).filter(id=>ticks[id]===tk&&by[id]&&!ids.includes(id));
  const today=[...ids,...also].map(id=>mk(by[id],REPGO.test(by[id].go)?(sn&&sn.base&&sn.base[id]!=null?sn.base[id]:0):0));if(today.length)out.push({d:t0,items:today});
  for(let j=1;j<n;j++){const it=[...days[j],...(j==n-1?fin.filter(x=>!inS.has(x.id)):[])];if(it.length)out.push({d:D(j),items:it.map(x=>mk(x))})}
@@ -417,17 +417,17 @@ function planCard(P,PS){const t=P.find(d=>+d.d==+today0()),i=P.indexOf(t),D=i>=0
  <div class="hpace" role="group" aria-label="Study time a day"><span>My study time a day (all exams together)</span>${PLAN_MIN.map(m=>`<button type="button" data-pb="${m}" aria-pressed="${P.B==m}">${m/60} h</button>`).join('')}</div>
  ${more?'<p><button type="button" class="btn sm" data-more="1">Today is done. Give me the next steps</button></p>':''}</section>`}
 function planBind(P){const m=$('main');m.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>{prog['#pbAll']=+b.dataset.pb;delete prog['#pd'+SUBJ];save();renderPlanX()});
- const x=m.querySelector('[data-more]');if(x)x.onclick=()=>{const nx=P.find(d=>+d.d>+today0()&&+d.d<+examDay(SUBJ)),sn=prog['#pd'+SUBJ]||{day:dayKey(),b:planMin(SUBJ),ids:[],base:{}};if(!nx)return;nx.items.slice(0,2).forEach(i=>{sn.ids.push(i.pk);if(REPGO.test(i.go))(sn.base=sn.base||{})[i.pk]=stepSec(i.go,i.t)});prog['#pd'+SUBJ]=sn;save();renderPlanX()}}
+ const x=m.querySelector('[data-more]');if(x)x.onclick=()=>{const nx=P.find(d=>+d.d>+today0()&&+d.d<+examDay(SUBJ)),sn=prog['#pd'+SUBJ]||{v:2,day:dayKey(),b:planMin(SUBJ),ids:[],base:{}};if(!nx)return;nx.items.slice(0,2).forEach(i=>{sn.ids.push(i.pk);if(REPGO.test(i.go))(sn.base=sn.base||{})[i.pk]=stepSec(i.go,i.t)});prog['#pd'+SUBJ]=sn;save();renderPlanX()}}
 const planX=()=>HS(SUBJ)?planH():planAdapt(SUBJ);
 function renderPlanX(){
  const I=SUBJ_INFO[SUBJ],P=planX(),pk=planKeyOf(SUBJ),pd=prog[pk]||{},hist=prog[MKEY()]||[],days=daysTo(I.d),hk=HS(SUBJ),ad=!hk;
- const lessons=LS().map(l=>{const Q=W.filter(w=>w.l==l);return{l,n:Q.length,d:Q.filter(w=>isDone(w.h)).length,b:(prog[LCK(l)]||{}).b}});
+ const lessons=LS().map(l=>{const Q=W.filter(w=>w.l==l);return{l,n:Q.length,d:Q.filter(w=>isMem(w.h)).length,b:(prog[LCK(l)]||{}).b}});
  const t0=+today0(),PS=planStats(P.map(day=>({d:day.d,items:day.items})));if(ad)planScore(SUBJ,P,PS);
  $('main').innerHTML=(hk?hHero(P,hist):'')+(hk?'':`<section class="hero"><div><p class="eyebrow">${I.e} exam · ${esc(I.lt)}</p><h2>${days==1?'Exam tomorrow — 明天考试':days>0?days+' days to the exam':days==0?'Exam today — 加油！':'Exam finished'}</h2><p>${days==0?'':'This plan starts today and is made for you. Days you missed are not shown: the work that is still open is spread over the days you have left, most important first.'} ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>${days==0?'':estNote()}</div></section>`)+`
  ${ad?(days>0?planCard(P,PS):''):progCard(PS)}
  <div class="days">${P.map((day,i)=>{const isT=+day.d==t0,past=+day.d<t0;return `<section class="day${isT?' today':''}${past?' past':''}"><h3>${day.d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}${isT?' <span class="tag">Today</span>':''}${dayHead(PS,i)}</h3>${catchUp(PS,i)}${day.items.map((x,j)=>`<label class="step"><input type="checkbox" data-pk="${esc(x.pk)}" ${pd[x.pk]?'checked':''}><span>${esc(x.t)}${stepTime(PS,i,j)}</span><button class="btn sm alt" data-go="${x.go}">Open</button></label>`).join('')}</section>`}).join('')}</div>
  ${P.extra&&P.extra.length?`<details class="panel pextra"><summary><b>If you have more time</b> <small>${P.extra.length} steps that are not in the plan</small></summary>${P.extra.map(x=>`<label class="step"><input type="checkbox" data-pk="${esc(x.pk)}"><span>${esc(x.t)}<small class="est">⏱ about ${fmtMin(recMin(x))}</small></span><button class="btn sm alt" data-go="${x.go}">Open</button></label>`).join('')}</details>`:''}
- <section class="panel" style="margin-top:18px"><h3 style="margin-top:0">Your ${hk?'units':'lessons'}</h3><div class="lgrid">${lessons.map(x=>`<button class="lcard" data-go="lib:${x.l}"><b>${SUBJ=='C'||hk?LN(x.l):'Lesson '+x.l}</b><span class="zh">${esc(TITLES[x.l][0])}</span><i class="bar2"><i style="width:${x.n?x.d/x.n*100:0}%"></i></i><small>${x.d}/${x.n} written · check ${x.b!=null?x.b+'/'+x.n:'not taken'}</small></button>`).join('')}</div></section>`;
+ <section class="panel" style="margin-top:18px"><h3 style="margin-top:0">Your ${hk?'units':'lessons'}</h3><div class="lgrid">${lessons.map(x=>`<button class="lcard" data-go="learn:${x.l}"><b>${SUBJ=='C'||hk?LN(x.l):'Lesson '+x.l}</b><span class="zh">${esc(TITLES[x.l][0])}</span><i class="bar2"><i style="width:${x.n?x.d/x.n*100:0}%"></i></i><small>${x.d}/${x.n} memorized · check ${x.b!=null?x.b+'/'+x.n:'not taken'}</small></button>`).join('')}</div></section>`;
  $('main').querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{const y=scrollY;planTick(SUBJ,c.dataset.pk,c.checked);renderPlanX();window.scrollTo(0,y)});
  if(ad)planBind(P);
  $('main').querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{e.preventDefault();goX(b.dataset.go)});
@@ -435,6 +435,7 @@ function renderPlanX(){
 }
 function goX(a){const [k,x]=a.split(':');
  if(k=='speak'){setView('speak');lesson=+x||0;render();return}
+ if(k=='learn'){go(a);return}
  if(k=='dlg'){setView('dlg');lesson=+x||0;render();return}
  if(k=='lc'){startLC(+x);return}
  if(k=='weak'){setView('weak');render();return}
@@ -447,18 +448,18 @@ function renderWeak(){
  const rows=[];
  for(const [k,I] of Object.entries(SUBJ_INFO)){if(!DATA[k]||HS(k)!=HS(SUBJ))continue;const D=DATA[k],TT=D.TITLES,WW=D.LIB.filter(w=>w.c!='pic'&&w.c!='ex');
   for(const l of Object.keys(TT)){const n=WW.filter((w,i,a)=>w.l==l&&a.findIndex(x=>x.l==l&&x.e==w.e)==i).length,key=(k=='L'?'#lc':'#lc'+k)+l,b=prog[key];
-   const wr=WW.filter(w=>w.l==l),done=wr.filter(w=>isDone(w.h)).length;
+   const wr=WW.filter(w=>w.l==l),done=wr.filter(w=>isMem(w.h)).length;
    rows.push({k,what:`${lnOf(k,l)} lesson check`,v:b?b.last/n:null,sub:b?`last ${b.last}/${n}, best ${b.b}/${n}`:'not taken yet',go:k+'|lc:'+l});
-   const st=wr.filter(w=>prog[w.h]&&prog[w.h].r).length;rows.push({k,what:`${lnOf(k,l)} writing ×15`,v:st?done/wr.length:null,sub:`${done}/${wr.length} words written ×15`,go:k+'|write:'+l})}
+   if(done)rows.push({k,what:`${lnOf(k,l)} words`,v:done/wr.length,sub:`${done}/${wr.length} words memorized`,go:k+'|learn:'+l})}
   const H=(prog[mockKey(k)]||[]).filter(h=>h.pt).slice(-3),acc={};
   H.forEach(h=>h.pt.forEach(p=>{acc[p.p]=acc[p.p]||{s:0,n:0};acc[p.p].s+=p.s;acc[p.p].n+=p.n}));
   for(const [p,a] of Object.entries(acc))rows.push({k,what:`Mock part ${p}`,v:a.s/a.n,sub:`${a.s}/${a.n} in your last mocks`,go:k+'|part:'+p})}
  const tried=rows.filter(r=>r.v!=null).sort((a,b)=>a.v-b.v),untested=rows.filter(r=>r.v==null);
  const miss=(prog['#miss']||[]).slice(-30).reverse();
- $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">Weak areas · all subjects</p><h2>Revise these first</h2><p>Ranked from your lowest scores in lesson checks, writing and mock-exam parts. Open a subject once to include it here.</p></div></section>
+ $('main').innerHTML=`<section class="hero"><div><p class="eyebrow">Weak areas · all subjects</p><h2>Revise these first</h2><p>Ranked from your lowest scores in lesson checks, words and mock-exam parts. Open a subject once to include it here.</p></div></section>
  <section class="panel"><h3>Lowest scores</h3>${tried.slice(0,12).map(r=>`<div class="wkr"><div><span class="tag2">${SUBJ_INFO[r.k].e}</span> <b>${esc(r.what)}</b><div class="tip">${esc(r.sub)}</div></div><i class="bar2"><i style="width:${r.v*100}%;background:var(${r.v>=.8?'--ok':r.v>=.6?'--gold':'--bad'})"></i></i><b>${Math.round(r.v*100)}%</b><button class="btn sm alt" data-wk="${r.go}">Revise</button></div>`).join('')||'<p class="tip">No scores yet — take a lesson check or a mock.</p>'}</section>
  ${untested.length?`<section class="panel"><h3>Not tested yet</h3><div class="row">${untested.slice(0,24).map(r=>`<button class="btn sm alt" data-wk="${r.go}">${SUBJ_INFO[r.k].e}: ${esc(r.what)}</button>`).join('')}</div></section>`:''}
- ${miss.length?`<section class="panel"><h3>Words you missed recently</h3><div class="row zh">${miss.map(h=>`<span class="tag2 zh">${esc(h)}</span>`).join(' ')}</div><button class="btn" id="rvw" style="margin-top:10px">Write them ×15</button></section>`:''}`;
+ ${miss.length?`<section class="panel"><h3>Words you missed recently</h3><div class="row zh">${miss.map(h=>`<span class="tag2 zh">${esc(h)}</span>`).join(' ')}</div><button class="btn" id="rvw" style="margin-top:10px">Learn them again</button></section>`:''}`;
  $('main').querySelectorAll('[data-wk]').forEach(b=>b.onclick=async()=>{const [k,a]=b.dataset.wk.split('|');await setSubj(k);const [x,y]=a.split(':');
   if(x=='part'){setView('mock');if(k=='L')go('part:'+y);else if(k=='S')startSM(+y,false);else startRM(+y,false)}else goX(a)});
  if($('rvw'))$('rvw').onclick=()=>go('review');
@@ -552,7 +553,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-reps]');if
 document.addEventListener('change',e=>{if(e.target&&e.target.id=='repsn')setReps(e.target.value)});
 // every "×15" label in the app follows the chosen number
 function fixX(root){if(TOTAL==15)return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];while(n=tw.nextNode())if(n.nodeValue.indexOf('×15')>=0&&!(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.reps')))L.push(n);L.forEach(x=>x.nodeValue=x.nodeValue.replace(/×15(?!\d)/g,'×'+TOTAL))}
-function repsLabels(){const b=document.querySelector('nav [data-v=write]');if(b)b.textContent='Write ×'+TOTAL;fixX(document.body)}
+function repsLabels(){fixX(document.body)}
 try{new MutationObserver(ms=>{if(TOTAL==15)return;for(const m of ms)for(const x of m.addedNodes)if(x.nodeType==1)fixX(x);else if(x.nodeType==3&&x.nodeValue.indexOf('×15')>=0)x.nodeValue=x.nodeValue.replace(/×15(?!\d)/g,'×'+TOTAL)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 setTimeout(repsLabels,0);
 
@@ -567,8 +568,9 @@ function estMin(go,t){const [k,x]=String(go).split(':'),l=parseInt(x,10)||0,n=l?
  switch(k){
   case 'lib':return Math.max(10,Math.round(n*(SUBJ=='R'?.6:1.2)))+(/write/i.test(t)?wr:0);
   case 'write':return wr?Math.max(5,wr):0; // 0 = every word already known
+  case 'learn':return Math.max(5,Math.round((l?lnWords(l).length:0)*(SUBJ=='S'?1.1:.9))); // see the word + 3 short questions
   case 'dlg':return /check/i.test(t)?25:15;
-  case 'lc':return Math.max(8,Math.round(n*0.35));
+  case 'lc':return Math.max(5,Math.round(n*0.35));
   case 'speak':return 20;
   case 'part':case 'mockp':return SUBJ=='R'?10:15;
   case 'full':case 'full2':return SUBJ=='L'?40:SUBJ=='S'?(SOPT=='pre'?25:20):SUBJ=='R'?30:60;
@@ -579,7 +581,7 @@ function estMin(go,t){const [k,x]=String(go).split(':'),l=parseInt(x,10)||0,n=l?
 function fmtMin(m){m=Math.max(5,Math.round(m/5)*5);const h=Math.floor(m/60),r=m%60;return h?h+' h'+(r?' '+r+' min':''):m+' min'}
 const estTag=(go,t)=>`<small class="est">⏱ about ${fmtMin(estMin(go,t))}</small>`;
 const dayTag=a=>`<span class="daytot">⏱ about ${fmtMin(a.reduce((s,x)=>s+x,0))}</span>`;
-const estNote=()=>`<p class="estnote">⏱ Each step shows the recommended time to finish it, and each day shows its total. Writing times are for ×${TOTAL} per character${TOTAL==10?' (recommended)':''}.</p>`;
+const estNote=()=>`<p class="estnote">⏱ Each step shows the recommended time to finish it, and each day shows its total. You don’t need to write the characters by hand: that is in the optional <b>Writing</b> section.</p>`;
 
 /* ---------- rate this part: stars + problem tags + comment (sent to the team's dashboard) ---------- */
 const FB_TAGS=[['audio','Audio / pronunciation'],['content','Wrong pinyin or meaning'],['confusing','Confusing'],['bug','Something broke'],['hard','Too hard'],['easy','Too easy']];
@@ -612,14 +614,14 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- notebook: one note per part, pinyin → Hanzi, save as .txt ---------- */
-const NB_VIEW={plan:'Plan',lib:'Library',write:'Writing',quiz:'Quizzes',speak:'Speak',dlg:'Dialogues',mock:'Mock exam',weak:'Weak areas',cal:'Calendar'};
+const NB_VIEW={plan:'Plan',learn:'Learn',lib:'Library',write:'Writing',quiz:'Quizzes',speak:'Speak',dlg:'Dialogues',mock:'Mock exam',weak:'Weak areas',cal:'Calendar'};
 const NB_TM={'ā':'a1','á':'a2','ǎ':'a3','à':'a4','ē':'e1','é':'e2','ě':'e3','è':'e4','ī':'i1','í':'i2','ǐ':'i3','ì':'i4','ō':'o1','ó':'o2','ǒ':'o3','ò':'o4','ū':'u1','ú':'u2','ǔ':'u3','ù':'u4','ǖ':'v1','ǘ':'v2','ǚ':'v3','ǜ':'v4','ü':'v0'};
 const NB_TOK=/[A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüÜ'1-5]+$/, NB_HAS_TONE=/[1-5āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
 let NBD=null,NBSYL=null,nbLoading=null,nbCtx='',nbLabel='',nbAuto=true,NBAPP=null,NBAPPn=-1,nbTimer=null;
 try{nbAuto=localStorage.getItem('w15-nbauto')!=='0'}catch(e){}
 function nbAll(){try{return JSON.parse(localStorage.getItem('w15-notes'))||{}}catch(e){return{}}}
 function nbPut(ctx,label,text){const a=nbAll();if(text.trim())a[ctx]={l:label,t:text,u:Date.now()};else delete a[ctx];try{localStorage.setItem('w15-notes',JSON.stringify(a))}catch(e){}}
-function nbHere(){const lv=['lib','write','quiz','dlg','speak'].includes(view)&&lesson;
+function nbHere(){const lv=['learn','lib','write','quiz','dlg','speak'].includes(view)&&lesson;
  return{c:SUBJ+':'+view+(lv?':'+lesson:''),l:SUBJ_INFO[SUBJ].e+' · '+(NB_VIEW[view]||view)+(lv?' · '+(SUBJ=='C'?LN(lesson):'Lesson '+lesson):'')}}
 function nbLoad(){if(NBD)return Promise.resolve(true);if(nbLoading)return nbLoading;
  nbLoading=fetch('nbdict.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{NBSYL=new Set(d._syl.split(' '));delete d._syl;NBD=d;return true}).catch(()=>{nbLoading=null;return false});return nbLoading}
@@ -736,11 +738,12 @@ try{TIME=JSON.parse(localStorage.getItem('w15-time'))||{};TDAY=JSON.parse(localS
 ['pointerdown','keydown','touchstart','scroll','input','wheel'].forEach(ev=>document.addEventListener(ev,()=>{tLastAct=Date.now()},{passive:true,capture:true}));
 function actKey(){
  if(view=='quiz'&&qz&&qz.lc)return SUBJ+':lc:'+qz.lc;
+ if(view=='write')return SUBJ+':write:'+(qz&&qz.wt?qz.lc:queue?0:lesson||0);
+ if(view=='learn')return queue?SUBJ+':review':SUBJ+':learn:'+(lesson||0);
  if(view=='mock'){if(SUBJ=='L'&&mk)return 'L:mock:'+(mk.mode=='full'?'full':'p'+mk.part);
   if(SUBJ=='S'&&SM)return 'S:mock:'+(SM.part=='int'?'int':SM.part?'p'+SM.part:'full');
   if(SUBJ!='L'&&SUBJ!='S'&&RM)return SUBJ+':mock:'+rmKey(RM.part);return SUBJ+':mock'}
- if(view=='write'&&queue)return SUBJ+':review';
- if(['lib','write','dlg','speak','quiz'].includes(view))return SUBJ+':'+view+':'+(lesson||0);
+ if(['lib','dlg','speak','quiz'].includes(view))return SUBJ+':'+view+':'+(lesson||0);
  return SUBJ+':'+view}
 const dayKey=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function tSave(){if(!tDirty)return;tDirty=false;try{localStorage.setItem('w15-time',JSON.stringify(TIME));
@@ -753,6 +756,7 @@ setInterval(tSave,30000);document.addEventListener('visibilitychange',()=>{if(do
 // which tracked parts count for a plan step (a trailing * = every key that starts with it)
 function stepKeys(go,t){const [k,x]=String(go).split(':'),l=parseInt(x,10)||0,S=SUBJ;t=String(t||'');
  switch(k){case 'lib':return /write/i.test(t)?[S+':lib:'+l,S+':write:'+l]:[S+':lib:'+l];
+  case 'learn':return[S+':learn:'+l,S+':lib:'+l];
   case 'write':return[S+':write:'+l];case 'dlg':return /check/i.test(t)?[S+':dlg:'+l,S+':lc:'+l]:[S+':dlg:'+l];
   case 'lc':return[S+':lc:'+l];case 'speak':return[S+':speak:'+l];
   case 'part':return['L:mock:p'+l];case 'mockp':return[S=='R'?'R:mock:q'+l:S+':mock:p'+l];
@@ -797,13 +801,13 @@ const fmtMin2=s=>{const m=Math.floor(s/60);return m<60?m+' min':Math.floor(m/60)
 
 /* ---------- "I already know this word" ---------- */
 function knowBtn(h,done){
- if(isKnown(h))return `<div class="knowrow known"><span>✓ You marked this word as known — no need to write it.</span><button type="button" class="linkbtn" data-unknow="${esc(h)}">Undo</button></div>`;
+ if(isKnown(h))return `<div class="knowrow known"><span>✓ You can write this word.</span><button type="button" class="linkbtn" data-unknow="${esc(h)}">Undo</button></div>`;
  if(done)return'';
- return `<div class="knowrow"><button type="button" class="btn sm alt" data-know="${esc(h)}">✓ I already know this word — skip writing</button></div>`}
+ return `<div class="knowrow"><button type="button" class="btn sm alt" data-know="${esc(h)}">✓ I can already write this word, skip it</button></div>`}
 document.addEventListener('click',e=>{
  const k=e.target.closest&&e.target.closest('[data-know],[data-unknow]');if(!k||view!='write')return;
  const h=k.dataset.know||k.dataset.unknow,p=prog[h]||{r:0,m:0,x:0};
- if(k.dataset.know!=null){p.k=1;prog[h]=p;save();meter();
+ if(k.dataset.know!=null){p.k=1;if(!p.v&&!p.vm){p.v=Date.now();p.va=1;p.vm=1}prog[h]=p;save();meter();
   const P=pool(),nx=P.find(x=>!isDone(x.h));if(nx)cur=nx.h;
   try{say('Marked as known. '+(nx?'Next word…':'All words in this list are done!'),'ok')}catch(x){}}
  else{delete p.k;prog[h]=p;save();meter();cur=h}
@@ -811,7 +815,7 @@ document.addEventListener('click',e=>{
 
 /* ---------- plan step bar: finish a part from the plan, then go to the next one ---------- */
 let PSTEP=null,pbConfirm=false;
-try{PSTEP=JSON.parse(localStorage.getItem('w15-pstep'))||null}catch(e){}
+try{PSTEP=JSON.parse(localStorage.getItem('w15-pstep'))||null;if(PSTEP&&/^(write|lib):/.test(PSTEP.go))PSTEP=null}catch(e){}  // steps of the older plans
 const planKeyOf=s=>s=='L'?'#plan2':'#pt'+s;  /* {step id: day it was ticked} */
 function planList(){
  if(SUBJ=='L')return PLAN.flatMap((d,i)=>d.items.map((it,j)=>({pk:i+'.'+j,go:it[0],t:it[1]})));
@@ -908,40 +912,36 @@ let TRF='all',TRQ='';
 const isMem=h=>!!(prog[h]&&prog[h].v);
 const MEM_OFF='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',MEM_ON='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".25"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function memBtn(h,small){const on=isMem(h);return `<button type="button" class="memb${small?' sm':''}" data-mem="${esc(h)}" aria-pressed="${on}" title="${on?'Memorized — tap to unmark':'Mark as memorized'}">${on?MEM_ON:MEM_OFF}<span>${on?'Memorized':'Memorize'}</span></button>`}
-function setMem(h,on){const p=prog[h]||{r:0,m:0,x:0};if(on){p.v=Date.now();delete p.va}else{delete p.v;delete p.va}prog[h]=p;save()}
+function setMem(h,on){const p=prog[h]||{r:0,m:0,x:0};p.vm=1;if(on){p.v=Date.now();delete p.va}else{delete p.v;delete p.va;p.q=0}prog[h]=p;save();meter()}
 function ring(pc,label,sub,cls){const r=34,c=2*Math.PI*r,off=c*(1-pc);
  return `<div class="ring ${cls}"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" class="rb"/><circle cx="42" cy="42" r="${r}" class="rf" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg><b>${Math.round(pc*100)}%</b><div><strong>${label}</strong><span>${sub}</span></div></div>`}
-function trWords(){const seen=new Set(),wr=new Set(W.map(w=>w.h));return LIB.filter(w=>w&&w.h&&w.l).map(w=>({l:w.l,h:w.h,p:w.p||'',e:w.e||'',c:w.c,wr:wr.has(w.h)})).filter(w=>{const k=w.l+'|'+w.h;if(seen.has(k))return false;seen.add(k);return true})}
+function trWords(){const seen=new Set();return LIB.filter(w=>w&&w.h&&w.l).map(w=>({l:w.l,h:w.h,p:w.p||'',e:w.e||'',c:w.c})).filter(w=>{const k=w.l+'|'+w.h;if(seen.has(k))return false;seen.add(k);return true})}
 function renderTrack(){
- const all=trWords(),uniq=[...new Set(all.map(w=>w.h))],N=uniq.length,WR=[...new Set(all.filter(w=>w.wr).map(w=>w.h))],NW=WR.length;
- const mem=uniq.filter(isMem).length,wr=WR.filter(h=>isDone(h)).length,both=uniq.filter(h=>isMem(h)&&(!WR.includes(h)||isDone(h))).length;
- const ls=LS(),per=ls.map(l=>{const P=all.filter(w=>w.l==l),Q=P.filter(w=>w.wr);return{l,n:P.length,nw:Q.length,m:P.filter(w=>isMem(w.h)).length,d:Q.filter(w=>isDone(w.h)).length}});
- const flt={all:['All',()=>true],todo:['To memorize',w=>!isMem(w.h)],mem:['Memorized',w=>isMem(w.h)],wtodo:['Writing to do',w=>w.wr&&!isDone(w.h)],wdone:['Writing done',w=>w.wr&&isDone(w.h)]};
- const q=TRQ.trim().toLowerCase(),norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ const all=trWords(),uniq=[...new Set(all.map(w=>w.h))],N=uniq.length,q7=h=>isMem(h)?7:((prog[h]||{}).q||0);
+ const mem=uniq.filter(isMem).length,go1=uniq.filter(h=>!isMem(h)&&q7(h)).length,ms=lnMiss();
+ const ls=LS(),per=ls.map(l=>{const P=all.filter(w=>w.l==l);return{l,n:P.length,m:P.filter(w=>isMem(w.h)).length}});
+ const flt={all:['All',()=>true],todo:['To memorize',w=>!isMem(w.h)],mem:['Memorized',w=>isMem(w.h)]};if(!flt[TRF])TRF='all';
+ const q=TRQ.trim().toLowerCase(),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const list=all.filter(w=>(!lesson||w.l==lesson)&&flt[TRF][1](w)&&(!q||w.h.includes(TRQ.trim())||norm(w.p).includes(norm(q))||w.e.toLowerCase().includes(q)));
- const CATN={pic:'Picture word',ex:'Example character',name:'Name',cls:'Classroom phrase',num:'Number',extra:'Text word'};
- const row=w=>{const r=reps(w.h),T=tgt(w.h),kn=isKnown(w.h),dn=w.wr&&isDone(w.h),pc=dn?100:Math.round(r/T*100);
-  return `<div class="trow${isMem(w.h)?' is-mem':''}${dn?' is-wr':''}" data-h="${esc(w.h)}"><button class="ib" data-say="${esc(w.h)}" aria-label="Listen to ${esc(w.h)}">▶</button>
+ const row=w=>{const k=q7(w.h);return `<div class="trow${isMem(w.h)?' is-mem':''}" data-h="${esc(w.h)}"><button class="ib" data-say="${esc(w.h)}" aria-label="Listen to ${esc(w.h)}">▶</button>
   <div class="tw"><span class="zh">${esc(w.h)}</span><span class="py2">${esc(w.p)}</span><span class="we">${esc(w.e)}</span></div>
-  <div class="tst">${memBtn(w.h)}<div class="twr" title="Hanzi writing">${!w.wr?`<span class="tcat">${CATN[w.c]||'Recognise only'}</span>`:dn?`<span class="okt2">✓ ${kn?'known':'written'}</span>`:`<i class="bar2"><i style="width:${pc}%"></i></i><small>${r}/${T}</small>`}</div>
-  ${w.wr?`<button class="ib alt" data-trw="${esc(w.h)}" data-l="${w.l}" aria-label="Write ${esc(w.h)}">✎</button>`:'<span class="ibph"></span>'}</div></div>`};
+  <div class="tst"><div class="tsk">${['l','p','e'].map(s=>`<span class="${k&LSK[s]?'y':''}">${k&LSK[s]?'✓ ':''}${LSKN[s]}</span>`).join('')}</div>${memBtn(w.h)}</div></div>`};
  const groups=lesson?[lesson]:ls;
  $('main').innerHTML=`<section class="hero trhero"><div><p class="eyebrow">Tracker · 词汇追踪 · ${esc(SUBJ_INFO[SUBJ].e)}</p><h2>Your vocabulary</h2>
-  <div class="rings">${ring(N?mem/N:0,'Memorized',`${mem} of ${N} words`,'r1')}${ring(NW?wr/NW:0,'Hanzi writing',`${wr} of ${NW} mastered`,'r2')}${ring(N?both/N:0,'Fully learned',`${both} of ${N} — both done`,'r3')}</div>
-  <p class="tip">Tap <b>Memorize</b> when you know a word's meaning and pinyin by heart. Words you get right in a lesson check are marked for you. Writing fills up as you practise in Write.</p></div></section>
+  <div class="rings two">${ring(N?mem/N:0,'Memorized',`${mem} of ${N} words`,'r1')}${ring(N?go1/N:0,'In progress',`${go1} word${go1==1?'':'s'} started`,'r3')}</div>
+  <p class="tip">A word is <b>memorized</b> when you get its sound, pinyin and meaning right in Learn or in a lesson check. You can also tap <b>Memorize</b> yourself. Handwriting is in the Writing section.</p>${ms.length?`<button type="button" class="btn sm" id="trms">Learn the words you missed (${ms.length})</button>`:''}</div></section>
  <section class="panel"><h3 style="margin-top:0">By lesson</h3><div class="trl">${per.map(x=>`<button class="trlc${lesson==x.l?' on':''}" data-trl="${x.l}"><b>${SUBJ=='C'?LN(x.l):'Lesson '+x.l}</b><span class="zh">${esc((TITLES[x.l]||[''])[0])}</span>
-  <div class="mini"><span>Memorized</span><i class="bar2 b1"><i style="width:${x.n?x.m/x.n*100:0}%"></i></i><small>${x.m}/${x.n}</small></div>
-  <div class="mini"><span>Writing</span><i class="bar2 b2"><i style="width:${x.nw?x.d/x.nw*100:0}%"></i></i><small>${x.d}/${x.nw}</small></div></button>`).join('')}</div></section>
+  <div class="mini one"><i class="bar2 b1"><i style="width:${x.n?x.m/x.n*100:0}%"></i></i><small>${x.m}/${x.n}</small></div></button>`).join('')}</div></section>
  <section class="panel trlist"><div class="trtools"><div class="seg" role="group" aria-label="Show">${Object.entries(flt).map(([k,v])=>`<button data-trf="${k}" aria-pressed="${TRF==k}">${v[0]}</button>`).join('')}</div>
   <input type="search" id="trq" placeholder="Search Hanzi, pinyin or English" value="${esc(TRQ)}" aria-label="Search words"></div>
-  <div class="trbulk"><span>${list.length} word${list.length==1?'':'s'}${lesson?' · '+(SUBJ=='C'?LN(lesson):'Lesson '+lesson):''}</span>${list.some(w=>!isMem(w.h))?`<button class="linkbtn" id="trall">Mark all ${list.filter(w=>!isMem(w.h)).length} shown as memorized</button>`:''}</div>
+  <div class="trbulk"><span>${list.length} word${list.length==1?'':'s'}${lesson?' · '+(SUBJ=='C'?LN(lesson):'Lesson '+lesson):''}</span>${lesson&&list.some(w=>!isMem(w.h))?`<button class="linkbtn" id="trln">Learn this lesson</button>`:''}${list.some(w=>!isMem(w.h))?`<button class="linkbtn" id="trall">Mark all ${list.filter(w=>!isMem(w.h)).length} shown as memorized</button>`:''}</div>
   ${groups.map(l=>{const L=list.filter(w=>w.l==l);return L.length?`<h4 class="trg">${SUBJ=='C'?LN(l):'Lesson '+l} <span class="zh">${esc((TITLES[l]||[''])[0])}</span></h4>${L.map(row).join('')}`:''}).join('')||'<p class="empty">No words match.</p>'}</section>`;
  const m=$('main');
  m.querySelectorAll('[data-trf]').forEach(b=>b.onclick=()=>{TRF=b.dataset.trf;renderKeep()});
  m.querySelectorAll('[data-trl]').forEach(b=>b.onclick=()=>{lesson=lesson==+b.dataset.trl?0:+b.dataset.trl;chips();renderKeep()});
  const qi=$('trq');qi.oninput=()=>{TRQ=qi.value;renderKeep();const n=$('trq');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
  m.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say));
- m.querySelectorAll('[data-trw]').forEach(b=>b.onclick=()=>{setView('write');lesson=+b.dataset.l;queue=null;cur=b.dataset.trw;render()});
+ if($('trms'))$('trms').onclick=()=>learnQueue(ms);if($('trln'))$('trln').onclick=()=>go('learn:'+lesson);
  if($('trall'))$('trall').onclick=()=>{const L=list.filter(w=>!isMem(w.h));if(!confirm(`Mark ${L.length} word${L.length==1?'':'s'} as memorized?`))return;L.forEach(w=>setMem(w.h,true));renderKeep()};
 }
 function renderKeep(){const y=window.scrollY;renderTrack();window.scrollTo(0,y)}
@@ -992,6 +992,7 @@ function strokeDone(xi,k){const b=document.querySelectorAll('#bx .bx')[xi];if(!b
 /* ---------- phone layout: bottom tab bar + "More" sheet ---------- */
 (function(){
  const IC={plan:'<path d="M7 3v2M17 3v2M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm3 7h3m-3 4h6"/>',
+  learn:'<path d="M12 3a6 6 0 0 1 3.6 10.8c-.7.6-1.1 1.3-1.1 2.2h-5c0-.9-.4-1.6-1.1-2.2A6 6 0 0 1 12 3zM10 20h4"/>',
   lib:'<path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 4.5l3.8 1 -3.6 15 -3.8-1z"/>',
   write:'<path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/>',
   track:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -1003,8 +1004,8 @@ function strokeDone(xi,k){const b=document.querySelectorAll('#bx .bx')[xi];if(!b
   weak:'<path d="M12 3l10 18H2L12 3zM12 10v5M12 18h.01"/>',
   cal:'<path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'};
  const ico=k=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
- const MAIN=[['plan','Plan'],['lib','Library'],['write','Write'],['track','Tracker']];
- const MORE=[['quiz','Quizzes','Lesson checks and quick quizzes'],['dlg','Dialogues','Listen to real conversations'],['speak','Speak','Repeat after the teacher'],['mock','Mock exam','Practise the real exam'],['weak','Weak areas','What to revise first'],['cal','Calendar','All exam dates'],['me','Dashboard','Your time, progress, notes and account']];
+ const MAIN=[['plan','Plan'],['learn','Learn'],['lib','Library'],['write','Writing']];
+ const MORE=[['quiz','Quizzes','Lesson checks and quick quizzes'],['track','Tracker','Every word: memorized or not'],['dlg','Dialogues','Listen to real conversations'],['speak','Speak','Repeat after the teacher'],['mock','Mock exam','Practise the real exam'],['weak','Weak areas','What to revise first'],['cal','Calendar','All exam dates'],['me','Dashboard','Your time, progress, notes and account']];
  const go=v=>{const b=document.querySelector(`nav [data-v="${v}"]`);if(b)b.click()};
  const bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Sections');
  bar.innerHTML=MAIN.map(([v,l])=>`<button type="button" data-tv="${v}">${ico(v)}<span>${l}</span></button>`).join('')+`<button type="button" data-tv="more" aria-haspopup="dialog">${ico('more')}<span>More</span></button>`;
@@ -1039,23 +1040,25 @@ function strokeDone(xi,k){const b=document.querySelectorAll('#bx .bx')[xi];if(!b
 })();
 
 /* ---------- lesson check: save after every word, resume later, tick the plan step when finished ---------- */
-const LCRUN='w15-lcrun';
-function lcGet(){try{return JSON.parse(localStorage.getItem(LCRUN)||'null')}catch(e){return null}}
-function lcClear(){try{localStorage.removeItem(LCRUN)}catch(e){}}
-function lcStore(){if(!qz||!qz.lc)return;try{localStorage.setItem(LCRUN,JSON.stringify({s:SUBJ,l:qz.lc,list:qz.list.map(w=>[w.h,w.e]),res:qz.res.map(r=>({h:r.w.h,e:r.w.e,ok:r.ok,hok:r.hok,pok:r.pok,mh:r.mh})),at:Date.now()}))}catch(e){}}
-function lcW(l,h,e){return W.find(w=>w.l==l&&w.h==h&&w.e==e)||W.find(w=>w.l==l&&w.h==h)||W.find(w=>w.h==h)}
-/* called after each answered word: keep the run, and mark a remembered word as memorized right away */
-function lcSave(w,ok){if(ok){const p=prog[w.h]||{r:0,m:0,x:0};if(!p.v){p.v=Date.now();p.va=1}prog[w.h]=p;save()}lcStore()}
+/* two runs can wait at the same time: the lesson check (w15-lcrun2) and the writing test (w15-lcrun) */
+const lcrun=wt=>wt?'w15-lcrun':'w15-lcrun2';
+function lcGet(wt){try{return JSON.parse(localStorage.getItem(lcrun(wt))||'null')}catch(e){return null}}
+function lcClear(wt){try{localStorage.removeItem(lcrun(wt))}catch(e){}}
+function lcStore(){if(!qz||!qz.lc)return;try{localStorage.setItem(lcrun(qz.wt),JSON.stringify({s:SUBJ,l:qz.lc,list:qz.list.map(w=>w.h),res:qz.res.map(r=>({...r,w:0,h:r.w.h})),at:Date.now()}))}catch(e){}}
+function lcW(l,h){return W.find(w=>w.l==l&&w.h==h)||W.find(w=>w.h==h)}
+/* after each word of the lesson check: right = memorized, wrong = back to Learn (keeping the parts that were right); then keep the run */
+function lcSave(w,r){let q=0;for(const s of ['l','e','p'])if(r[s]||(s=='p'&&r.t))q|=LSK[s];
+ if(r.ok){const p=lnRec(w.h);p.q=7;if(!p.v){p.v=Date.now();p.va=1}}else lnForget(w.h,q);save();lcStore();meter()}
 /* a check left halfway: ask to continue or start again */
-function lcAsk(l){const r=lcGet();if(!r||r.s!==SUBJ||r.l!=l||!r.res||!r.res.length||r.res.length>=r.list.length)return false;
- const ok=r.res.filter(x=>x.ok).length,n=r.list.length,done=r.res.length;
- $('main').innerHTML=`<div class="q panel lcres"><h2>${LN(l)} lesson check</h2><p>You stopped at <b>word ${done+1} of ${n}</b>. Your ${done} answer${done==1?' is':'s are'} saved (${ok} remembered).</p><div class="prog"><i style="width:${done/n*100}%"></i></div><div class="row" style="margin-top:14px"><button class="btn" id="lcgo">Continue from word ${done+1}</button><button class="btn alt" id="lcnew">Start again</button></div></div>`;
- $('lcgo').onclick=()=>{const list=r.list.map(([h,e])=>lcW(l,h,e)).filter(Boolean);if(list.length!==r.list.length){lcClear();startLC(l,true);return}
-  qz={lc:l,list,i:r.res.length,res:r.res.map(x=>({w:lcW(l,x.h,x.e),ok:x.ok,hok:x.hok,pok:x.pok,mh:x.mh}))};tok++;chips();renderLC()};
- $('lcnew').onclick=()=>{lcClear();startLC(l,true)};
+function lcAsk(l,wt){const r=lcGet(wt);if(!r||r.s!==SUBJ||r.l!=l||!r.res||!r.res.length||r.res.length>=r.list.length||typeof r.list[0]!='string')return false;
+ const ok=r.res.filter(x=>x.ok).length,n=r.list.length,done=r.res.length,again=()=>{lcClear(wt);(wt?startWT:startLC)(l,true)};
+ $('main').innerHTML=`<div class="q panel lcres"><h2>${LN(l)} ${wt?'writing test':'lesson check'}</h2><p>You stopped at <b>word ${done+1} of ${n}</b>. Your ${done} answer${done==1?' is':'s are'} saved (${ok} right).</p><div class="prog"><i style="width:${done/n*100}%"></i></div><div class="row" style="margin-top:14px"><button class="btn" id="lcgo">Continue from word ${done+1}</button><button class="btn alt" id="lcnew">Start again</button></div></div>`;$('main').onclick=null;chips();
+ $('lcgo').onclick=()=>{const list=r.list.map(h=>lcW(l,h)).filter(Boolean);if(list.length!==r.list.length){again();return}
+  qz={lc:l,list,i:r.res.length,res:r.res.map(x=>({...x,w:lcW(l,x.h)}))};if(wt)qz.wt=1;tok++;chips();(wt?renderWT:renderLC)()};
+ $('lcnew').onclick=again;
  return true}
-/* finishing the check ticks every plan step that is this lesson's check */
-function lcPlanDone(l){try{const key=SUBJ+':lc:'+l,L=planList(),pk=planKeyOf(SUBJ),p=prog[pk]||{};let n=0;
+/* finishing a part ticks every plan step that is this part */
+function planDoneKey(key){try{const L=planList(),pk=planKeyOf(SUBJ),p=prog[pk]||{};let n=0;
  L.forEach(it=>{if(stepKeys(it.go,it.t).includes(key)&&!p[it.pk]){p[it.pk]=dayKey();n++}});
  if(n){prog[pk]=p;save()}return n}catch(e){return 0}}
 
@@ -1078,9 +1081,9 @@ function topicLib(ls,match,card){
  let h=`<div class="tchips" role="group" aria-label="Choose a topic"><button type="button" class="tchip" data-tcat="" aria-pressed="${!LIBT}">All topics <b>${P.length}</b></button>${list.map(t=>`<button type="button" class="tchip" data-tcat="${t[0]}" aria-pressed="${LIBT==t[0]}">${emo(t[1])} ${esc(t[2])} <b>${by[t[0]].length}</b></button>`).join('')}</div>`;
  if(!list.length)return h+'<p class="tip" style="margin:18px 0">No words match your search.</p>';
  for(const t of list){if(LIBT&&LIBT!=t[0])continue;
-  const G=by[t[0]],mem=G.filter(w=>isMem(w.h)).length,pct=Math.round(mem/G.length*100),wr=G.filter(w=>W.find(x=>x.h==w.h)).length,on=TP&&TP.k==t[0];
+  const G=by[t[0]],mem=G.filter(w=>isMem(w.h)).length,pct=Math.round(mem/G.length*100),wr=G.filter(w=>w.c!='ex').length,on=TP&&TP.k==t[0];
   h+=`<section class="tsec" id="tsec-${t[0]}"><div class="thead"><span class="tic" aria-hidden="true">${emo(t[1])}</span><div class="ttl"><h2>${esc(t[2])} <span class="zh">${t[3]}</span></h2><p class="tip">${G.length} word${G.length==1?'':'s'}${lesson?' · '+LN(lesson):''} · ${mem} memorized</p></div><div class="tring${pct==100?' full':''}" style="--p:${pct}" role="img" aria-label="${pct}% memorized"><span>${pct==100?'✓':pct+'%'}</span></div></div>
-  <div class="tact"><button type="button" class="btn sm${on?' on':''}" data-tplay="${t[0]}" aria-pressed="${!!on}">${on?'■ Stop':'▶ Listen to all'}</button>${wr?`<button type="button" class="btn sm alt" data-twr="${t[0]}">✍ Write these (${wr})</button>`:''}</div>
+  <div class="tact"><button type="button" class="btn sm${on?' on':''}" data-tplay="${t[0]}" aria-pressed="${!!on}">${on?'■ Stop':'▶ Listen to all'}</button>${wr?`<button type="button" class="btn sm alt" data-twr="${t[0]}">Learn these (${wr})</button>`:''}</div>
   <div class="wgrid">${G.map(card).join('')}</div></section>`}
  return h}
 function tMark(h,k){document.querySelectorAll('.wc2.playing').forEach(x=>x.classList.remove('playing'));if(!h)return;
@@ -1093,16 +1096,14 @@ async function tPlayAll(k){if(TP){const same=TP.k==k;TP.stop=true;TP=null;tMark(
  const hs=[...document.querySelectorAll(`#tsec-${k} .wc2[data-w]`)].map(x=>x.dataset.w),me={k,stop:false,t:tok};TP=me;tBtn();
  for(const h of hs){if(me.stop||me.t!==tok||view!='lib')break;tMark(h,k);await speak(h);await tWait(me);if(me.stop)break;await new Promise(r=>setTimeout(r,550))}
  tMark(null);if(TP===me){TP=null;tBtn()}}
-/* writing practice with only the words of one topic */
-function tWrite(k){const sec=document.getElementById('tsec-'+k);if(!sec)return;
- const hs=[...sec.querySelectorAll('.wc2[data-w]')].map(x=>x.dataset.w).filter(h=>W.find(x=>x.h==h));if(!hs.length)return;
- if(TP){TP.stop=true;TP=null}queue=hs;TQ={q:queue,label:TOPIC[k][2]};cur=hs[0];setView('write');render()}
+/* learn only the words of one topic that are on the page */
+function tLearn(k){const sec=document.getElementById('tsec-'+k);if(!sec)return;if(TP){TP.stop=true;TP=null}learnQueue([...sec.querySelectorAll('.wc2[data-w]')].map(x=>x.dataset.w),TOPIC[k][2])}
 function libTopicClick(e){const sp=e.target.closest('[data-spk]');if(sp){spkWord(sp.dataset.spk);return true}const b=e.target.closest('[data-libby],[data-tcat],[data-tplay],[data-twr]');if(!b)return false;
  if(b.dataset.libby){if(LIBBY!=b.dataset.libby){LIBBY=b.dataset.libby;try{localStorage.setItem('w15-libby',LIBBY)}catch(x){}if(TP){TP.stop=true;TP=null}renderLib()}return true}
  if(b.dataset.tcat!==undefined){LIBT=b.dataset.tcat;if(TP&&LIBT&&TP.k!=LIBT){TP.stop=true;TP=null}const y=window.scrollY;renderLib();window.scrollTo(0,y);
   const c=document.querySelector(`.tchip[data-tcat="${LIBT}"]`);if(c)try{c.scrollIntoView({block:'nearest',inline:'center'})}catch(x){}return true}
  if(b.dataset.tplay){tPlayAll(b.dataset.tplay);return true}
- if(b.dataset.twr){tWrite(b.dataset.twr);return true}
+ if(b.dataset.twr){tLearn(b.dataset.twr);return true}
  return false}
 
 /* ---------- plan closes when the exam is over (from the day after the exam) ---------- */
@@ -1114,9 +1115,9 @@ function renderPlanClosed(){const I=SUBJ_INFO[SUBJ],d=examDay(SUBJ),L=(()=>{try{
  const days=x=>Math.max(0,Math.round((new Date(x.getFullYear(),x.getMonth(),x.getDate())-today0())/864e5));
  $('main').innerHTML=`<section class="pclosed panel"><div class="pc-ic" aria-hidden="true">✓</div><h2>The ${I.e} exam is over</h2><p class="pc-d"><span class="zh">${I.n}</span> · ${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p>
  <p>The study plan for ${I.e} is <b>closed</b>. Well done for your work — 辛苦了 xīnkǔ le!</p>
- <div class="pc-stats"><div><b>${done}/${L.length}</b><span>plan steps done</span></div><div><b>${mem}</b><span>words memorized</span></div><div><b>${wr}/${W.length}</b><span>words written</span></div></div>
+ <div class="pc-stats"><div><b>${done}/${L.length}</b><span>plan steps done</span></div><div><b>${mem}</b><span>words memorized</span></div>${wr?`<div><b>${wr}/${W.length}</b><span>words written by hand</span></div>`:''}</div>
  ${next.length?`<h3>Your next exam${next.length>1?'s':''}</h3><div class="pc-next">${next.map(x=>`<button type="button" class="pc-sub" data-pcs="${x.k}"><span class="zh">${SUBJ_INFO[x.k].n}</span><b>${SUBJ_INFO[x.k].e}</b><small>${x.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} · ${days(x.d)==0?'today':days(x.d)==1?'tomorrow':'in '+days(x.d)+' days'}</small><span class="pc-go">Open its plan →</span></button>`).join('')}</div>`:'<p class="tip">All exams are finished. 祝你们放假愉快!</p>'}
- <p class="tip pc-rev">You can still review the ${I.e} words in <b>Library</b>, <b>Write</b> and <b>Tracker</b>.</p></section>`;
+ <p class="tip pc-rev">You can still review the ${I.e} words in <b>Learn</b>, <b>Library</b> and <b>Tracker</b>.</p></section>`;
  $('main').onclick=e=>{const b=e.target.closest('[data-pcs]');if(b){setView('plan');setSubj(b.dataset.pcs)}}}
 /* a plan step of a finished exam can't stay as the "Next part" step */
 try{if(PSTEP&&PSTEP.s&&examOver(PSTEP.s))setPstep(null)}catch(e){}
@@ -1317,12 +1318,12 @@ async function spkRecord(btn,h){if(SPKREC&&SPKREC.state=='recording'){SPKREC.sto
 /* ================= My-Laoshi: HSK 1–4 (self-paced plan, level guide, device-voice audio) ================= */
 function hPace(){return Math.max(1,Math.min(4,+(prog['#hp'+SUBJ]||1)))}
 function planH(){const ls=LS(),pace=hPace(),RPH=[1,4,6,2,5,3],t0=today0(),U=[],k=SUBJ;
- ls.forEach((l,i)=>{const n=W.filter(w=>w.l==l).length,T=[],hasD=DATA[k].DLG&&DATA[k].DLG[l],add=(go,t)=>T.push({pk:go,go,t,b0:0});
-  add('lib:'+l,`${LN(l)}: learn the ${n} words — listen, read the example, say each word (🎙 Speak)`);add('write:'+l,`${LN(l)}: write every word ×${typeof TOTAL!="undefined"?TOTAL:10}`);
+ ls.forEach((l,i)=>{const n=W.filter(w=>w.l==l).length,T=[],hasD=DATA[k].DLG&&DATA[k].DLG[l],add=(go,t,pk)=>T.push({pk:pk||go,go,t,b0:0});
+  add('learn:'+l,`${LN(l)}: learn the ${n} words (listen, hanzi, pinyin, meaning)`,'lib:'+l);
   if(hasD)add('dlg:'+l,`${LN(l)}: dialogue — listen first, then role-play`);
   if(i%2==1&&SB){const p=RPH[(i>>1)%6];T.push({pk:'mockp:'+p+'#'+l,go:'mockp:'+p,t:`Mock part ${p}: ${SB.PARTS[p-1].n} (${SB.PARTS[p-1].e})`,b0:0})}
   add('lc:'+l,`${LN(l)}: lesson check (no hints)`);U.push(T)});
- const end=[[['full#1','full',`Full ${SUBJ_INFO[k].n} practice mock`],['weak#1','weak','Check Weak areas and revise the lowest part'],['review#1','review','Write your missed words']],[['full#2','full','Final full mock — aim for 85%+']]].map(a=>a.map(([pk,go,t])=>({pk,go,t,b0:0})));
+ const end=[[['full#1','full',`Full ${SUBJ_INFO[k].n} practice mock`],['weak#1','weak','Check Weak areas and revise the lowest part'],['review#1','review','Learn again the words you missed']],[['full#2','full','Final full mock — aim for 85%+']]].map(a=>a.map(([pk,go,t])=>({pk,go,t,b0:0})));
  // steps finished on earlier days disappear, everything else moves up to today
  const left=a=>a.map(T=>T.filter(x=>!doneBefore(k,x.pk))).filter(T=>T.length),R1=left(U),out=[],day=i=>new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+i);
  for(let i=0;i<R1.length;i+=pace)out.push(R1.slice(i,i+pace).flat());left(end).forEach(T=>out.push(T));
@@ -1335,11 +1336,11 @@ function guideCard(){const G=(DATA[SUBJ]||{}).GUIDE;if(!G)return'';const f=a=>a[
  <p class="tip">From HSK 3.0 (2025 syllabus). The exact number of items can change — check the official notice of your test centre (chinesetest.cn) before you register.</p>
  <h4>Tips</h4><ul class="hg-tips">${G.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
  <h4>Key grammar (${G.grammar.length} patterns — also in the unit notes)</h4><div class="hg-gram">${G.grammar.map(g=>`<div class="hg-g"><b class="zh">${esc(g[0])}</b><span>${esc(g[1])}</span><span class="zh hg-ex">${esc(g[2])} <button type="button" class="ib" data-say="${esc(g[2])}" aria-label="Listen">▶</button></span><small>${esc(g[3])} — ${esc(g[4])}</small></div>`).join('')}</div>
- ${G.hw?`<h4>Characters to write by hand at HSK ${G.level} (${[...G.hw].length})</h4><p class="zh hg-hw" lang="zh">${[...G.hw].map(c=>`<span>${c}</span>`).join('')}</p><p class="tip">Practise them in Write — every word that uses them is in this level or the levels before.</p>`:''}
+ ${G.hw?`<h4>Characters to write by hand at HSK ${G.level} (${[...G.hw].length})</h4><p class="zh hg-hw" lang="zh">${[...G.hw].map(c=>`<span>${c}</span>`).join('')}</p><p class="tip">Practise them in the Writing section: every word that uses them is in this level or the levels before.</p>`:''}
  </details>`}
 function hHero(P,hist){const I=SUBJ_INFO[SUBJ],pace=hPace(),end=P.length?P[P.length-1].d:today0(),nU=LS().length;
  return `<section class="hero hhero"><div><p class="eyebrow">My-Laoshi · 我的老师 · ${esc(I.lt)}</p><h2>${I.n} — your study plan</h2>
- <p>${nU} units · ${W.length} words. Each unit: learn → write → ${DATA[SUBJ].DLG&&Object.keys(DATA[SUBJ].DLG).length?'dialogue → ':''}lesson check. A mock part every 2 units, full mock tests at the end. ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>
+ <p>${nU} units · ${W.length} words. Each unit: learn → ${DATA[SUBJ].DLG&&Object.keys(DATA[SUBJ].DLG).length?'dialogue → ':''}lesson check. A mock part every 2 units, full mock tests at the end. ${hist.length?'Last mock: <b>'+Math.round(hist[hist.length-1].p)+'%</b>.':''}</p>
  <div class="hpace" role="group" aria-label="Units per day"><span>Speed</span>${[1,2,3].map(n=>`<button type="button" data-hp="${n}" aria-pressed="${pace==n}">${n} unit${n>1?'s':''} a day</button>`).join('')}<button type="button" class="linkbtn" data-hrestart="1">Start from Unit 1 again</button></div>
  <p class="tip">Finish: <b>${end.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</b> · missed days are not lost: the plan always continues from today.</p></div></section>${guideCard()}`}
 function hBind(){const m=$('main');
@@ -1679,7 +1680,7 @@ async function renderMe(){const t0=tok;
  const days=[],today=dkey(new Date());for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5);days.push({k:dkey(d),d,s:APPT[dkey(d)]||0})}
  const total=Object.values(APPT).reduce((a,b)=>a+b,0),week=days.slice(-7).reduce((a,x)=>a+x.s,0),todayS=APPT[today]||0,mx=Math.max(600,...days.map(x=>x.s));
  let streak=0;for(let i=0;;i++){const v=APPT[dkey(new Date(Date.now()-i*864e5))]||0;if(v>=60)streak++;else if(i>0||v>=60)break;else continue;if(i>400)break}
- const bySub={},byAct={};Object.entries(TIME).forEach(([k,v])=>{const [sb,ac]=k.split(':');bySub[sb]=(bySub[sb]||0)+v;const a={lib:'Library',write:'Writing',review:'Writing',quiz:'Quizzes',lc:'Lesson checks',mock:'Mock exams',dlg:'Dialogues',speak:'Speaking',plan:'Plan',track:'Tracker'}[ac]||'Other';byAct[a]=(byAct[a]||0)+v});
+ const bySub={},byAct={};Object.entries(TIME).forEach(([k,v])=>{const [sb,ac]=k.split(':');bySub[sb]=(bySub[sb]||0)+v;const a={learn:'Learn',lib:'Library',write:'Writing',review:'Learn',quiz:'Quizzes',lc:'Lesson checks',mock:'Mock exams',dlg:'Dialogues',speak:'Speaking',plan:'Plan',track:'Tracker'}[ac]||'Other';byAct[a]=(byAct[a]||0)+v});
  const studyTot=Object.values(bySub).reduce((a,b)=>a+b,0)||1;
  
  const subs=subjKeys();
@@ -1718,7 +1719,7 @@ async function renderMe(){const t0=tok;
   if(!D){el.innerHTML='<small>Could not load</small>';continue}
   const ws=[...new Set((D.LIB||[]).filter(w=>w.c!='pic'&&w.c!='ex').map(w=>w.h))],N=ws.length,mem=ws.filter(isMem).length,wr=ws.filter(h=>isDone(h)).length;
   const hist=prog[mockKey(k)]||[],best=hist.length?Math.round(Math.max(...hist.map(x=>x.p||0))):null,pl=stats[k]&&stats[k].all;
-  el.innerHTML=`${bar('Memorized',mem,N||1,mem+'/'+N)}${bar('Written',wr,N||1,wr+'/'+N)}<div class="me-mini">${pl!=null?`<span>Plan <b>${pl}%</b></span>`:''}${best!=null?`<span>Best mock <b>${best}%</b></span>`:''}<button type="button" class="linkbtn" data-open="${k}">Open ›</button></div>`;
+  el.innerHTML=`${bar('Memorized',mem,N||1,mem+'/'+N)}${wr?bar('Written',wr,N||1,wr+'/'+N):''}<div class="me-mini">${pl!=null?`<span>Plan <b>${pl}%</b></span>`:''}${best!=null?`<span>Best mock <b>${best}%</b></span>`:''}<button type="button" class="linkbtn" data-open="${k}">Open ›</button></div>`;
   el.querySelector('[data-open]').onclick=()=>{setSubj(k);setTimeout(()=>{const b=document.querySelector('nav [data-v="track"]');if(b)b.click()},400)}}
 }
 

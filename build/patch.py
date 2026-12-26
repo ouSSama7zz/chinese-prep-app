@@ -13,7 +13,7 @@ def R(a, b, cnt=1):
     assert t.count(a) == cnt, (a[:120], t.count(a)); t = t.replace(a, b)
 
 R('<title>听力 Exam prep — Lessons 1–9</title>', '<title>中文 Exam prep — Listening · Speaking · Reading · Comprehensive</title>')
-t = re.sub(r'<meta name="claude:search" content="[^"]*">', '<meta name="claude:search" content="A Chinese exam trainer for four subjects — listening, speaking, reading and comprehensive Chinese: day-by-day revision plans by exam date, illustrated word libraries with teacher-voice audio (normal and slow) and three everyday sentences per word, write-each-word-15-times practice, lesson checks, speaking practice with speech checking, scored mock exams for each subject and a weak-areas report.">', t)
+t = re.sub(r'<meta name="claude:search" content="[^"]*">', '<meta name="claude:search" content="A Chinese exam trainer for four subjects — listening, speaking, reading and comprehensive Chinese: day-by-day revision plans by exam date, illustrated word libraries with teacher-voice audio (normal and slow) and three everyday sentences per word, a Learn section (listening, hanzi, pinyin, meaning), lesson checks, an optional hanzi writing section, speaking practice with speech checking, scored mock exams for each subject and a weak-areas report.">', t)
 R('</div></header>', '</div><div class="wrap"><div class="subj" id="subj" role="group" aria-label="Subject"></div></div></header>')
 R(' <button data-v="mock" aria-current="false">Mock exam</button>',
   ' <button data-v="track" aria-current="false">Tracker</button>\n <button data-v="speak" data-only="S" aria-current="false" hidden>Speak</button>\n <button data-v="dlg" data-only="LSRCH" aria-current="false">Dialogues</button>\n <button data-v="mock" aria-current="false">Mock exam</button>\n <button data-v="weak" aria-current="false">Weak areas</button>\n <button data-v="cal" aria-current="false">Calendar</button>\n <button data-v="me" aria-current="false">Dashboard</button>')
@@ -26,14 +26,13 @@ R(" const b=await loadB(kind,v);if(!b)"," const b=await loadB(kind,v,e[2]||0);if
 R("const a=AU.el;try{a.pause()}catch(x){}a.src=AU.url[k];const r=slow?0.7:1;", "const a=AU.el;try{a.pause()}catch(x){}a.src=AU.url[k];")
 # chips from the subject's lessons
 R(" const ls=[0,1,2,3,4,5,6,7,8,9];$('chips').parentElement.hidden=(view=='plan'||view=='mock');",
-  " const ls=[0,...LS()];$('chips').parentElement.hidden=(view=='plan'||view=='mock'||view=='weak'||view=='cal'||view=='me');")
+  " const ls=[0,...LS()];$('chips').parentElement.hidden=(view=='plan'||view=='mock'||view=='weak'||view=='cal'||view=='me'||(view=='write'&&(WMODE=='hub'||(qz&&qz.wt)))||(view=='learn'&&!queue&&!lesson));")
 R("aria-pressed=\"${!queue&&lesson==l}\">${l?l:'All'}</button>", "aria-pressed=\"${!queue&&lesson==l}\">${l?CHL(l):'All'}</button>")
-R("lesson?'Lesson '+lesson:'Lessons 1–9'}: pick the meaning", "lesson?'Lesson '+lesson:'all lessons'}: pick the meaning")
+R("lesson?'Lesson '+lesson:'Lessons 1–9'}: listen and pick", "lesson?LN(lesson):'all lessons'}: listen and pick")
 R("${[1,2,3,4,5,6,7,8,9].map(l=>`<button class=\"btn alt\" data-lc=", "${LS().map(l=>`<button class=\"btn alt\" data-lc=")
 R("lesson?'Lesson '+lesson:'Lessons 1–9'}: ${P.length} words", "lesson?'Lesson '+lesson:'All lessons'}: ${P.length} words")
 R("const ls=lesson?[lesson]:[1,2,3,4,5,6,7,8,9],q=libQ", "const ls=lesson?[lesson]:LS(),q=libQ")
 t = t.replace("prog['#lc'+l]", "prog[LCK(l)]")
-R("const key='#lc'+l,pb=prog[key]", "const key=LCK(l),pb=prog[key]")
 R("m:mk.mode=='full'?'Full mock':'Part '+mk.part+(mk.exam?' exam':' practice')});prog['#mock']",
   "m:mk.mode=='full'?'Full mock':'Part '+mk.part+(mk.exam?' exam':' practice'),pt:[1,2,3,4,5,6,7].map(p=>{const X=R.filter(r=>r.it.part==p);return X.length?{p,n:X.length,s:X.filter(r=>r.ok).length}:null}).filter(Boolean)});prog['#mock']")
 t=t.replace("Promise.all([loadB('s','f'),loadB('s','m'),loadB('w','f'),loadB('w','m')])","preL()")
@@ -48,7 +47,7 @@ R("const TOTAL=15,KEY='write15-v1';", "let TOTAL=10;try{const n=parseInt(localSt
 R("function stage(r){\n if(r<5)return{n:'Trace'", "function stage(r,T){T=T||TOTAL;const A=Math.max(1,T-2),B=A; // guide shown until the last 2 tries\n if(r<A)return{n:'Trace'")
 R(" if(r<10)return{n:'Guided'", " if(r<B)return{n:'Guided'")
 R("st=stage(done?10:r)", "st=stage(done?T:r,T)")
-R("${lessonBanner()}<p class=\"tip\">${done?'You finished all your tries.", "${repsBar()}${lessonBanner()}<p class=\"tip\">${done?'You finished all your tries.")
+R("${lessonBanner()}<p class=\"tip\">${done?'You finished all your tries.", "${lessonBanner()}<p class=\"tip\">${done?'You finished all your tries.")
 # --- recommended study time on every plan step + a total per day ---
 R("""<h3>${d.t}${isT?' <span class="tag">Today</span>':''}</h3><p class="tip">${d.f}</p>""",
   """<h3>${d.t}${isT?' <span class="tag">Today</span>':''}${dayTag(d.items.map(it=>estMin(it[0],it[1])))}</h3><p class="tip">${d.f}</p>""")
@@ -83,9 +82,7 @@ R("const a=AU.el;try{a.pause()}catch(x){}a.src=AU.url[k];",
   "const a=AU.el;if(quiet&&a.src===AU.url[k]&&!a.paused&&!a.ended)return true;try{a.pause()}catch(x){}if(a.src!==AU.url[k])a.src=AU.url[k];else{try{a.currentTime=0}catch(x){}}")
 # --- vocabulary tracker: memorized toggle on Library cards; correct lesson-check words become memorized ---
 R("${CAT[w.c]}${w.pos?' · '+esc(w.pos):''}</span>${k?`<span class=\"tag2 ${r>=T?'okt':''}\">${r>=T?'✓ written':r+'/'+T}</span>`:''}</div>",
-  "${CAT[w.c]}${w.pos?' · '+esc(w.pos):''}</span>${k?`<span class=\"tag2 ${r>=T?'okt':''}\">${r>=T?'✓ written':r+'/'+T}</span>`:''}${memBtn(w.h,true)}</div>")
-R("const R=qz.res,n=R.length,ok=R.filter(r=>r.ok).length,l=qz.lc,miss=R.filter(r=>!r.ok).map(r=>r.w.h);",
-  "const R=qz.res,n=R.length,ok=R.filter(r=>r.ok).length,l=qz.lc,miss=R.filter(r=>!r.ok).map(r=>r.w.h);\n R.forEach(r=>{if(r.ok){const p=prog[r.w.h]||{r:0,m:0,x:0};if(!p.v){p.v=Date.now();p.va=1}prog[r.w.h]=p}});")
+  "${CAT[w.c]}${w.pos?' · '+esc(w.pos):''}</span>${k&&r?`<span class=\"tag2 ${r>=T?'okt':''}\">${r>=T?'✓ written':'✎ '+r+'/'+T}</span>`:''}${memBtn(w.h,true)}</div>")
 # --- phone: one big writing box at a time for words of 2+ characters, auto-advance ---
 R("makeWriters(box,w.h,boxSize(box,n),{outline:st.o||anim", "makeWriters(box,w.h,boxSize(box,bxOne(n)?1:n),{outline:st.o||anim")
 R(" const keepPy=rs&&rs.w===w.h&&rs.p;", " bxSetup(n);\n const keepPy=rs&&rs.w===w.h&&rs.p;")
@@ -98,32 +95,11 @@ R("function boxSize(box,n){const cw=box.clientWidth||320;return Math.max(90,Math
 R(" if(u.L!==a.L)return'letters';\n const base=a.T.slice();", " if(u.L!==a.L)return'letters';\n const nSyl=[...w.h].filter(c=>c>='\\u4e00'&&c<='\\u9fff').length,toks=String(input).trim().split(/\\s+/).filter(Boolean).length;\n const base=a.T.slice();")
 R(" return same(a.T)||same(base)?'ok':'tones';", " const good=same(a.T)||same(base);\n if(good&&nSyl>1&&toks!==nSyl)return'spaces';\n return good?'ok':'tones';")
 R("if(v=='ok')return pyOk(w);if(v=='empty'){say('Type the pinyin first.','no');return}rs.miss++;", "if(v=='ok')return pyOk(w);if(v=='empty'){say('Type the pinyin first.','no');return}if(v=='spaces'){say(SPACE_MSG(w),'no');$('pin').focus();return}rs.miss++;")
-R("const v=checkPy($('pin').value,w);if(v=='empty'){say('Type the pinyin first.','no');return}\n  st.p=v=='ok';", "const v=checkPy($('pin').value,w);if(v=='empty'){say('Type the pinyin first.','no');return}if(v=='spaces'){say(SPACE_MSG(w),'no');$('pin').focus();return}\n  st.p=v=='ok';")
 R('placeholder="nǐ hǎo or ni3 hao3"', 'placeholder="nǐ hǎo or ni3 hao3 — a space between syllables"')
 # --- stroke-order numbers on the guide ---
 R("const d=document.createElement('div');d.style.width=d.style.height=size+'px';d.style.backgroundImage=bg;", "const d=document.createElement('div');d.style.width=d.style.height=size+'px';d.style.backgroundImage=bg;if(opt.outline&&S[ch]&&S[ch].medians)strokeNums(d,S[ch].medians,size);")
 R("function say(t,c){const m=$('msg');m.className", "function say(t,c){const m=$('msg');if(!m)return;m.className")
-# --- quiz + lesson check: one big box at a time on phones (same as Write practice) ---
-R("ws=makeWriters(box,w.h,boxSize(box,k),{outline:false});let left=k,miss=0,over=false;const tk=++tok;",
-  "ws=makeWriters(box,w.h,boxSize(box,bxOne(k)?1:k),{outline:false});bxSetup(k);let left=k,miss=0,over=false;const tk=++tok;")
-R("ws.forEach(x=>x.quiz({showHintAfterMisses:3,highlightOnComplete:true,onMistake:()=>miss++,onComplete:()=>{if(--left===0",
-  "ws.forEach((x,xi)=>x.quiz({showHintAfterMisses:3,highlightOnComplete:true,onMistake:()=>miss++,onComplete:()=>{if(tk===tok)bxDone(xi);if(--left===0")
-R("const w2=makeWriters(box,w.h,boxSize(box,k),{outline:true});await animateAll(w2,tok)",
-  "const w2=makeWriters(box,w.h,boxSize(box,bxOne(k)?1:k),{outline:true});bxSetup(k);await animateAll(w2,tok);bxShow(0)")
-R("const t=++tok,box=$('bx'),ws=makeWriters(box,w.h,boxSize(box,k),{outline:false});",
-  "const t=++tok,box=$('bx'),ws=makeWriters(box,w.h,boxSize(box,bxOne(k)?1:k),{outline:false});bxSetup(k);")
-R("ws.forEach(x=>x.quiz({showHintAfterMisses:false,highlightOnComplete:true,onMistake:()=>{if(t===tok)st.mh++},onComplete:()=>{if(--left===0",
-  "ws.forEach((x,xi)=>x.quiz({showHintAfterMisses:false,highlightOnComplete:true,onMistake:()=>{if(t===tok)st.mh++},onComplete:()=>{if(t===tok)bxDone(xi);if(--left===0")
-R("const w2=makeWriters(box,w.h,boxSize(box,k),{outline:true});fin();await animateAll(w2,tok)",
-  "const w2=makeWriters(box,w.h,boxSize(box,bxOne(k)?1:k),{outline:true});bxSetup(k);fin();await animateAll(w2,tok);bxShow(0)")
 
-# --- lesson check: save after each word, resume, plan step done ---
-R("function startLC(l){", "function startLC(l,fresh){")
-R("qz={lc:l,list:shuffle(", "if(!fresh&&lcAsk(l))return;qz={lc:l,list:shuffle(")
-R("i:0,res:[]};tok++;chips();renderLC()}", "i:0,res:[]};lcStore();tok++;chips();renderLC()}")
-R("qz.res.push({w,ok,hok,pok,mh:st.mh});", "qz.res.push({w,ok,hok,pok,mh:st.mh});lcSave(w,ok);")
-R(" R.forEach(r=>{if(r.ok){const p=prog[r.w.h]||{r:0,m:0,x:0};if(!p.v){p.v=Date.now();p.va=1}prog[r.w.h]=p}});",
-  " R.forEach(r=>{if(r.ok){const p=prog[r.w.h]||{r:0,m:0,x:0};if(!p.v){p.v=Date.now();p.va=1}prog[r.w.h]=p}});lcClear();const lcPD=lcPlanDone(l);")
 
 # --- Library: sort by topic (TOPICS, topicLib, libTopicClick in subj.js) ---
 R("for(const l of ls){\n  const P=LIB.filter(w=>w.l==l&&match(w));", "if(LIBBY=='topic')html+=topicLib(ls,match,card);else for(const l of ls){\n  const P=LIB.filter(w=>w.l==l&&match(w));")
@@ -144,12 +120,11 @@ R("""<span>${esc(it[1])}${estTag(it[0],it[1])}</span>""", """<span>${esc(it[1])}
 R(""" <div class="days">${PLAN.map((d,i)=>""", """ ${progCard(PS)}\n <div class="days">${PLAN.map((d,i)=>""")
 # --- "How was this part?" feedback card at the end of each part ---
 R(" const items=mk.items,mode=mk.mode,part=mk.part,ex=mk.exam;", " addFb('L:mock:'+(mk.mode=='full'?'full':'p'+mk.part),mk.mode=='full'?'Listening full mock':'Listening mock part '+mk.part);\n const items=mk.items,mode=mk.mode,part=mk.part,ex=mk.exam;")
-R(" $('again').onclick=()=>startLC(l);", " addFb(SUBJ+':lc:'+l,SUBJ_INFO[SUBJ].e+' · '+LN(l)+' lesson check');\n $('again').onclick=()=>startLC(l);")
-R('<button class="btn" data-lc="${lesson}">Take the Lesson ${lesson} check</button></div>`}', '<button class="btn" data-lc="${lesson}">Take the Lesson ${lesson} check</button></div>${fbCard(SUBJ+\':write:\'+lesson,SUBJ_INFO[SUBJ].e+\' · \'+LN(lesson)+\' writing\')}`}')
+R('data-wt="${lesson}">Write it from memory</button></div>`}', 'data-wt="${lesson}">Write it from memory</button></div>${fbCard(SUBJ+\':write:\'+lesson,SUBJ_INFO[SUBJ].e+\' · \'+LN(lesson)+\' writing\')}`}')
 # render + subject code
 R("function render(){tok++;chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')renderMock();else renderPlan();window.scrollTo(0,0)}",
-  "let PYM={};\n" + open(APP + 'subj.js', encoding='utf-8').read() +
-  "\nfunction render(){tok++;chips();if(view=='write')renderWrite();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')(SUBJ=='L'?renderMock:SUBJ=='S'?renderMockS:renderMockR)();else if(view=='speak'&&SUBJ=='S')renderSpeak();else if(view=='dlg')renderDlg();else if(view=='weak')renderWeak();else if(view=='cal')renderCal();else if(view=='track')renderTrack();else if(view=='me')renderMe();else (examOver(SUBJ)?renderPlanClosed:SUBJ=='L'?renderPlan:renderPlanX)();window.scrollTo(0,0)}")
+  "let PYM={};\n" + open(APP + 'subj.js', encoding='utf-8').read() + open(APP + 'learn.js', encoding='utf-8').read() +
+  "\nfunction render(){tok++;$('main').onclick=null;chips();if(view=='write')(qz&&qz.wt?renderWT:WMODE=='hub'?renderWriteHub:renderWrite)();else if(view=='learn')renderLearn();else if(view=='quiz')renderQuiz();else if(view=='lib')renderLib();else if(view=='mock')(SUBJ=='L'?renderMock:SUBJ=='S'?renderMockS:renderMockR)();else if(view=='speak'&&SUBJ=='S')renderSpeak();else if(view=='dlg')renderDlg();else if(view=='weak')renderWeak();else if(view=='cal')renderCal();else if(view=='track')renderTrack();else if(view=='me')renderMe();else (examOver(SUBJ)?renderPlanClosed:SUBJ=='L'?renderPlan:renderPlanX)();window.scrollTo(0,0)}")
 R("then(([d,D])=>{S=d;LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;",
   "then(([d,D])=>{S=d;DATA.L=D;PYM=D.PYM||{};arData(D);LIB=D.LIB;SENT=D.SENT;NOTES=D.NOTES;TITLES=D.TITLES;MOCK=D.MOCK;IDX=D.IDX;")
 m = re.search(r"if\(!window\.HanziWriter\)throw 1;meter\(\);render\(\)\}\)", t)

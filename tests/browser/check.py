@@ -22,7 +22,7 @@ def data():
         if iso.replace('-', '') not in ics: bad.append(f'{name} exam is {iso} in subj.js but not in exams.ics')
     before = rd('index.html'); subprocess.run([sys.executable, 'build/build.py'], cwd=ROOT, check=True, capture_output=True)
     if rd('index.html') != before: bad.append('index.html was not built from src/ (it is now: commit it)')
-VIEWS = ['plan', 'lib', 'write', 'quiz', 'speak', 'dlg', 'mock', 'weak', 'track', 'cal', 'me']
+VIEWS = ['plan', 'learn', 'lib', 'write', 'quiz', 'speak', 'dlg', 'mock', 'weak', 'track', 'cal', 'me']
 FONT = "()=>[...document.querySelectorAll('.py,.py2,.sp,.bxpy')].filter(e=>e.getClientRects().length&&!getComputedStyle(e).fontFamily.startsWith('Pinyin')).length"
 async def pages():
     async with async_playwright() as p:

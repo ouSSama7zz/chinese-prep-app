@@ -35,7 +35,7 @@
   var o={},k;for(k in A)o[k]=A[k];
   for(k in B){var x=o[k],y=B[k];if(x===undefined){o[k]=y;continue}
    if(k.indexOf('#pt')==0&&x&&y&&typeof x=='object'&&typeof y=='object'){o[k]=bNewer?Object.assign({},x,y):Object.assign({},y,x);continue} // plan ticks: keep both
-   if(x&&y&&typeof x=='object'&&typeof y=='object'&&!Array.isArray(x)&&!Array.isArray(y)&&('r' in x||'r' in y)){o[k]=(+y.r||0)>(+x.r||0)?y:x;continue} // writing: keep the most tries
+   if(x&&y&&typeof x=='object'&&typeof y=='object'&&!Array.isArray(x)&&!Array.isArray(y)&&('r' in x||'r' in y)){var w=(+y.r||0)>(+x.r||0)?y:x,z=w===y?x:y,m={},j;for(j in w)m[j]=w[j];if(!m.v&&z.v){m.v=z.v;if(z.va)m.va=z.va}if(z.k)m.k=z.k;if(z.vm)m.vm=z.vm;if(z.q)m.q=(m.q||0)|z.q;o[k]=m;continue} // words: keep the most writing tries, and everything that was learned on either phone
    if(Array.isArray(x)&&Array.isArray(y)){o[k]=y.length!=x.length?(y.length>x.length?y:x):(bNewer?y:x);continue} // mock history: keep the longer
    o[k]=bNewer?y:x}
   return JSON.stringify(o)}
