@@ -1121,23 +1121,23 @@ function renderPlanClosed(){const I=SUBJ_INFO[SUBJ],d=examDay(SUBJ),L=(()=>{try{
 /* a plan step of a finished exam can't stay as the "Next part" step */
 try{if(PSTEP&&PSTEP.s&&examOver(PSTEP.s))setPstep(null)}catch(e){}
 
-/* ---------- Second language for the meanings (optional): English + العربية or English + Монгол ---------- */
-const MLANGS={ar:{n:'العربية',s:'عربي',f:'ar.json',t:'Show Arabic meanings'},mn:{n:'Монгол',s:'Монгол',f:'mn.json',t:'Show Mongolian meanings'}};
-var ML='',TR={};try{const v=localStorage.getItem('w15-ar');ML=v==='1'?'ar':MLANGS[v]?v:''}catch(e){}   // '1' = Arabic (older versions), 'mn' = Mongolian
+/* ---------- Second language for the meanings (optional): English + العربية / Français / Монгол ---------- */
+const MLANGS={ar:{n:'العربية',s:'عربي',f:'ar.json',t:'Show Arabic meanings'},fr:{n:'Français',s:'Français',f:'fr.json',t:'Show French meanings'},mn:{n:'Монгол',s:'Монгол',f:'mn.json',t:'Show Mongolian meanings'}};
+var ML='',TR={};try{const v=localStorage.getItem('w15-ar');ML=v==='1'?'ar':MLANGS[v]?v:''}catch(e){}   // '1' = Arabic (older versions), 'fr' = French, 'mn' = Mongolian
 const RLI='\u2067',PDI='\u2069',mlWrap=a=>ML=='ar'?RLI+a+PDI:a;
 function arData(D){if(!D||!D.LIB)return;const T=ML&&TR[ML];
  D.LIB.forEach(w=>{if(w.e0==null)w.e0=w.e;const a=T&&((ML=='ar'&&w.ar)||T.w[w.e0]);w.e=a?w.e0+' · '+mlWrap(a):w.e0});
  const S=D.SENT||{};Object.keys(S).forEach(h=>S[h].forEach(x=>{if(x.length<3)return;if(x[3]==null)x[3]=x[2];const a=T&&T.s[x[3]];x[2]=a?x[3]+'\n'+mlWrap(a):x[3]}))}
 function arAll(){Object.keys(DATA).forEach(k=>arData(DATA[k]));try{W.forEach(x=>{const l=LIB.find(w=>w.h==x.h&&w.l==x.l)||LIB.find(w=>w.h==x.h);if(l)x.e=l.e})}catch(e){}
- const C=document.documentElement.classList;C.toggle('ar-on',!!(ML=='ar'&&TR.ar));C.toggle('mn-on',!!(ML=='mn'&&TR.mn));document.querySelectorAll('[data-arset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arset==(ML||'0'))))}
+ const C=document.documentElement.classList;C.toggle('ar-on',!!(ML=='ar'&&TR.ar));C.toggle('ltr2-on',!!(ML&&ML!='ar'&&TR[ML]));C.toggle('mn-on',!!(ML=='mn'&&TR.mn));document.querySelectorAll('[data-arset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arset==(ML||'0'))))}
 function arLoad(){const k=ML;if(!k||TR[k])return Promise.resolve(TR[k]);return fetch(MLANGS[k].f).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>TR[k]=j).catch(()=>null)}
 async function setAr(k){ML=MLANGS[k]?k:'';try{localStorage.setItem('w15-ar',ML=='ar'?'1':ML||'0')}catch(e){}const want=ML;if(ML)await arLoad();if(ML!==want)return;arAll();const y=window.scrollY;render();window.scrollTo(0,y)}
 if(ML)arLoad().then(()=>{arAll();if(DATA[SUBJ]){const y=window.scrollY;render();window.scrollTo(0,y)}});
 /* one translated line under an English line (presentation, My information) */
 const MAKEIT='Make it yours: change the names, numbers, places and food to your real life. Keep the same sentence patterns.';
 const MAKEIT_AR='اجعله خاصًّا بك: غيّر الأسماء والأرقام والأماكن والطعام حسب حياتك الحقيقية، واحتفظ بنفس أنماط الجمل.';
-function mlOf(e){return ML=='ar'?(e==MAKEIT?MAKEIT_AR:((SB||{}).PRESAR||{})[e]):ML=='mn'&&TR.mn?TR.mn.p[e]:''}
-function mlSmall(e){const a=mlOf(e);return a?ML=='ar'?`<small class="pr-ar" dir="rtl" lang="ar">${esc(a)}</small>`:`<small class="pr-mn" lang="mn">${esc(a)}</small>`:''}
+function mlOf(e){return ML=='ar'?(e==MAKEIT?MAKEIT_AR:((SB||{}).PRESAR||{})[e]):ML&&TR[ML]?TR[ML].p[e]:''}
+function mlSmall(e){const a=mlOf(e);return a?ML=='ar'?`<small class="pr-ar" dir="rtl" lang="ar">${esc(a)}</small>`:`<small class="pr-l2" lang="${ML}">${esc(a)}</small>`:''}
 function mlBtns(){return `<button type="button" data-arset="0" aria-pressed="${!ML}">English</button>${Object.keys(MLANGS).map(k=>`<button type="button" data-arset="${k}" aria-pressed="${ML==k}" lang="${k}">English + ${MLANGS[k].n}</button>`).join('')}`}
 function arSwitch(cls){return `<div class="arsw ${cls||''}" role="group" aria-label="Meanings language"><span>Meanings</span>${mlBtns()}</div>`}
 document.addEventListener('click',e=>{const q=e.target.closest('[data-arq]');if(q){e.preventDefault();e.stopPropagation();setAr(ML==q.dataset.arq?'':q.dataset.arq);return}const b=e.target.closest('[data-arset]');if(!b)return;e.preventDefault();e.stopPropagation();setAr(b.dataset.arset)},true);
@@ -1704,7 +1704,7 @@ async function renderMe(){const t0=tok;
  <section class="panel" id="me-mail" hidden></section>
 
  <section class="panel"><h3>Appearance</h3><div class="me-theme" role="group" aria-label="Theme">${[['auto','Auto','Follows your phone'],['light','Light','Always light'],['dark','Dark','Easier at night']].map(([v,l,d])=>`<button type="button" data-theme-set="${v}" aria-pressed="${th==v}"><span class="me-sw ${v}"></span><b>${l}</b><small>${d}</small></button>`).join('')}</div>
-  <p class="tip">Sound, Arabic or Mongolian meanings, pinyin and writing repetitions are in <button type="button" class="linkbtn" data-me="settings">Settings</button>.</p></section>
+  <p class="tip">Sound, Arabic, French or Mongolian meanings, pinyin and writing repetitions are in <button type="button" class="linkbtn" data-me="settings">Settings</button>.</p></section>
  </section>`;
  const m=$('main');
  m.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{themeSet(b.dataset.themeSet);m.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-pressed',x===b))});

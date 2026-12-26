@@ -1,0 +1,738 @@
+tu, toi
+bon, bien, d'accord
+vous (pluriel)
+vous (politesse)
+bonjour, salut
+bonjour (politesse)
+cheval
+tigre
+oie
+poisson
+raisin
+pêche (fruit)
+Coca-Cola
+chocolat
+olympique (Jeux olympiques)
+mangue
+Canada
+matin, tôt le matin
+bonjour (le matin)
+être (suis / es / est / sommes…)
+quel, lequel
+pays, nation
+personne, gens
+je, moi
+nous
+il, lui
+elle
+ils, eux
+professeur, enseignant
+Royaume-Uni
+États-Unis
+Chine
+Le cours commence.
+Lisez après moi.
+Écoutez ma prononciation.
+Très bien.
+Le cours est terminé.
+ananas
+fraise
+pomme
+chaussettes
+pantalon
+chemise
+s'appeler (nom de famille) ; nom de famille
+que, quoi, quel
+s'appeler, appeler
+nom, prénom
+… et toi ? (particule interrogative)
+puis-je vous demander…
+s'il vous plaît, je vous prie
+demander, poser une question
+votre nom de famille (politesse)
+Yamada Yu (étudiant japonais)
+Japon
+Li Meili (étudiante américaine)
+Zhang (nom de famille) ; spécificatif des objets plats (L7)
+Ouvrez le livre.
+Écoutez l'enregistrement.
+Avez-vous bien entendu ?
+Avez-vous des questions ?
+Relisez encore une fois, s'il vous plaît.
+un (1)
+deux (2)
+trois (3)
+quatre (4)
+cinq (5)
+six (6)
+sept (7)
+huit (8)
+neuf (9)
+dix (10)
+pain
+lait
+œuf
+chaussures
+T-shirt
+pull
+ceci, ce, cette (proche)
+livre
+cela, ce, cette (loin)
+aussi
+particule des questions oui/non
+ne… pas, non
+café
+thé
+voiture
+dictionnaire
+qui
+camarade de classe, camarade d'école
+de (possession)
+anglais (langue)
+chinois (langue)
+banane
+pastèque
+jupe
+short
+chapeau, casquette
+avoir ; il y a
+combien (petit nombre)
+spécificatif des livres
+deux (devant un spécificatif)
+tous, tous les deux
+combien
+spécificatif général
+ami, amie
+classe (groupe d'élèves)
+homme, masculin
+femme, féminin
+étudiant étranger, étudiant international
+et, avec
+spécificatif des hauts (chemises, pulls)
+spécificatif des choses longues (pantalons, routes, rivières)
+Allemagne
+Viêt Nam
+cent (100)
+raviolis chinois (jiaozi)
+orange (fruit)
+petit pain farci à la vapeur (baozi)
+assiette
+bol
+veste matelassée (en coton)
+concombre
+écharpe
+cravate
+serviette (de toilette)
+route, rue
+rivière, fleuve
+argent (monnaie)
+jin (un demi-kilo, 500 g)
+kuai (yuan, à l'oral)
+poire
+acheter
+en tout, au total
+rendre la monnaie ; chercher (L7)
+vraiment
+cher
+sorte, espèce
+mao (0,10 yuan)
+très, particulièrement
+bon (à manger), délicieux
+bon marché, pas cher
+sucré
+certainement, sûrement
+yuan (forme écrite)
+fen (0,01 yuan) ; minute (L9)
+RMB, monnaie chinoise
+tomate
+litchi
+kiwi
+… (suggestion : « allons… », « … d'accord ? »)
+bâtiment, immeuble
+être à, se trouver à (un endroit)
+où
+devant
+derrière
+est, côté est
+ouest, côté ouest
+sud, côté sud
+nord, côté nord
+à l'intérieur, dedans
+à l'extérieur, dehors
+gymnase
+à côté de
+justement, exactement
+ensemble
+aller
+élève, étudiant
+connaître (une personne)
+très
+content, heureux
+supermarché
+là-bas
+regarder, voir, lire
+ici
+bibliothèque
+banque
+grand magasin, centre commercial
+loin
+endroit, lieu
+Wang Ying (étudiante chinoise)
+Banque de Chine
+spécificatif des stylos
+stylo
+papier
+journal
+carte, plan (géographie)
+peinture, tableau
+carte (à jouer, bancaire…)
+CD, disque
+table, bureau (meuble)
+lit
+viande
+biscuit
+gâteau
+paire (chaussures, chaussettes, baguettes)
+baguettes
+aujourd'hui
+mois
+date (jour du mois)
+semaine
+lundi
+mardi
+mercredi
+jeudi
+vendredi
+samedi
+dimanche
+dimanche (soutenu)
+demain
+matinée (avant midi)
+cours, leçon
+ne pas avoir ; il n'y a pas
+mère
+venir
+juste, exact, correct
+ah, oh (je vois)
+après-demain
+après-midi
+vouloir, avoir envie de ; penser
+librairie
+après, plus tard
+temps (durée)
+d'accord, ça va
+pardon, désolé
+expression orale (cours)
+chinois intégré (cours)
+compréhension orale (cours)
+écriture des caractères
+musique
+film
+petit pain à la vapeur (nature)
+riz cuit
+zongzi (gâteau de riz gluant)
+tous les jours, chaque jour
+chaque
+jour
+heure (… heures)
+se lever
+minute(s)
+manger
+repas
+petit-déjeuner
+déjeuner
+dîner
+petit-déjeuner (soutenu)
+déjeuner (soutenu)
+dîner (soutenu)
+pourquoi
+parfois
+salle de classe
+demi, moitié
+maintenant
+manquer, moins (差五分八点 = 8 h moins 5)
+quart (d'heure)
+vouloir, avoir besoin de
+encore, aussi, en plus
+souvent
+soir, nuit
+étudier, apprendre
+aller sur Internet
+pouvoir, être permis
+Lin Xiaodi (étudiant chinois)
+Corée du Sud
+papaye
+grenade (fruit)
+vin
+à, dans, sur (un endroit)
+quelques, des (pluriel)
+sur (après un nom)
+dans (après un nom)
+hôpital
+fruit
+derrière, à l'arrière
+médecin
+caractère (écrit)
+école
+magasin
+que s'est-il passé ? qu'est-ce qu'il y a ?
+aimer ; amour
+il y a / avoir
+ces, ceux-ci
+David
+eau
+pouvoir, être capable de
+boire
+chaud
+aimer, aimer bien
+froid
+moment, temps
+prochain (下个月 = le mois prochain)
+habiter, loger
+Pékin
+quand
+manquer (penser à qqn) ; vouloir
+cette année
+papa
+maman
+Sally
+quel, lequel
+date (jour du mois) ; numéro
+prendre (un avion, un bus) ; s'asseoir
+avion
+huit
+cinq
+quarante
+minute
+repas, riz cuit
+pas (encore), ne… pas (passé)
+six
+heureux, content
+après-midi
+(particule : et toi ? / pas encore)
+matinée
+midi
+hier
+devant
+dormir, se coucher
+rentrer, retourner
+peu ; moins
+connaître, faire la connaissance de
+travailler ; travail
+an, année
+fils
+eau chaude
+beaucoup ; plus
+fille (enfant de qqn)
+ce n'est pas grave
+Nick
+un
+deux
+trois
+quatre
+sept
+neuf
+dix
+cent
+mille
+dix mille
+personne, gens
+bouche ; (spécificatif des membres de la famille)
+bon, bien
+petit frère
+très
+leçon, cours
+de nouveau, encore
+s'exercer (dans 学习)
+voler (dans l'air)
+enfant ; (suffixe de nom -zi)
+fils ; (suffixe -r)
+montagne
+(dans 什么, 怎么)
+cœur
+lait ; grand-mère (奶奶)
+concave (exemple de 横折折)
+convexe (exemple de 横折折折)
+(spécificatif des fleurs) — exemple de 横折弯
+et ; atteindre — exemple de 横折折撇
+récipient antique (tripode) — exemple de 竖折折
+spécial — exemple de 竖折撇
+soleil ; jour
+lune ; mois
+feu
+bœuf, vache
+pluie
+femme, féminin
+melon, courge
+roi ; (nom de famille Wang)
+véhicule, voiture
+anniversaire
+la lune
+pleuvoir
+train
+en haut, sur, au-dessus
+en bas, sous, au-dessous
+milieu
+racine ; (spécificatif des livres)
+fin, bout
+ciel ; jour
+trop, très
+avoir cours, aller en cours
+finir les cours
+week-end
+le soleil
+lame, tranchant (刀 + un point)
+bois, bosquet
+forêt
+pas (marche)
+regarder, voir
+avoir
+maison, famille
+clair, lumineux
+se reposer
+beau
+paix, sécurité
+comparer ; que (comparaison)
+s'asseoir
+alcool, vin
+souhaiter
+se promener
+forêt (trois arbres)
+courir vite
+il, lui
+(suffixe du pluriel)
+faire
+corps
+s'appeler ; appeler
+(particule de suggestion)
+(particule interrogative)
+(particule des questions oui/non)
+petite sœur
+grande sœur
+elle
+nom de famille ; s'appeler (nom de famille)
+chinois (langue)
+ne pas (avoir)
+joli, beau
+huile
+tôt
+tard ; soir
+jus de fruits
+lettre ; croire
+chanter
+se marier
+laver
+dire (à qqn), informer
+mer
+nager
+étoile
+(dans 蚂蚁 fourmi) — 虫 + son 马
+monter (cheval, vélo) — 马 + son 奇
+tante (sœur du père)
+paysage
+changer, transformer
+épouser (pour un homme)
+faire faire, utiliser ; envoyé
+aspirer, inspirer
+épouse
+lire (à voix haute)
+merci
+langue (parlée)
+qui
+s'il vous plaît ; inviter
+parler, dire
+mot
+période (星期 semaine)
+œil, yeux
+tasse, verre
+table
+bâtiment, étage
+arbre
+neige
+zéro
+machine (飞机 avion)
+dire (告诉)
+discuter (讨论)
+sourcil
+aveugle
+échelle, escalier (电梯 ascenseur)
+matin (朝阳)
+regarder au loin ; espérer
+brouillard
+tonnerre
+entrer
+camarade de classe
+content
+magasin
+habiter
+vers, en direction de
+corps, santé
+très, extrêmement
+cantine
+préparer, se préparer
+entreprise, société
+vêtements
+être
+examen
+bleu
+basket-ball
+la Grande Muraille
+grandir
+trouver, penser
+faire la grasse matinée
+loisir, passe-temps
+pratique, commode
+nouilles instantanées
+enseigner
+mathématiques
+main
+montre
+légume ; plat
+menu, carte (restaurant)
+téléphone
+ordinateur
+couleur
+blanc
+rouge
+chaussure
+chaussures de sport, baskets
+football
+badminton
+poulet (viande)
+nouilles
+anglais (langue)
+argent liquide, espèces
+serveur, serveuse
+acteur, actrice
+laitue, salade
+tennis
+porc (viande)
+pantoufles, chaussons
+expression idiomatique (chengyu)
+vendeur, vendeuse
+bon, bien
+non, ne… pas
+de rien, je vous en prie
+au revoir
+s'appeler
+(particule de possession)
+pays
+(particule interrogative : et … ?)
+(spécificatif des membres de la famille)
+combien
+ans (âge)
+(particule : changement / action accomplie)
+combien (âge, taille…) ; beaucoup
+grand, gros ; âgé (âge)
+savoir (faire)
+parler, dire
+plat, nourriture
+délicieux, bon
+écrire
+caractère chinois
+caractère
+comment
+date (jour du mois)
+regarder, lire
+vouloir, avoir envie de
+(spécificatif général)
+yuan (à l'oral)
+petit
+chat
+être à, se trouver ; à, dans
+chien
+chaise
+sous, en dessous
+sur, au-dessus
+(spécificatif des livres)
+ne pas avoir ; il n'y a pas
+s'asseoir ; prendre (un transport)
+prendre un repas
+rentrer, retourner
+avant
+temps, météo
+comment est-ce ?
+trop, tellement
+mademoiselle, jeune femme
+aimer
+quelques, des
+allô (au téléphone)
+matin, matinée
+télévision
+donner ; à, pour
+téléphoner
+chose, affaire
+un peu
+voir, apercevoir
+monsieur
+conduire ; ouvrir
+voiture, véhicule
+revenir
+beau, joli
+(particule exclamative)
+peu
+pas mal de, beaucoup
+université
+restaurant ; hôtel
+taxi
+écouter
+voyager
+le plus
+sport, exercice
+jouer au football
+vouloir ; aller (futur)
+nouveau, neuf
+il, elle (animal, chose)
+être malade
+chaque
+tôt le matin
+courir, faire du jogging
+médicament
+sortir de l'hôpital
+grand, haut
+mètre
+savoir
+occupé
+livrer ; offrir (un cadeau)
+un peu, un instant (après un verbe)
+chambre, pièce
+mari
+à côté de
+gauche, côté gauche
+répondre (au téléphone) ; aller chercher (qqn)
+soir
+commencer
+déjà
+long
+aider
+présenter
+préparer ; prévoir de
+justement, alors
+(spécificatif des vêtements, des affaires)
+encore ; aussi ; assez
+pouvoir ; pas mal
+pas mal, assez bien
+sens, signification
+juste, correct ; à, envers
+porte
+vélo
+mouton, agneau (viande)
+jouer au basket
+parce que
+donc, c'est pourquoi
+kilogramme
+aéroport
+à (telle distance) de
+bus
+heure (durée)
+lent
+rapide ; bientôt
+passer, fêter / (particule : expérience vécue)
+marcher ; partir
+arriver
+encore, de nouveau ; ensuite
+laisser, faire faire, demander de
+attendre
+chercher
+chose, affaire
+serveur
+noir
+faux, erroné
+de, depuis
+danser
+premier
+espérer
+question, problème
+souhaiter la bienvenue, accueillir
+aller au travail
+comprendre
+finir
+question, exercice (d'examen)
+cours, leçon
+ne… pas (interdiction)
+grand frère
+être en train de
+téléphone portable
+enfant
+droite, côté droit
+que (comparaison)
+parler
+peut-être, possible
+l'année dernière
+(particule du complément)
+degré
+porter (un vêtement), mettre
+proche, près
+(particule : état qui dure)
+prendre, tenir
+crayon
+classe
+rire, sourire
+carrefour, croisement
+tout droit ; tout le temps
+intéressant
+mais
+bien que
+fois
+jouer, s'amuser
+ensoleillé
+couvert, nuageux
+Nouvel An
+billet, ticket
+gare
+tout le monde
+encore plus
+écureuil
+être à la maison
+monter à la montagne
+combien (d'animaux) ? 只 = spécificatif des animaux
+glace
+hirondelle
+difficile
+grand-père (père du père)
+grand-mère (mère du père)
+oncle (petit frère du père)
+tante ; femme de l'âge de ta mère
+novembre
+membres de la famille
+jambon
+eau glacée
+bœuf (viande)
+parapluie
+petite amie
+pistache
+citrouille
+roi
+reine (épouse du roi)
+prince
+conduire (une voiture)
+saumon
+aller à la pêche
+finir le travail
+fin du semestre
+traits d'un caractère
+ordre des traits
+descendre de la montagne
+oiseau (dessin d'un oiseau)
+éléphant
+mouton, chèvre (dessin de ses cornes)
+insecte, ver
+tortue
+cerf
+arbre, bois (dessin d'un arbre)
+bambou (dessin de deux feuilles de bambou)
+oreille
+œil (mot ancien pour 眼睛)
+pied (comme dans 足球)
+porte (dessin d'un portail)
+filet (comme dans 上网)
+couteau
+vêtement (comme dans 衣服)
+petit bateau
+volcan (feu + montagne)
+bottes de pluie (pluie + chaussures)
+confiture (fruit + sauce)
+foule immense
+sucré (une bouche avec quelque chose dedans)
+tranche, morceau plat (la moitié d'un arbre)
+pouce (mesure ; une marque près de la main)

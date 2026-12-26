@@ -1,0 +1,380 @@
+Bonjour !
+Es-tu étudiant ?
+Comment t'appelles-tu ?
+Bonjour ! (politesse)
+Puis-je vous demander votre nom de famille ?
+Bonjour, professeur ! (le matin)
+Bonjour à tous !
+De quel pays venez-vous ?
+Votre professeur est-il chinois ?
+Je vais bien.
+Cette pomme est très bonne.
+D'accord, allons-y ensemble.
+Bonjour, je suis étudiant étranger.
+Bonjour, professeur !
+Bonjour, excusez-moi, où est la banque ?
+Notre professeur est chinois.
+Professeur, j'ai une question.
+Je suis étudiant.
+C'est un étudiant chinois.
+Combien y a-t-il d'élèves dans votre classe ?
+C'est un professeur (homme).
+Il y a dix garçons dans notre classe.
+Ton ami est-il un homme ?
+C'est une professeure (femme).
+Combien y a-t-il de filles dans notre classe ?
+Cette camarade de classe est japonaise.
+Je suis étudiant étranger.
+C'est mon livre.
+C'est un bon ami à moi.
+Lequel veux-tu ?
+Dans quelle classe es-tu ?
+De quel pays vient cet étudiant étranger ?
+Mon ami est américain.
+C'est du thé chinois.
+Il est chinois.
+Combien de personnes y a-t-il dans votre classe ?
+Cette personne est mon professeur.
+Je veux acheter une pomme.
+Je ne suis pas professeur.
+Je vais bien, et toi ?
+Allons-y ensemble.
+Nous sommes de bons amis.
+Notre cours commence à huit heures.
+Qui est-ce ?
+C'est mon camarade de classe.
+Comment s'appelle-t-il ?
+C'est la professeure Zhang.
+C'est mon amie.
+De quel pays vient-elle ?
+Ils sont américains.
+Ce sont mes camarades de classe.
+Où vont-ils ?
+J'apprends le chinois en Chine.
+Les pommes en Chine sont bon marché.
+Il est américain.
+Mon ami est aux États-Unis.
+Le café est-il cher aux États-Unis ?
+Elle est britannique.
+Notre professeur est-il britannique ?
+Il veut aller au Royaume-Uni.
+Bonjour ! (le matin)
+Je me lève tous les matins à sept heures.
+Le matin, je bois du café.
+Avons-nous cours demain matin ?
+Le cours commence, ouvrez votre livre, s'il vous plaît.
+Le cours est terminé !
+À quelle heure finissez-vous les cours ?
+Après les cours, allons manger ensemble.
+Quel est ton nom de famille ?
+Mon nom de famille est Wang.
+Le nom de famille de notre professeur est Zhang.
+Je m'appelle Li Meili.
+Comment s'appelle-t-elle ?
+Qu'est-ce que c'est ?
+Que veux-tu acheter ?
+Quelle question as-tu ?
+Comment s'appelle le professeur ?
+Comment s'appelle ton ami ?
+Excusez-moi, où est la banque ?
+Excusez-moi, quelle heure est-il ?
+Excusez-moi, combien coûte ceci ?
+Professeur, quel est votre nom de famille ?
+Votre nom de famille ? — Mon nom de famille est Li.
+Je suis américain, et toi ?
+Où est mon livre ?
+Il est japonais.
+Il y a des étudiants japonais dans notre classe.
+Elle veut aller au Japon.
+J'ai un livre.
+J'achète une pomme.
+Aujourd'hui, c'est le 1er.
+Aujourd'hui, c'est le 2.
+Demain, c'est le 5 février.
+Il y a douze étudiants étrangers dans notre classe.
+J'ai trois amis chinois.
+Aujourd'hui, c'est mercredi.
+Trois yuans le jin.
+J'achète quatre pommes.
+Aujourd'hui, c'est le 4.
+Demain, c'est jeudi.
+Celui-ci coûte cinq yuans.
+Il y a cinq filles dans notre classe.
+Demain, c'est le 5.
+Aujourd'hui, c'est samedi.
+Six yuans le jin.
+Je me lève à six heures.
+Il est sept heures maintenant.
+Sept yuans en tout.
+J'ai sept livres.
+Voici huit yuans de monnaie.
+Demain, c'est le 8 mars.
+Le cours finit à neuf heures.
+Celui-ci coûte neuf yuans.
+Aujourd'hui, c'est le 9.
+Voici dix yuans.
+Notre cours finit à dix heures.
+Aujourd'hui, c'est le 10.
+C'est mon ami.
+Combien coûte ceci ?
+Qu'est-ce que c'est, là-bas ?
+Qui est-ce, là-bas ?
+C'est mon livre, celui-là.
+Je suis étudiant aussi.
+Je veux y aller aussi.
+Il est américain aussi.
+As-tu le temps ?
+Comment vas-tu ?
+Celui-ci n'est pas cher.
+Je n'y vais pas.
+Je ne suis pas chinois.
+À qui est ce livre ?
+Qui cherches-tu ?
+À qui est ce dictionnaire ?
+Mon professeur est chinois.
+C'est le café de mon ami.
+C'est un livre de chinois.
+Je veux aller à la librairie acheter des livres.
+Combien de livres as-tu ?
+Je veux acheter un dictionnaire.
+As-tu un dictionnaire de chinois ?
+J'apprends le chinois.
+Ton chinois est très bon.
+Il est professeur de chinois.
+Il est professeur d'anglais.
+Est-ce un livre d'anglais ?
+J'ai un dictionnaire d'anglais.
+C'est du pain.
+Le matin, je mange du pain.
+Combien coûte le pain ?
+Combien coûte un jin de pommes ?
+Je veux acheter des pommes.
+Ce type de pomme est vraiment sucré !
+Est-ce du café ?
+Je bois du café tous les matins.
+Le café est-il cher ?
+C'est du thé, pas du café.
+Je bois du thé.
+Bois-tu du thé ?
+C'est une voiture.
+À qui est cette voiture ?
+Je n'ai pas de voiture.
+De quel pays vient ton camarade de classe ?
+Nous sommes camarades de classe.
+Je vais au supermarché avec un camarade de classe.
+J'ai un livre de chinois.
+Y a-t-il du pain au supermarché ?
+Quelle heure est-il maintenant ?
+Combien de bons amis as-tu ?
+Quel jour du mois sommes-nous ?
+Combien en tout ?
+J'ai deux dictionnaires.
+Je veux acheter un livre.
+Combien coûte ce livre ?
+J'achète trois pommes.
+J'ai deux amis chinois.
+Qui est cette personne ?
+Combien coûte ce vêtement ?
+Je veux acheter une chemise.
+Ce pull est vraiment bon marché !
+Combien coûte ce pantalon ?
+Je veux acheter une écharpe.
+Ce pantalon n'est pas cher.
+Je veux deux pommes.
+Deux yuans le jin.
+Notre classe a deux professeurs.
+Nous sommes tous des étudiants étrangers.
+Ni les pommes ni les poires ne sont chères.
+Ce sont tous mes amis.
+Lui et moi sommes camarades de classe.
+J'achète des pommes et des poires.
+Veux-tu y aller avec moi ?
+Cet après-midi, mon ami vient me voir.
+Combien y a-t-il d'élèves dans notre classe ?
+Combien y a-t-il d'étudiants étrangers dans votre classe ?
+Il est allemand.
+Mon ami est en Allemagne.
+Les pommes sont-elles chères en Allemagne ?
+Elle est vietnamienne.
+Il y a des étudiants vietnamiens dans notre classe.
+Il veut aller au Viêt Nam.
+Celui-ci coûte cent yuans.
+Cent yuans en tout.
+J'ai cent livres.
+Je n'ai pas d'argent.
+J'achète deux jin de poires.
+La pastèque est à trois yuans le jin.
+7,20 yuans en tout.
+Voici 2,80 yuans de monnaie.
+Ce livre coûte 30 yuans.
+Celui-ci coûte 10 yuans.
+La pastèque est à 0,80 yuan le jin.
+1,50 yuan.
+0,80 yuan le jin.
+Il est 8 h 10 maintenant.
+Huit heures moins cinq (7 h 55).
+0,55 yuan.
+Je vais au supermarché acheter du pain.
+Notre classe compte vingt personnes en tout.
+Je cherche le professeur Zhang.
+Combien coûte un jin de cette sorte ?
+Ce type de pomme n'est pas cher.
+Je veux cette sorte.
+C'est vraiment cher !
+Celui-ci est très cher.
+Ce type de pomme est-il cher ?
+C'est vraiment bon marché !
+Celui-ci est-il bon marché ?
+Le pain du supermarché est bon marché.
+C'est vraiment délicieux !
+Ton chinois est vraiment bon !
+Cette pastèque est vraiment sucrée !
+Celui-ci est particulièrement bon.
+La pastèque est très bon marché.
+Ce type de pomme est particulièrement sucré.
+Ce pain est-il bon ?
+Les raviolis chinois sont très bons.
+Cette sorte-là n'est pas sucrée.
+Ce type de pomme est-il sucré ?
+Les poires sont très sucrées.
+Celui-ci est sûrement bon.
+Demain, j'irai certainement.
+Tu dois absolument venir !
+Combien coûte un jin de poires ?
+J'achète deux poires.
+Ce type de poire est très sucré.
+Combien coûte un jin de pastèque ?
+La pastèque est vraiment bon marché !
+Je veux acheter une pastèque.
+Bonjour, puis-je vous demander votre nom de famille ?
+Bonjour à tous ! (le matin)
+Lisez après moi.
+Lisez après moi, s'il vous plaît.
+Lisez après moi : bonjour !
+Écoutez ma prononciation.
+Écoutez ma prononciation, s'il vous plaît.
+Écoutez ma prononciation et lisez après moi.
+Très bien !
+Je vais très bien.
+Je veux acheter un pantalon.
+Cet après-midi, je vais acheter un pantalon.
+Entrez, s'il vous plaît.
+Ouvrez votre livre, s'il vous plaît.
+Relisez encore une fois, s'il vous plaît.
+Je voudrais poser une question.
+Demande au professeur.
+Je m'appelle Yamada Yu.
+Yamada Yu est japonais.
+Yamada Yu est mon camarade de classe.
+Mon nom de famille est Li, je m'appelle Li Meili.
+Li Meili est américaine.
+Li Meili veut aller à la librairie cet après-midi.
+J'achète une carte (plan).
+Ouvrez le livre.
+Le cours commence, ouvrez votre livre.
+Écoutez l'enregistrement.
+Écoutez l'enregistrement, s'il vous plaît.
+Écoutons l'enregistrement.
+Avez-vous bien entendu ?
+Avez-vous tous bien entendu ?
+Avez-vous bien entendu ? Relisez encore une fois.
+Des questions ?
+Avez-vous des questions ?
+Des questions ? — Non.
+Relisez encore une fois.
+Professeur, relisez encore une fois, s'il vous plaît.
+Ce sont des yuans (RMB).
+As-tu des yuans (RMB) ?
+Je n'ai pas de yuans (RMB).
+Allons au supermarché.
+Où est le bâtiment des étudiants étrangers ?
+Le bâtiment des étudiants étrangers n'est pas loin.
+Ce bâtiment-là est la bibliothèque.
+Où est la banque ?
+La bibliothèque est là-bas.
+Je suis dans la salle de classe.
+Où vas-tu ?
+Après les cours, où veux-tu aller ?
+Il y a un supermarché devant le bâtiment des étudiants étrangers.
+La banque est devant.
+Devant la bibliothèque, il y a le gymnase.
+Le supermarché est derrière la banque.
+Il y a une librairie derrière la salle de classe.
+Qui est derrière toi ?
+Le centre commercial est à l'est de la banque.
+La bibliothèque est du côté est.
+Qu'y a-t-il à l'est du supermarché ?
+La banque est à l'ouest du centre commercial.
+Le gymnase est du côté ouest.
+Il y a un supermarché à l'ouest du bâtiment des étudiants étrangers.
+La librairie est au sud de la bibliothèque.
+La banque est du côté sud.
+Au sud du gymnase, il y a le centre commercial.
+La cantine est au nord du gymnase.
+Le supermarché est du côté nord.
+Qu'y a-t-il au nord de la banque ?
+Il y a beaucoup de monde dans la salle de classe.
+Y a-t-il une banque dans le supermarché ?
+Le professeur est à l'intérieur.
+Je suis dehors.
+Mon ami est dehors, il me cherche.
+Dehors, il y a une librairie.
+Ici, c'est le gymnase.
+C'est juste à côté du gymnase.
+Cet après-midi, je vais au gymnase.
+Il y a un supermarché à côté du bâtiment des étudiants étrangers.
+Le centre commercial est à côté de la banque.
+Qu'y a-t-il à côté de ta résidence ?
+Regarde, c'est juste là-bas.
+Quand je n'ai pas le temps, je ne prends pas de petit-déjeuner.
+Et si on allait à la librairie ensemble ?
+Viens manger avec moi.
+Je vais au supermarché.
+Enchanté de faire ta connaissance.
+Le connais-tu ?
+Je ne connais pas ce caractère.
+La banque est très loin.
+Cette pastèque est très sucrée.
+Je suis très content aujourd'hui.
+Maman est venue, je suis très content.
+Où est le supermarché ?
+Allons au supermarché ensemble.
+Les pommes du supermarché sont bon marché.
+Il y a une banque là-bas.
+L'après-midi, il va voir des amis.
+Je veux voir un film.
+La bibliothèque est ici.
+Les pastèques d'ici sont bon marché.
+Tous les après-midi, je vais étudier à la bibliothèque.
+La bibliothèque est-elle loin ?
+La banque est-elle loin ?
+Je veux aller à la Banque de Chine.
+Allons au centre commercial acheter des vêtements.
+Les articles du centre commercial sont très chers.
+Le bâtiment des étudiants étrangers est-il loin ?
+La librairie est très loin.
+À quel endroit est le supermarché ?
+Le supermarché est à cet endroit-là.
+Cet endroit est très bien.
+Wang Ying est une étudiante chinoise.
+Je cherche Wang Ying.
+Wang Ying a cours cet après-midi.
+Où est la Banque de Chine ?
+La Banque de Chine n'est pas loin.
+Je vais à la Banque de Chine.
+Quel jour de la semaine sommes-nous ?
+Aujourd'hui, je n'ai pas cours.
+Ma mère vient en mars.
+Aujourd'hui, c'est le 15.
+Quel jour serons-nous demain ?
+Une semaine a sept jours.
+Aujourd'hui, c'est lundi.
+Lundi matin, il y a un cours d'expression orale.
+Lundi, je vais à la banque.
+Demain, c'est mardi.
+Mardi après-midi, il y a un cours de compréhension orale.
+Aujourd'hui, c'est le mardi 4 février.
+Demain, c'est le mercredi 5 février.
+Mercredi, je n'ai pas cours.
+Jeudi après-midi, nous regardons un film.
+As-tu le temps jeudi ?

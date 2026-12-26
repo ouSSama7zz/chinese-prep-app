@@ -72,8 +72,8 @@ RAW = '''
 羊肉: 我喜欢吃羊肉。|I like lamb. ; 这个羊肉很好吃。|This lamb is delicious. ; 我们吃羊肉还是鸡肉？|Shall we eat lamb or chicken?
 面条: 我中午吃面条。|I eat noodles at noon. ; 来一碗面条吧。|A bowl of noodles, please. ; 这儿的面条很好吃。|The noodles here are good.
 打篮球: 我们去打篮球吧。|Let's go play basketball. ; 他打篮球打得很好。|He plays basketball well. ; 你喜欢打篮球吗？|Do you like basketball?
-因为: 因为下雨，所以我没去。|Because it rained, I didn't go. ; 我很累，因为昨天睡得很晚。|I'm tired because I slept late. ; 因为他生病了，所以没来。|He didn't come because he was ill.
-所以: 今天很冷，所以我穿了很多。|It's cold, so I wore a lot. ; 我很忙，所以不能去。|I'm busy, so I can't go. ; 他喜欢中国，所以学汉语。|He likes China, so he studies Chinese.
+因为: 因为下雨，所以我没去。|Because it rained, I didn't go. ; 我很累，因为昨天睡得很晚。|I'm very tired, because I went to bed late yesterday. ; 因为他生病了，所以没来。|He didn't come because he was ill.
+所以: 今天很冷，所以我穿了很多。|It's cold today, so I'm wearing a lot. ; 我很忙，所以不能去。|I'm busy, so I can't go. ; 他喜欢中国，所以学汉语。|He likes China, so he studies Chinese.
 公斤: 苹果多少钱一公斤？|How much is a kilo of apples? ; 我六十五公斤。|I weigh 65 kilos. ; 我买了两公斤鸡蛋。|I bought two kilos of eggs.
 机场: 我去机场接朋友。|I'm going to the airport to meet a friend. ; 机场离这儿很远。|The airport is far from here. ; 我们坐出租车去机场吧。|Let's take a taxi to the airport.
 路: 路上车很多。|There are many cars on the road. ; 我在去机场的路上。|I'm on my way to the airport. ; 这条路很长。|This road is long.
@@ -117,7 +117,7 @@ RAW = '''
 得: 你说得很好。|You speak very well. ; 他跑得很快。|He runs fast. ; 你穿得太少了。|You're wearing too little.
 妻子: 他妻子是老师。|His wife is a teacher. ; 我妻子做饭做得很好。|My wife cooks very well. ; 这是我的妻子。|This is my wife.
 度: 今天零下五度。|It's minus five today. ; 明天二十度。|Tomorrow it's twenty degrees. ; 今天多少度？|What's the temperature today?
-穿: 今天很冷，多穿点儿。|It's cold, wear more. ; 你穿得太少了。|You're wearing too little. ; 她穿着红色的衣服。|She's wearing red clothes.
+穿: 今天很冷，多穿点儿。|It's cold today, wear more. ; 你穿得太少了。|You're wearing too little. ; 她穿着红色的衣服。|She's wearing red clothes.
 进: 请进！|Come in, please! ; 他进教室了。|He went into the classroom. ; 我可以进来吗？|May I come in?
 近: 我家离学校很近。|My home is close to school. ; 商店很近，走路五分钟。|The shop is close, five minutes' walk. ; 你住得近吗？|Do you live nearby?
 着: 门开着呢。|The door is open. ; 他手里拿着一本书。|He's holding a book. ; 她笑着说：“你好！”|She said "Hello!" with a smile.
