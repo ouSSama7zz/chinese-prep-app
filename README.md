@@ -12,6 +12,7 @@ cd chinese-prep-app
 # edit files in src/ (app code in src/app, words in src/data)
 python build/build.py        # rebuilds index.html (needs Python 3, nothing to install)
 # open index.html in a browser to test
+python tests/browser/check.py # full check (once: pip install playwright && playwright install chromium)
 git add -A && git commit -m "what changed" && git push   # Vercel updates the live site in ~1 minute
 ```
 
@@ -28,7 +29,7 @@ build/       build scripts (python build/build.py)
 tools/       scripts that originally created the data and audio (reference only)
 tests/       local test servers and example browser tests
 CLAUDE.md    guide for Claude Code / developers
-audio/       64 MP3 files with all recordings (about 97 MB), loaded only when needed
+audio/       MP3 files with all recordings (about 200 MB), loaded only when needed
 admin.html   admin dashboard (open /admin) — password protected
 api/         backend on Vercel: register.js, login.js, track.js, progress.js, admin.js
 lib/db.js    shared backend code (Supabase calls, validation, rate limits)

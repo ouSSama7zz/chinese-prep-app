@@ -750,9 +750,12 @@ mark{background:#ffe9a8;color:#1d1719;border-radius:4px;padding:0 2px}.pc-wrap m
 .r2 .opts.bank .opt{align-content:center}@media(min-width:601px){.r2 .opts.bank{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .r2 .rtog{margin-bottom:12px}
 
-/* ===== Writing pages: clear English font (Atkinson), bigger and darker small text; pinyin keeps Figtree ===== */
+/* ===== Writing pages: clear English font (Atkinson), bigger and darker small text; pinyin uses the Pinyin font everywhere ===== */
 .lay,.nohint,.bxen{font-family:Atkinson,Figtree,"Noto Sans SC",system-ui,sans-serif}
-.lay .py,.lay .sp,.lay .bxpy,.nohint .py,.nohint .bxpy,.bxpy{font-family:Figtree,"Noto Sans SC",system-ui,sans-serif}
+.py,.py2,.sp,.bxpy,[data-bxi] small,.syl,.opt.sm small,.mopt .syl,#pin{font-family:Pinyin,Figtree,"Noto Sans SC",system-ui,sans-serif}
+.bxpy{font-size:28px;font-weight:700;line-height:1.45;min-height:41px;letter-spacing:.5px}
+.lay .py{font-size:32px;letter-spacing:.5px}
+.lay .sp{font-size:18px;line-height:1.6}
 .lay .panel .en{font-size:27px!important;font-weight:700!important;line-height:1.3}
 .bxen{font-size:16px;line-height:1.3;color:var(--ink);min-height:21px}
 .lay .se{font-size:17.5px;line-height:1.5;color:var(--ink)}

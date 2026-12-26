@@ -43,7 +43,7 @@ build/build_web.py    dist/artifact/index.html → index.html: inline data/fonts
 tools/                historical scripts that CREATED the data and audio (absolute sandbox paths, need textbooks/TTS models
                       that are not in this repo). Reference only — normal updates never need them.
 tests/server/         local backend: mock.js (Supabase stand-in on Postgres) + app2.js (Vercel-like server)
-tests/browser/        example Playwright test scripts (paths inside may need adjusting)
+tests/browser/        check.py = run before every push; reading_mock.py = plays the Reading mock; helper.py = shared setup
 ```
 
 ## My-Laoshi: HSK 1–4 (from 1 Jan 2027)
@@ -100,7 +100,8 @@ Needs the latest schema.sql and BREVO_API_KEY, MAIL_FROM, CRON_SECRET. Students 
 - Fixed-position elements have `offsetParent === null`; check visibility with `getClientRects().length`.
 - Phone breakpoint: `max-width:600px`. Bottom tab bar is 58px; floating buttons on the right: notebook (70px), Next part (130px). (The AI assistant was removed on request, 18 Dec 2026.) Writing boxes keep a free strip on the right for them.
 
-- Fonts: Figtree everywhere; the Writing pages (.lay, .nohint, .bxen) show English letters in Atkinson Hyperlegible Next (OFL, embedded by patch.py `ATK`; digits and pinyin stay in Figtree).
+- Fonts: Figtree everywhere; the Writing pages (.lay, .nohint, .bxen) show English letters in Atkinson Hyperlegible Next (OFL, embedded by patch.py `ATK`; digits stay in Figtree).
+  Pinyin (.py .sp .bxpy .syl …) uses `Pinyin` = src/vendor/fonts/pinyin-tones-*.woff2, a renamed subset of Andika (OFL) with all tone letters: give every new pinyin element one of these classes.
 
 ## App state (localStorage)
 
@@ -120,6 +121,9 @@ Needs the latest schema.sql and BREVO_API_KEY, MAIL_FROM, CRON_SECRET. Students 
 
 ## Testing
 
+- **Before every push:** `python build/build.py` then `python tests/browser/check.py` (setup once: `pip install playwright && playwright install chromium`).
+  It must print ALL OK: translations complete, exam dates equal in all places, index.html built, every page on phone + computer without errors or sideways scrolling.
+  For a new feature, write a small script with `from helper import *` (page(browser, device, js, time='2026-12-31T09:00:00+08:00') can fake the date and the settings) and look at screenshots.
 - Quick: open `index.html` directly in a browser (no login gate on file://).
 - Full backend locally: Postgres with `supabase/schema.sql` loaded into a database `t2` (user postgres / pw), then
   `cd tests/server && npm install && node mock.js` and `node app2.js` → http://127.0.0.1:8080 (admin key `test-admin-key-123`).
@@ -189,6 +193,14 @@ Needs the latest schema.sql and BREVO_API_KEY, MAIL_FROM, CRON_SECRET. Students 
   icon-round-512.png, header-wide.jpg (computer header; the logo baked into the original artwork was painted out — the real logo is HTML),
   header-phone.jpg (≤900px header + footer background; owner's 'Footer' artwork), logo-white.png (footer)), manifest.webmanifest (home-screen app). Icons are added by a small block at the end of subj.js; gate shows brand/icon-192.png.
 - Pending ideas: possibly remove the textbook dialogues (promised to the supervisor); run the latest schema.sql (feedback + progress stats in admin).
+
+## Working rules (agreed with the owner)
+
+- Start with `git pull`; never overwrite work pushed by another session. After a push, check that Vercel's deployment succeeded and open the live site.
+- Two copies: the website (main) and the Claude artifact 5c9bfdf6-75a5-4c3c-b8db-bd12283903e0. Only a Claude chat with the artifact tools can update the artifact; tell the owner when it is behind.
+- Keep these private: student data and backups (never in this public repo or in chat groups), the "My information" form (stays on the device).
+- Ask before creating accounts, accepting terms or turning the reminder emails on.
+- Do not promise "no mistakes" in translations: check them against the Chinese and say what was checked. New words need Arabic, French and Mongolian.
 
 ## Secrets
 
