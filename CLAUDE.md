@@ -1,7 +1,7 @@
 # CLAUDE.md — 中文 Exam prep (JUFE elementary Chinese)
 
 A revision web app for one class of JUFE (Jiangxi University of Finance and Economics) beginner Chinese students, for their December 2026 exams:
-Listening Thu 17 Dec · Speaking Interview Mon 21 Dec / Presentation Mon 28 Dec · Introduction to China Fri 25 Dec (calendar only, no content) · Comprehensive (HSK 1–2) Tue 29 Dec · Reading Wed 30 Dec.
+Listening Thu 17 Dec · Speaking Interview Mon 21 Dec / Presentation Mon 28 Dec · Introduction to China Fri 25 Dec (calendar only, no content) · Comprehensive (HSK 1–2) Tue 29 Dec · Reading Thu 31 Dec.
 Owner: Oussama Ziane (study commissioner). Made by Harbil Abdelghafour, Oussama Ziane, Ayoub Akacha, Islame Chahboune and Hafasa Mounji.
 
 Users are beginners, mostly on phones, many inside the WeChat browser in mainland China. Keep English simple. Phone layout matters most.
@@ -46,9 +46,9 @@ tests/server/         local backend: mock.js (Supabase stand-in on Postgres) + a
 tests/browser/        example Playwright test scripts (paths inside may need adjusting)
 ```
 
-## My-Laoshi: HSK 1–4 (from 31 Dec 2026)
+## My-Laoshi: HSK 1–4 (from 1 Jan 2027)
 
-- After the class exams (from 31 Dec 2026) the app shows **My-Laoshi** (我的老师): subjects HSK 1–4 (`H1`–`H4` in SUBJ_INFO), class exams behind a
+- After the class exams (from 1 Jan 2027) the app shows **My-Laoshi** (我的老师): subjects HSK 1–4 (`H1`–`H4` in SUBJ_INFO), class exams behind a
   "Class exams" button. Only ONE group is ever on the page (subjKeys: HSK levels or class exams; the button switches). Before that date HSK is hidden for everyone.
   Owner preview: `?preview=laoshi` (this tab only, `?preview=off` to undo). The old synced flag w15-preview is ignored and removed.
 - Data: `hsk/data_H1..4.json` (LIB with per-word Arabic `ar`, SENT, NOTES = key grammar, TITLES = units by topic, DLG, BANK mock, GUIDE = exam format/counts/

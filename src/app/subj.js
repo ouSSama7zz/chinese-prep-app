@@ -2,15 +2,15 @@
 /* ================= SUBJECT HUB ================= */
 const SUBJ_INFO={L:{n:'听力',e:'Listening',d:new Date(2026,11,17),f:null,lt:'初级听力 I · Lessons 1–9'},
  S:{n:'口语',e:'Speaking',d:new Date(2026,11,21),f:'data_S.json',lt:'HSK 1 conversation · Lessons 6–9'},
- R:{n:'阅读',e:'Reading',d:new Date(2026,11,30),f:'data_R.json',lt:'乐读 Book 1 · Lessons 1–9'},
+ R:{n:'阅读',e:'Reading',d:new Date(2026,11,31),f:'data_R.json',lt:'乐读 Book 1 · Lessons 1–9'},
  C:{n:'综合',e:'Comprehensive',d:new Date(2026,11,29),f:'data_C.json',lt:'HSK Standard Course 1–2 · 30 lessons'},
  H1:{n:'HSK 1',e:'HSK 1',d:null,f:'hsk/data_H1.json',lt:'HSK 3.0 · Level 1 · 300 words',hl:1,nw:300},
  H2:{n:'HSK 2',e:'HSK 2',d:null,f:'hsk/data_H2.json',lt:'HSK 3.0 · Level 2 · 197 new words (500 in total)',hl:2,nw:197},
  H3:{n:'HSK 3',e:'HSK 3',d:null,f:'hsk/data_H3.json',lt:'HSK 3.0 · Level 3 · 491 new words (1,000 in total)',hl:3,nw:491},
  H4:{n:'HSK 4',e:'HSK 4',d:null,f:'hsk/data_H4.json',lt:'HSK 3.0 · Level 4 · 990 new words (2,000 in total)',hl:4,nw:990}};
-/* My-Laoshi: from 31 Dec 2026, the day after the last exam, the app becomes an HSK 1–4 study app. Before that HSK is hidden for everyone.
+/* My-Laoshi: from 1 Jan 2027, the day after the last exam, the app becomes an HSK 1–4 study app. Before that HSK is hidden for everyone.
    Owner preview: open the site with ?preview=laoshi (this tab only, ?preview=off to stop). */
-const HS=k=>!!(k&&k[0]=='H'),EXAM_END=new Date(2026,11,31);
+const HS=k=>!!(k&&k[0]=='H'),EXAM_END=new Date(2027,0,1);
 var LAOSHI=false;
 try{const q=new URLSearchParams(location.search).get('preview');if(q=='laoshi')sessionStorage.setItem('cpa-preview','1');if(q=='off')sessionStorage.removeItem('cpa-preview');localStorage.removeItem('w15-preview');LAOSHI=new Date()>=EXAM_END||sessionStorage.getItem('cpa-preview')=='1'}catch(e){LAOSHI=new Date()>=EXAM_END}
 var APPNAME=LAOSHI?'My-Laoshi':'中文 Exam prep';
