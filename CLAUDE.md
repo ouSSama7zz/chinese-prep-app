@@ -100,6 +100,8 @@ Needs the latest schema.sql and BREVO_API_KEY, MAIL_FROM, CRON_SECRET. Students 
 - Fixed-position elements have `offsetParent === null`; check visibility with `getClientRects().length`.
 - Phone breakpoint: `max-width:600px`. Bottom tab bar is 58px; floating buttons on the right: notebook (70px), Next part (130px). (The AI assistant was removed on request, 18 Dec 2026.) Writing boxes keep a free strip on the right for them.
 
+- Fonts: Figtree everywhere; the Writing pages (.lay, .nohint, .bxen) show English letters in Atkinson Hyperlegible Next (OFL, embedded by patch.py `ATK`; digits and pinyin stay in Figtree).
+
 ## App state (localStorage)
 
 - `write15-v1` = `prog` (per-word writing progress `{r,m,x,v(memorized time)}`, plan ticks `#plan2` (Listening) / `#ptS|R|C|H1..4` = {step id: day ticked}, lesson checks `#lc<l>` / `#lc<S><l>`, mocks…)
