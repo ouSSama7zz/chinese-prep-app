@@ -1,3 +1,4 @@
+"""Plays the whole Reading mock and each part (Parts 1 and 4 are guessed at random, so low scores there are normal)."""
 import asyncio,sys,json,random
 sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import re
@@ -24,7 +25,7 @@ import re
 async def m():
     async with async_playwright() as p:
         b=await p.chromium.launch();errs=[]
-        pg=await page(b,p.devices['Pixel 7']));")
+        pg=await page(b,p.devices['Pixel 7'])
         pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(BASE);await pg.wait_for_timeout(2500);await pg.click('#subj [data-s="R"]');await pg.wait_for_timeout(1500)
         print('bar',(await pg.inner_text('#subj')).replace('\n',' '));print('HERO',await pg.inner_text('.hero h2'),(await pg.inner_text('.hero p:not(.eyebrow)'))[:200])
@@ -34,10 +35,10 @@ async def m():
         for part in range(1,8):
             await mock();await pg.wait_for_timeout(300)
             if await pg.locator('#quit').count(): await pg.click('#quit')
-            await pg.click(f'[data-rp="{part}"]');await pg.wait_for_timeout(300);await pg.screenshot(path=f'/tmp/p{part}.png')
+            await pg.click(f'[data-rp="{part}"]');await pg.wait_for_timeout(300);pass
             right=part not in(2,3);await answer(pg,right);await pg.wait_for_timeout(200)
             print(part,(await pg.inner_text('#fb')).replace('\n',' | ')[:230])
-            if part in(2,3,7): await pg.screenshot(path=f'/tmp/p{part}f.png')
+            if part in(2,3,7): pass
             await pg.click('#nx');await pg.wait_for_timeout(150);await answer(pg,not right or part==7);await pg.wait_for_timeout(150);print('   next:',(await pg.inner_text('#fb')).split('\n')[0])
             await pg.click('#quit')
         await pg.click('[data-rf]');seen=[]
