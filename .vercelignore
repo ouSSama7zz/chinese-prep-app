@@ -6,3 +6,6 @@ tests/
 dist/
 CLAUDE.md
 *.py
+.claude/
+CLAUDE.local.md
+START-HERE.md

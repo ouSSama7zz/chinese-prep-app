@@ -194,6 +194,10 @@ Needs the latest schema.sql and BREVO_API_KEY, MAIL_FROM, CRON_SECRET. Students 
   header-phone.jpg (≤900px header + footer background; owner's 'Footer' artwork), logo-white.png (footer)), manifest.webmanifest (home-screen app). Icons are added by a small block at the end of subj.js; gate shows brand/icon-192.png.
 - Pending ideas: possibly remove the textbook dialogues (promised to the supervisor); run the latest schema.sql (feedback + progress stats in admin).
 
+## Skills (.claude/skills)
+
+ship (build, test, publish) · exam-date · wechat-qr · add-words · fix-translation. Use them for these jobs; keep them up to date when a procedure changes.
+
 ## Working rules (agreed with the owner)
 
 - Start with `git pull`; never overwrite work pushed by another session. After a push, check that Vercel's deployment succeeded and open the live site.

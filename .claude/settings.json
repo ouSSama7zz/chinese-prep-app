@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(python build/build.py)",
+      "Bash(python3 build/build.py)",
+      "Bash(python tests/browser/check.py)",
+      "Bash(python3 tests/browser/check.py)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git fetch:*)"
+    ],
+    "ask": ["Bash(git push:*)"],
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Edit(./index.html)", "Bash(git push --force:*)", "Bash(git push -f:*)"]
+  }
+}
