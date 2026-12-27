@@ -11,4 +11,4 @@ Check the weekday matches the date first; if not, ask. Then change ALL of these:
 6. If it is the LAST exam: move the My-Laoshi switch to the day after. EXAM_END in `src/app/subj.js`, LAO in `src/app/gate.js`, and the dates in CLAUDE.md.
 
 Test with a fake date (`page(browser, dev, time='…+08:00')` in tests/browser/helper.py): today, the day before, exam morning, exam evening, the day after. Look at the subject buttons, plan, calendar and countdown.
-Then use the ship skill. Tell the owner that students who added the exams to their phone calendar must add them again, and offer a short group message.
+Then use the release skill. Tell the owner that students who added the exams to their phone calendar must add them again, and offer a short group message.

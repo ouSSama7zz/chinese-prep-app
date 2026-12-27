@@ -10,3 +10,5 @@ dist/
 .claude/settings.local.json
 CLAUDE.local.md
 START-HERE.md
+SETUP-CLAUDE-CODE.md
+*.from-setup
