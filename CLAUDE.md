@@ -54,6 +54,7 @@ tools/                scripts that made the data and audio. Some need files that
 - Agents for code: `code-reviewer` (correct, safe, simple), then or at the same time `qa` (writes and runs tests in `tests/qa/`).
 - Agents for the app: `reviewer` (effect on students and the owner's decisions, before a release), `student-tester` (uses the pages like a student, looks at screenshots), `translation-checker` (compares meanings and pinyin with the Chinese).
 - `researcher`: outside information with sources. It installs nothing.
+- GitHub: `.github/workflows/check.yml` runs `check.py` on Linux after every push. It warns with a red cross; it does not stop Vercel. `main` refuses force pushes and deletion.
 
 ## Rules with details
 

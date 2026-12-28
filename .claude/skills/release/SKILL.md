@@ -12,6 +12,7 @@ A push to main is live for real students in about one minute.
 7. Commit `src/` and `index.html` together, with a message that says what changed for the students. Push. The hook `check_push.py` stops the push if `check.py` has not passed for this version, if index.html is not up to date or if a private file is in it.
 8. Wait about 80 s, then check the deployment:
    `gh api repos/ouSSama7zz/chinese-prep-app/commits/$(git rev-parse HEAD)/status --jq .state` must say `success`. Without `gh`, use the Vercel MCP server or open the live site and look for the change.
+   Also look at the GitHub check of this commit: `gh run list --workflow check.yml --limit 1`. If it failed, read `gh run view <id> --log-failed`.
 9. Tell the owner in 3 to 6 short lines: what changed, what was checked, what is not done, and that the Claude artifact copy is behind. Offer a short WeChat message if students will notice the change.
 
 If the live site is broken: `git revert HEAD`, build, commit, push. Then find the cause.
