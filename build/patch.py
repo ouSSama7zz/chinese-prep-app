@@ -30,7 +30,6 @@ R("const a=AU.el;try{a.pause()}catch(x){}a.src=AU.url[k];const r=slow?0.7:1;", "
 R(" const ls=[0,1,2,3,4,5,6,7,8,9];$('chips').parentElement.hidden=(view=='plan'||view=='mock');",
   " const ls=[0,...LS()];$('chips').parentElement.hidden=(view=='plan'||view=='mock'||view=='weak'||view=='cal'||view=='me'||(view=='write'&&(WMODE=='hub'||(qz&&qz.wt)))||(view=='learn'&&!queue&&!lesson));")
 R("aria-pressed=\"${!queue&&lesson==l}\">${l?l:'All'}</button>", "aria-pressed=\"${!queue&&lesson==l}\">${l?CHL(l):'All'}</button>")
-R("lesson?'Lesson '+lesson:'Lessons 1–9'}: listen and pick", "lesson?LN(lesson):'all lessons'}: listen and pick")
 R("${[1,2,3,4,5,6,7,8,9].map(l=>`<button class=\"btn alt\" data-lc=", "${LS().map(l=>`<button class=\"btn alt\" data-lc=")
 R("lesson?'Lesson '+lesson:'Lessons 1–9'}: ${P.length} words", "lesson?'Lesson '+lesson:'All lessons'}: ${P.length} words")
 R("const ls=lesson?[lesson]:[1,2,3,4,5,6,7,8,9],q=libQ", "const ls=lesson?[lesson]:LS(),q=libQ")

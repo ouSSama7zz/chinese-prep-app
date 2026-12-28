@@ -6,12 +6,16 @@ const lnRec=h=>prog[h]||(prog[h]={r:0,m:0,x:0});
 function lnWords(l){const s=new Set();return LIB.filter(w=>w.l==l&&w.c!='ex'&&!s.has(w.h)&&s.add(w.h))}
 const lnFind=h=>LIB.find(w=>w.h==h&&w.c!='ex')||LIB.find(w=>w.h==h);
 const lnMiss=()=>(prog['#miss']||[]).filter(h=>lnFind(h));
+/* learned = the word went through Learn (all 3 questions right, "I know it", or looked at in the "you already know" list). A quiz or a lesson check never asks another word.
+   A word that was only written, or marked by hand in the library, still has to be looked at once in Learn. */
+const lnOK=h=>{const p=prog[h];return!!(p&&(p.t||(p.v&&p.q==7)))};
+const lnNew=l=>lnWords(l).filter(w=>!lnOK(w.h)&&W.some(x=>x.l==l&&x.h==w.h));
 /* a word that was wrong goes back to Learn */
-function lnForget(h,q){const p=lnRec(h);delete p.v;delete p.va;p.vm=1;p.q=q||0}
+function lnForget(h,q){const p=lnRec(h);if(lnOK(h))p.t=1;delete p.v;delete p.va;p.vm=1;p.q=q||0}
 /* words written ×10 (older versions of the app asked for it) or marked as known count as memorized, once per word */
 function lnMigrate(){let n=0;for(const h in prog){if(h[0]=='#')continue;const p=prog[h];if(p&&!p.v&&!p.vm&&isDone(h)){p.v=Date.now();p.va=1;p.vm=1;n++}}if(n)save()}
 
-/* ---- answer choices: same kind of word, never two right answers (no homophones, no synonyms) ---- */
+/* ---- answer choices: words of this lesson or words already learned, same kind of word, never two right answers (no homophones, no synonyms) ---- */
 const lnSense=w=>String(w.e0||w.e).toLowerCase().replace(/\([^)]*\)/g,' ').split(/[;,\/·—]/).map(s=>s.replace(/^\s*(to be|to|a|an|the)\s+/,'').trim()).filter(Boolean);
 // words with nearly the same meaning are never two choices of one question
 const LNSYN='爱 喜欢|上班 工作|中文 汉语 普通话|美 漂亮 好看 美丽|说 说话 告诉 讲|看 看见 见 看到|听 听见 听到|上午 早上 早晨|几 多 多少|怎么 怎么样|回 回来 回去|来 过来|去 过去|爸爸 父亲|妈妈 母亲|太 很 非常 特别 十分 真|知道 认识 了解|饭馆 饭店 餐厅 酒店|旅游 旅行|帮助 帮忙 帮|能 会 可以|想 要 觉得|学习 学|休息 睡觉|高兴 快乐 开心|现在 刚才|一起 一块儿|孩子 儿童|房间 房子 屋子 家|但是 可是 不过|因为 由于|刚 刚才 刚刚|已经 都|商店 超市 店|衣服 衣|往 向|给 送|开始 出发|便宜 打折|天天 每天|太阳 阳光|经常 常常 常 总是|应该 该|突然 忽然|机会 时候|明白 懂 清楚'.split('|').map(g=>g.split(' '));
@@ -26,7 +30,7 @@ function lnTone(w){const sy=pySyl(w.h,w.p),cs=[...w.h].filter(isH),out=[];if(!sy
 function mkOpts(w,key,n=4){
  const s0=lnSense(w),py=lnPy(w),L=lnLen(w.h),seen=new Set([w.h]),lab=o=>typeof o=='string'?o:o[key];
  const all=LIB.filter(x=>x.c!='ex'&&x.e&&!seen.has(x.h)&&seen.add(x.h)&&lnPy(x)!==py&&!lnNear(x.h,w.h)&&!lnSense(x).some(s=>s0.includes(s)));
- const P=all.map(x=>[(x.l==w.l?2:0)+(lnLen(x.h)==L?3:0)+(key=='h'&&[...x.h].some(c=>w.h.includes(c))?2:0)+(key=='e'&&x.k&&x.k==w.k?1.5:0)+Math.random()*3,x]).sort((a,b)=>b[0]-a[0]);
+ const P=all.map(x=>[(x.l==w.l||lnOK(x.h)?20:0)+(x.l==w.l?2:0)+(lnLen(x.h)==L?3:0)+(key=='h'&&[...x.h].some(c=>w.h.includes(c))?2:0)+(key=='e'&&x.k&&x.k==w.k?1.5:0)+Math.random()*3,x]).sort((a,b)=>b[0]-a[0]);
  const out=[key=='p'?w.p:w],labs=new Set([lab(out[0])]);
  if(key=='p'){const v=lnTone(w);if(v){out.push(v);labs.add(v)}}
  for(const [,x] of P){if(out.length>=n)break;const o=key=='p'?x.p:x;if(labs.has(lab(o)))continue;labs.add(lab(o));out.push(o)}
@@ -41,9 +45,10 @@ const LN_G=5;
 function lnGroups(L){const out=[];for(let i=0;i<L.length;i+=LN_G)out.push(L.slice(i,i+LN_G));if(out.length>1&&out[out.length-1].length==1)out[out.length-2].push(out.pop()[0]);return out}
 function lnStart(o){  // {l} one lesson · {q:[hanzi]} a list · again: all words from the start
  const all=o.q?o.q.map(lnFind).filter(Boolean):lnWords(o.l),todo=o.q||o.again?all:all.filter(w=>!isMem(w.h));
- LQ={s:SUBJ,l:o.q?0:o.l,q:o.q||null,all,n:todo.length,G:lnGroups(todo),g:0,sk:{},miss:new Set(),t0:Date.now(),ph:'end'};
- todo.forEach(w=>LQ.sk[w.h]=o.q||o.again?0:(lnRec(w.h).q||0));
- if(todo.length)lnGroup();else LQ.ph='known'}
+ const kn=o.q||o.again?[]:all.filter(w=>isMem(w.h));
+ LQ={s:SUBJ,l:o.q?0:o.l,q:o.q||null,all,kn,n:todo.length,G:lnGroups(todo),g:0,sk:{},miss:new Set(),t0:Date.now(),ph:'end'};
+ todo.forEach(w=>LQ.sk[w.h]=o.q||o.again||lnRec(w.h).q==7?0:(lnRec(w.h).q||0));
+ if(!todo.length)LQ.ph='known';else if(kn.length)LQ.ph='kn';else lnGroup()}
 function lnGroup(){const G=LQ.G[LQ.g];LQ.see=G.filter(w=>!LQ.sk[w.h]);LQ.i=0;LQ.ph=LQ.see.length?'see':'test';lnTests()}
 function lnTests(){const G=LQ.G[LQ.g],T=[];
  for(const k of ['e','l','p']){let R=shuffle(G.filter(w=>!(LQ.sk[w.h]&LSK[k])));if(R.length>1&&T.length&&T[T.length-1].w===R[0])R.push(R.shift());R.forEach(w=>T.push({w,k}))}
@@ -81,18 +86,20 @@ function lnBind(){$('main').onclick=e=>{const b=e.target.closest('button');if(!b
   if(a=='wr'){goWrite(+x);return}
   if(a=='again'){lnStart(LQ.q?{q:LQ.q}:{l:LQ.l,again:1});lnDraw();return}
   if(a=='know'){lnKnow();return}
+  if(a=='re'){setMem(x,false);lnStart({l:LQ.l});lnDraw();return}
   if(a=='spk'){spkWord(LQ.see[LQ.i].h);return}
   if(a=='prev'){LQ.i--;lnDraw();return}
   if(a=='next')lnNext()}}
-function lnKnow(){const w=LQ.see[LQ.i];setMem(w.h,true);lnRec(w.h).q=7;save();LQ.sk[w.h]=7;LQ.see.splice(LQ.i,1);LQ.T=LQ.T.filter(t=>t.w!==w);LQ.TN=LQ.T.length;meter();if(LQ.i>=LQ.see.length){LQ.ph='test'}lnDraw()}
+function lnKnow(){const w=LQ.see[LQ.i];setMem(w.h,true);lnRec(w.h).q=7;save();lnRec(w.h).t=1;save();LQ.sk[w.h]=7;LQ.see.splice(LQ.i,1);LQ.T=LQ.T.filter(t=>t.w!==w);LQ.TN=LQ.T.length;meter();if(LQ.i>=LQ.see.length){LQ.ph='test'}lnDraw()}
 function lnNext(){lnT++;
- if(LQ.ph=='see'){LQ.i++;if(LQ.i>=LQ.see.length)LQ.ph='test'}
+ if(LQ.ph=='kn'){lnSeen(LQ.kn);lnGroup()}
+ else if(LQ.ph=='see'){LQ.i++;if(LQ.i>=LQ.see.length)LQ.ph='test'}
  else if(LQ.ph=='test')LQ.cur=null;
  else if(LQ.ph=='mid'){LQ.g++;lnGroup()}
  lnDraw()}
 function lnDraw(){lnT++;
  if(LQ.ph=='test'&&!LQ.cur&&!LQ.T.length){if(LQ.g+1<LQ.G.length)LQ.ph='mid';else{LQ.ph='end';lnEnd()}}
- ({see:lnSee,test:lnTest,mid:lnMid,end:lnDone,known:lnDone})[LQ.ph]();lnBind();window.scrollTo(0,0)}
+ ({kn:lnKn,see:lnSee,test:lnTest,mid:lnMid,end:lnDone,known:lnDone})[LQ.ph]();lnBind();window.scrollTo(0,0)}
 function lnSee(){const w=LQ.see[LQ.i],n=LQ.see.length,s=(SENT[w.h]||[])[0],cm=[...w.h].length>1?charMeans(w).map((m,i)=>m&&[...w.h].indexOf([...w.h][i])==i?`<span><b class="zh">${esc([...w.h][i])}</b> ${esc(m)}</span>`:'').join(''):'',pic=PIC(w);
  $('main').innerHTML=`<div class="q panel ln">${lnBar()}<p class="ln-k">New word ${LQ.i+1} of ${n}</p>
  <div class="ln-card">${pic?`<div class="ln-pic">${pic}</div>`:''}<div class="big zh">${esc(w.h)}</div><div class="py ln-py">${esc(w.p)}</div><div class="ln-en">${esc(w.e)}</div>${cm?`<div class="ln-cm">${cm}</div>`:''}</div>
@@ -115,7 +122,11 @@ function lnAnswer(i){const c=LQ&&LQ.cur;if(!c||c.st!=null)return;c.st=i;const ok
  save();meter();const y=scrollY;lnTest();lnBind();window.scrollTo(0,y);
  if(ok){const d=$('aft').getBoundingClientRect().bottom-(innerHeight-(innerWidth>600?20:80));if(d>0)window.scrollBy(0,d);if(c.k!='l')speak(h,false,true);const t=++lnT;setTimeout(()=>{if(t===lnT&&view=='learn'&&LQ&&LQ.cur===c)lnNext()},c.hint?2000:c.k=='l'?1100:1300)}
  else{speak(h,false,true);const a=$('aft');if(a.getBoundingClientRect().bottom>innerHeight-90)try{a.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}}
-const lnList=L=>`<div class="ln-list">${L.map(w=>`<div class="${LQ.miss.has(w.h)?'m':''}"><button type="button" class="ib" data-say="${esc(w.h)}" aria-label="Listen to ${esc(w.h)}">▶</button><span class="zh">${esc(w.h)}</span><span class="py2">${esc(w.p)}</span><span class="we">${esc(w.e)}</span></div>`).join('')}</div>`;
+const lnList=(L,re)=>`<div class="ln-list">${L.map(w=>`<div class="${LQ.miss.has(w.h)?'m':''}${re?' re':''}"><button type="button" class="ib" data-say="${esc(w.h)}" aria-label="Listen to ${esc(w.h)}">▶</button><span class="zh">${esc(w.h)}</span><span class="py2">${esc(w.p)}</span><span class="we">${esc(w.e)}</span>${re?`<button type="button" class="btn alt sm" data-ln="re:${esc(w.h)}">Learn again</button>`:''}</div>`).join('')}</div>`;
+/* first screen of a lesson: the words that are already memorized (here or in another subject). They are never skipped without a word */
+function lnSeen(L){L.forEach(w=>{lnRec(w.h).t=1});save()}
+function lnKn(){const k=LQ.kn.length;
+ $('main').innerHTML=`<div class="q panel ln">${lnBar()}<h2>You already know ${k} of the ${LQ.all.length} words</h2><p>You memorized ${k==1?'it':'them'} here or in another subject. The lesson check asks ${k==1?'it':'them'} too, so listen once. Not sure about a word? Tap <b>Learn again</b>.</p>${lnList(LQ.kn,1)}<div class="ln-nav"><button type="button" class="btn ln-go" data-ln="next">Learn the other ${LQ.n} word${LQ.n==1?'':'s'}</button></div></div>`}
 function lnMid(){const G=LQ.G[LQ.g],nx=LQ.G[LQ.g+1].length;
  $('main').innerHTML=`<div class="q panel ln">${lnBar()}<h2>${G.length} words done 👍</h2><p>${lnLeft()} left in ${esc(lnTitle())}. Your progress is saved, you can stop here and continue later.</p>${lnList(G)}<div class="ln-nav"><button type="button" class="btn alt" data-ln="home">Stop here</button><button type="button" class="btn ln-go" data-ln="next">Next ${nx} words</button></div></div>`}
 function lnEnd(){const done=LQ.G.flat().map(w=>w.h);prog['#miss']=(prog['#miss']||[]).filter(h=>!done.includes(h)||!isMem(h));save();
@@ -124,13 +135,22 @@ function lnDone(){const l=LQ.l,ls=LS(),nl=ls.slice(ls.indexOf(l)+1).concat(ls).f
  $('main').innerHTML=`<div class="q panel ln">${lnBar()}<h2>${kn?`You know all ${LQ.all.length} words`:`${LQ.n} word${LQ.n==1?'':'s'} learned 🎉`}</h2>
  <p>${kn?`${esc(lnTitle())} is finished. Take the lesson check to be sure, or repeat the words.`:ms?`${ms} word${ms==1?' was':'s were'} difficult (marked below). Repeat ${ms==1?'it':'them'} tomorrow.`:'No mistakes. 很好！'}</p>
  <div class="row ln-end">${l?`<button type="button" class="btn" data-ln="lc:${l}">Lesson check</button>`:''}${nl?`<button type="button" class="btn alt" data-ln="l:${nl}">Learn ${LN(nl)}</button>`:''}<button type="button" class="btn alt" data-ln="again">Repeat these words</button>${l?`<button type="button" class="linkbtn" data-ln="wr:${l}">Optional: practise writing these characters</button>`:''}</div>
- ${lnList(LQ.all)}<div class="row"></div></div>`;
+ ${lnList(LQ.all,kn)}<div class="row"></div></div>`;
+ if(kn)lnSeen(LQ.all);
  if(l&&!kn)addFb(SUBJ+':learn:'+l,SUBJ_INFO[SUBJ].e+' · '+LN(l)+' learn')}
 
 /* ================= LESSON CHECK: every word once — listening, pinyin, meaning (Reading: type the pinyin, as in the exam) ================= */
 const lcSteps=()=>SUBJ=='R'?['t','e']:['l','p','e'];
 function startLC(l,fresh){view='quiz';lesson=l;queue=null;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x.dataset.v=='quiz'));qz=null;
+ if(lnNew(l).length)return lcFirst(l);
  if(!fresh&&lcAsk(l))return;const s=new Set();qz={lc:l,list:shuffle(W.filter(w=>w.l==l&&!s.has(w.h)&&s.add(w.h))),i:0,res:[]};lcStore();tok++;chips();renderLC();window.scrollTo(0,0)}
+/* some words were not in Learn yet: learn them first, then the check */
+function lcFirst(l){const L=lnNew(l),n=L.length,N=lnWords(l).length,run=lcGet(),half=run&&run.s===SUBJ&&run.l==l&&(run.res||[]).length;tok++;chips();
+ $('main').innerHTML=`<div class="q panel ln"><h2>Learn ${n==N?`the ${n}`:n} word${n==1?'':'s'} first</h2><p>The ${LN(l)} check only asks words that you saw in <b>Learn</b>. ${n==N?'You did not start this lesson yet.':`You learned ${N-n} of ${N} words.`}${half?' Your answers in the check are saved.':''}</p>
+ <div class="row ln-end"><button type="button" class="btn ln-go" id="lcl">Learn ${n==1?'it':'them'} now</button><button type="button" class="btn alt" id="lcb">All quizzes</button></div>
+ <div class="ln-list">${L.map(w=>`<div><button type="button" class="ib" data-say="${esc(w.h)}" aria-label="Listen to ${esc(w.h)}">▶</button><span class="zh">${esc(w.h)}</span><span class="py2">${esc(w.p)}</span><span class="we">${esc(w.e)}</span></div>`).join('')}</div></div>`;
+ $('main').onclick=e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)};
+ $('lcl').onclick=()=>{queue=null;TQ=null;LQ=null;setView('learn');lesson=l;render()};$('lcb').onclick=()=>{lesson=0;render()};window.scrollTo(0,0)}
 function renderLC(){const n=qz.list.length;if(qz.i>=n)return endLC();
  const w=qz.list[qz.i],full=lnFind(w.h)||w,ST=lcSteps();if(!qz.c||qz.c.w!==w)qz.c={w,k:0,a:{},O:null};
  const c=qz.c,k=ST[c.k],nx=()=>{qz.i++;qz.c=null;tok++;renderLC();window.scrollTo(0,0)};

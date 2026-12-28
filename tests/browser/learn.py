@@ -91,7 +91,7 @@ async def main():
         for _ in range(12): await g.click('.opt'); await g.click('#qn')
         ck('Quiz finished' in await g.inner_text('main') and 'rite' not in (await g.inner_text('main')).replace('Writing', ''), 'quiz: 12 questions, no writing')
         # Reading: type the pinyin
-        await sub(g, 'R'); await nav(g, 'quiz'); await g.click('[data-lc="1"]'); await g.wait_for_timeout(200); await wide(g, 'R check'); await shot(g, 'r-check'); sc = await check('R', wrong=1); ck(sc == '12/13', f'Reading check {sc}')
+        await sub(g, 'R'); await nav(g, 'quiz'); await g.click('[data-lc="1"]'); await g.wait_for_timeout(200); ck('first' in await g.inner_text('main h2'), 'Reading check: Learn comes first'); await g.click('#lcl'); await learn(g, 'R'); await g.click('[data-ln="lc:1"]'); await g.wait_for_timeout(200); await wide(g, 'R check'); await shot(g, 'r-check'); sc = await check('R', wrong=1); ck(sc == '12/13', f'Reading check {sc}')
         # Writing section
         for s in 'CRS':
             await sub(g, s); await nav(g, 'write'); await wide(g, 'writing ' + s)

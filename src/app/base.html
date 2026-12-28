@@ -340,15 +340,18 @@ function repDone(w,miss,n,mh){
 function lessonBanner(){if(queue||!lesson)return'';const P=W.filter(w=>w.l==lesson);if(!P.every(w=>isDone(w.h)))return'';
  return `<div class="banner">Lesson ${lesson} finished! Can you write it with no help? <button class="btn" data-wt="${lesson}">Write it from memory</button></div>`}
 /* ---------- QUIZ ---------- */
+/* the quick quiz only asks words that were in Learn (lnOK in learn.js) */
+const qPool=()=>pool().filter(w=>lnOK(w.h));
+const qAll=()=>W.filter(w=>lnOK(w.h)).length;
 function newQuiz(){
- const P=pool(),list=shuffle(P).slice(0,Math.min(12,P.length));
+ const P=qPool(),list=shuffle(P).slice(0,Math.min(12,P.length));
  const types=['listen','meaning','pinyin','hanzi'];
  qz={list:list.map((w,i)=>({w,t:types[i%4]})),i:0,score:0,wrong:[]};qz.list=shuffle(qz.list);
 }
 function renderQuiz(){
- if(!qz){$('main').innerHTML=`<div class="q panel"><h2>Quiz yourself</h2><p>12 mixed questions from ${queue?'your mistakes':lesson?'Lesson '+lesson:'Lessons 1–9'}: listen and pick the word, pick the meaning, the characters and the pinyin. Words you miss go back to Learn.</p><button class="btn" id="go">Start quiz</button></div>
- <div class="q panel" style="margin-top:16px"><h2>Lesson check</h2><p>Every word in the lesson, one by one, no hints: ${SUBJ=='R'?'type the pinyin, as in the exam, then choose the meaning':'hear it and find the hanzi, then choose the pinyin and the meaning'}. Words you miss go back to Learn.</p><div class="row">${[1,2,3,4,5,6,7,8,9].map(l=>`<button class="btn alt" data-lc="${l}">${LN(l)}${lcBest(l)}</button>`).join('')}</div></div>`;
- $('go').onclick=()=>{newQuiz();renderQuiz()};$('main').querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>startLC(+b.dataset.lc));return}
+ if(!qz){$('main').innerHTML=`<div class="q panel"><h2>Quiz yourself</h2>${qPool().length<4?`<p>The quiz only asks words that you learned in <b>Learn</b>. ${qPool().length?'You need at least 4 words':'You have no learned words'} ${lesson?`in ${LN(lesson)}`:'here'} yet.</p><div class="row"><button class="btn" id="qln">Go to Learn</button>${lesson&&!queue&&qAll()>3?`<button class="btn alt" id="qall">Quiz the ${qAll()} words you learned</button>`:''}</div>`:`<p>${Math.min(12,qPool().length)} mixed questions from the <b>${qPool().length} words you learned</b>${lesson&&!queue?` in ${LN(lesson)}`:''}: listen and pick the word, pick the meaning, the characters and the pinyin. Words you miss go back to Learn.</p><button class="btn" id="go">Start quiz</button>`}</div>
+ <div class="q panel" style="margin-top:16px"><h2>Lesson check</h2><p>Every word that you learned in Learn, one by one: ${SUBJ=='R'?'type the pinyin, as in the exam, then choose the meaning':'hear it and find the hanzi, then choose the pinyin and the meaning'}. Words you miss go back to Learn.</p><div class="row">${[1,2,3,4,5,6,7,8,9].map(l=>`<button class="btn alt" data-lc="${l}">${LN(l)}${lcBest(l)}</button>`).join('')}</div></div>`;
+ if($('go'))$('go').onclick=()=>{newQuiz();renderQuiz()};if($('qall'))$('qall').onclick=()=>{lesson=0;chips();newQuiz();renderQuiz()};if($('qln'))$('qln').onclick=()=>{const l=lesson;queue=null;setView('learn');lesson=l;render()};$('main').querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>startLC(+b.dataset.lc));return}
  if(qz.lc)return renderLC();
  if(qz.i>=qz.list.length)return endQuiz();
  const {w,t}=qz.list[qz.i],n=qz.list.length;
@@ -365,7 +368,7 @@ function renderQuiz(){
    document.querySelectorAll('.opt').forEach(o=>{if(o.dataset.a===w[key])o.classList.add('ok')});if(!ok)b.classList.add('no');answer(w,ok)};
 }
 function answer(w,ok){hintOff();if(ok&&qz.hint)qz.hn=(qz.hn||0)+1;
- if(ok)qz.score++;else{lnForget(w.h,(lnRec(w.h).q||0));save();meter()}if(!ok&&!qz.wrong.includes(w.h))qz.wrong.push(w.h);
+ if(ok)qz.score++;else{const t=(qz.list[qz.i]||{}).t;lnForget(w.h,(lnRec(w.h).q||0)&~(t=='listen'?1:t=='pinyin'?4:2));save();meter()}if(!ok&&!qz.wrong.includes(w.h))qz.wrong.push(w.h);
  $('aft').innerHTML=`<div class="after"><b style="color:var(${ok?'--ok':'--bad'})">${ok?(qz.hint?'Correct, with a hint.':'Correct.'):'Not this time.'}</b> <span class="zh" style="font-size:24px">${esc(w.h)}</span> <span class="py" style="font-size:18px">${esc(w.p)}</span> — ${esc(w.e)}<div class="row" style="margin-top:10px"><button class="btn alt" id="qsay">Listen</button><button class="btn alt" id="qslow">Slow</button><button class="btn" id="qn">Next</button></div></div>`;
  $('qsay').onclick=()=>speak(w.h);$('qslow').onclick=()=>speak(w.h,true);if(autoSay)speak(w.h);
  $('qn').onclick=()=>{qz.i++;qz.done=0;renderQuiz()};$('qn').focus();
@@ -379,7 +382,7 @@ function endQuiz(){
 }
 
 /* ---------- LESSON CHECK ---------- */
-function lcBest(l){const b=(prog['#lc'+l]||{}).b;return b!=null?` · best ${b}/${W.filter(w=>w.l==l).length}`:''}
+function lcBest(l){const b=(prog['#lc'+l]||{}).b,n=lnNew(l).length;if(n)return ` · learn ${n} word${n==1?'':'s'} first`;return b!=null?` · best ${b}/${W.filter(w=>w.l==l).length}`:''}
 /* startLC, renderLC, endLC: src/app/learn.js */
 
 /* ---------- LIST ---------- */

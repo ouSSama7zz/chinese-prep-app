@@ -379,9 +379,9 @@ const leftMin=x=>REPGO.test(x.go)?recMin(x):Math.max(0,recMin(x)-mins(stepSec(x.
 function planKnown(k,x){const [g,l]=x.go.split(':');
  if(k=='S'&&g=='mock'){const my=prog['#myTopic'];if(my==null)return false;const d=n=>pcDone(my,n);return x.id=='mock#1'?d(1)&&d(2):x.id=='mock#2'?d(3):x.id=='mock#3'?d(4)&&d(5):false}
  if(x.id=='full#1')return (prog[mockKey(k)]||[]).some(h=>/^Full/.test(h.m||''));
- if(REPGO.test(x.go))return false;if(leftMin(x)<=0)return true;const L=W.filter(w=>w.l==l);
+ if(REPGO.test(x.go))return false;const L=W.filter(w=>w.l==l);if(g=='learn')return L.length>0&&L.every(w=>lnOK(w.h));if(leftMin(x)<=0)return true;
  if(g=='lc'){const b=(prog[LCK(+l)]||{}).b;return b!=null&&L.length>0&&b/L.length>=.8}
- if(g=='learn')return L.length>0&&L.filter(w=>isMem(w.h)).length/L.length>=.9;return false}
+ return false}
 function planAdapt(k){const n=daysTo(examDay(k)),short=k=='C'&&n<=2,t0=today0(),D=i=>new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+i),tk=dayKey(),ticks=planTicks(k),all=planTasks(k),last=planLast(k).map(x=>short&&x.id=='full#2'?{...x,p:4}:x);
  const mk=(x,b0)=>({pk:x.id,go:x.go,t:x.t,p:x.p,b0:b0==null?(REPGO.test(x.go)?stepSec(x.go,x.t):0):b0}),out=[];out.all=[...all,...last];
  if(n<0){out.push({d:t0,items:out.all.map(x=>mk(x))});return out}
@@ -914,7 +914,7 @@ let TRF='all',TRQ='';
 const isMem=h=>!!(prog[h]&&prog[h].v);
 const MEM_OFF='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',MEM_ON='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".25"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function memBtn(h,small){const on=isMem(h);return `<button type="button" class="memb${small?' sm':''}" data-mem="${esc(h)}" aria-pressed="${on}" title="${on?'Memorized — tap to unmark':'Mark as memorized'}">${on?MEM_ON:MEM_OFF}<span>${on?'Memorized':'Memorize'}</span></button>`}
-function setMem(h,on){const p=prog[h]||{r:0,m:0,x:0};p.vm=1;if(on){p.v=Date.now();delete p.va}else{delete p.v;delete p.va;p.q=0}prog[h]=p;save();meter()}
+function setMem(h,on){const p=prog[h]||{r:0,m:0,x:0};p.vm=1;if(on){p.v=Date.now();delete p.va}else{delete p.v;delete p.va;delete p.t;p.q=0}prog[h]=p;save();meter()}
 function ring(pc,label,sub,cls){const r=34,c=2*Math.PI*r,off=c*(1-pc);
  return `<div class="ring ${cls}"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" class="rb"/><circle cx="42" cy="42" r="${r}" class="rf" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg><b>${Math.round(pc*100)}%</b><div><strong>${label}</strong><span>${sub}</span></div></div>`}
 function trWords(){const seen=new Set();return LIB.filter(w=>w&&w.h&&w.l).map(w=>({l:w.l,h:w.h,p:w.p||'',e:w.e||'',c:w.c})).filter(w=>{const k=w.l+'|'+w.h;if(seen.has(k))return false;seen.add(k);return true})}

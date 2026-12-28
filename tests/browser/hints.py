@@ -20,7 +20,8 @@ async def main():
             return n
         async def right(g, sel='[data-o]'):  # after an answer in practice
             return await g.evaluate("s=>{const L=[...document.querySelectorAll(s)];const i=L.findIndex(x=>x.classList.contains('ok'));return i<0?null:{cut:L[i].classList.contains('cut'),t:L[i].innerText.trim()}}", sel)
-        g = await page(b, p.devices['iPhone 13'], "localStorage.setItem('w15-subj','C');"); g.on('pageerror', lambda e: bad.append('page error ' + str(e))); g.on('request', lambda r: req.append(r.url))
+        known = {x['h']: {'r': 0, 'm': 0, 'x': 0, 'q': 7, 'v': 1, 'va': 1} for x in json.load(open(os.path.join(ROOT, 'src/data/data_C.json'), encoding='utf-8'))['LIB'] if int(x['l']) < 6}  # quizzes only ask learned words
+        g = await page(b, p.devices['iPhone 13'], f"localStorage.setItem('w15-subj','C');if(!localStorage.getItem('write15-v1'))localStorage.setItem('write15-v1',{json.dumps(json.dumps(known))});"); g.on('pageerror', lambda e: bad.append('page error ' + str(e))); g.on('request', lambda r: req.append(r.url))
         await nav(g, 'learn'); await g.click('.lgrid [data-ln="l:20"]'); await g.wait_for_timeout(700); ck(any('a2_words_h_' in u for u in req), 'words use the human recording')
         for _ in range(5): await g.click('.ln-go')
         c0 = await g.inner_text('.ln-k'); await shot(g, 'h1'); ck(await allh(g) >= 2, 'Learn has hints'); await shot(g, 'h2')
@@ -30,7 +31,7 @@ async def main():
         pr = await g.evaluate("JSON.parse(localStorage.getItem('write15-v1'))"); ck(not (pr.get(w, {}).get('q', 0) & 2), 'a hint gives no memorized mark')
         await g.wait_for_timeout(2300); ck((await g.inner_text('.ln-k')).split('of ')[1] == '16', 'the question comes back: ' + c0 + ' → ' + await g.inner_text('.ln-k'))
         # quick quiz
-        await nav(g, 'quiz'); await g.click('#go'); hn = 0
+        await nav(g, 'quiz'); await shot(g, 'quiz-part'); await g.click('#qall'); hn = 0  # lesson 20 is not learned: quiz the other learned words
         for k in range(12):
             if k == 0: await shot(g, 'q0')
             hn += await allh(g) > 0

@@ -20,7 +20,7 @@ paths:
 - Speaking / Comprehensive / Reading plans are made for each student each day (planAdapt in subj.js): always start today, no past days, unfinished work is
   spread over the days left, by priority (`p` in planTasks: 1 most important … 4 only with spare time; what does not fit goes to "If you have more time").
   One study time a day for all exams (prog['#pbAll'], default 4 h) is shared by planShare. Today's list is frozen once a day in prog['#pd'+subject].
-  Steps are also done without a tick when the app knows it (planKnown: study time, check ≥80%, 90% of the words known, coach stars).
+  Steps are also done without a tick when the app knows it (planKnown: study time, check ≥80%, every word of the lesson seen in Learn, coach stars).
 - Exam dates are in FOUR places: SUBJ_INFO/SOPT_INFO/calEvents (subj.js), EXAMS (admin.html), lib/exams.js (emails), exams.ics (phone calendar). Change all of them.
 - Writing: a mistake adds 1 extra try, once per word (EXMAX in patch.py).
 - Email (…@gmail.com / …@outlook.com only) is required at sign-up and log-in, and must match the account. Old accounts are asked once (api/email.js, gate.js askMail).
