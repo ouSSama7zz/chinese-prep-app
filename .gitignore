@@ -12,3 +12,7 @@ CLAUDE.local.md
 START-HERE.md
 SETUP-CLAUDE-CODE.md
 *.from-setup
+# student lists and backups from the admin page and Supabase
+*.csv
+*.dump
+*.sql.gz

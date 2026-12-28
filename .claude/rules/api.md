@@ -17,7 +17,7 @@ paths:
 - Never log or return a token, key, email or WeChat ID that the caller does not need. Tokens are stored only as sha256.
 - Database changes: edit `supabase/schema.sql` and keep it safe to run again (`create or replace`, `if not exists`). Then tell the owner to run it himself in the Supabase SQL Editor. The app must still work before he does (NO_SCHEMA fallback).
 - `lib/exams.js` has exam dates: change them only with the exam-date skill.
-- `admin.html` is written by hand (not generated). A new section name in the app's time tracking also needs a label in its `SEC` map.
+- `admin.html` is written by hand (not generated). A new section name in the app's time tracking also needs a label in its `SEC` map, and a new page must be in `VIEWS` of `api/track.js` (or it is counted as "plan").
 
 ## Backend (Vercel + Supabase)
 

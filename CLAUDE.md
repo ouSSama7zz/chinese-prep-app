@@ -11,7 +11,7 @@ Users: beginners, mostly on phones, many inside the WeChat browser in mainland C
 | Command | What it does |
 |---|---|
 | `python build/build.py` | builds `index.html` from `src/` (1 second, nothing to install) |
-| `python tests/browser/check.py` | the check before every push (about 75 s). Must print ALL OK |
+| `python tests/browser/check.py` | the check before every push (about 25 s). Must print ALL OK, or the push hook stops the push |
 | `python tests/browser/learn.py` | uses Learn, the lesson check and Writing like a student. After a change to `learn.js` |
 | `python tests/browser/reading_mock.py` | plays the Reading mock. After a change to it or its questions |
 | `/release` | build, test, review, push, check the live site |
@@ -47,6 +47,13 @@ audio/ hsk/ brand/ wechat/   recordings, HSK 1–4 data, logos, group QR code
 tests/browser/ tests/server/ browser tests · local backend
 tools/                scripts that made the data and audio. Some need files that are not in this repo
 ```
+
+## Hooks and agents (`.claude/`)
+
+- Hooks run by themselves. `after_edit.py`: builds and checks the JavaScript after each edit. `check_push.py`: stops a push without a passed `check.py`, with private files or keys, or a force push. `session_start.py`: GitHub, next exams, QR code date.
+- Agents for code: `code-reviewer` (correct, safe, simple), then or at the same time `qa` (writes and runs tests in `tests/qa/`).
+- Agents for the app: `reviewer` (effect on students and the owner's decisions, before a release), `student-tester` (uses the pages like a student, looks at screenshots), `translation-checker` (compares meanings and pinyin with the Chinese).
+- `researcher`: outside information with sources. It installs nothing.
 
 ## Rules with details
 

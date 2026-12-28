@@ -7,6 +7,10 @@ paths:
   - "brand/**"
   - "wechat/**"
   - "exams.ics"
+  - "lib/mail.js"
+  - "api/cron.js"
+  - "tools/data/reading/**"
+  - "tools/data/speaking/**"
 ---
 
 # How the features work
