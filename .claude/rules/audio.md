@@ -21,3 +21,7 @@ paths:
   carriers 请跟我读 / 这个词是 (same character or same toned pinyin, no extra syllables). `tools/audio/add_words.py words_extra.json dir:f dir:m` adds them.
   IMPORTANT (sherpa-onnx): with several lexicon files the LAST one wins — put the forced-pinyin file (bx/kx) LAST, or polyphones (教 朝 长 还)
   get the model's default reading.
+- **Human word recordings (29 Dec 2026)**: `IDX.w.h` → `audio/a2_words_h_N.mp3`, 1714 words from Audio-CMN 64k/hsk (Yue Tan, Nicolas Vion, Hugo Lopez; CC BY-SA 4.0, credit in Settings → About must stay).
+  Checked by computer (tone shape of each syllable + speech recognition), not by a native speaker; 50 doubtful ones were left out (得 地 着 长 上 …). Rebuild: `tools/audio/human_words.py AUDIO_CMN_DIR ok.json`.
+  play() uses it when the voice is not "male". Slow = the same clip at 0.7. HSK 1–4 words use it too; words without it use the device voice.
+- **Volume**: the computer voice was about 7 dB quieter. The 4th value of an IDX entry = steps of 1.5 dB; `louder()` in hints.js adds them to the MP3 frames when the clip is played. New computer-voice clips need this value: run human_words.py again.

@@ -14,6 +14,7 @@ Users: beginners, mostly on phones, many inside the WeChat browser in mainland C
 | `python tests/browser/check.py` | the check before every push (about 25 s). Must print ALL OK, or the push hook stops the push |
 | `python tests/browser/learn.py` | uses Learn, the lesson check and Writing like a student. After a change to `learn.js` |
 | `python tests/browser/reading_mock.py` | plays the Reading mock. After a change to it or its questions |
+| `python tests/browser/hints.py` | opens every kind of hint. After a change to `hints.js` or the questions |
 | `/release` | build, test, review, push, check the live site |
 
 On macOS and Linux write `python3`. Once, for the tests: `pip install playwright` and `playwright install chromium`.
@@ -37,6 +38,7 @@ admin.html            admin dashboard, written by hand
 src/app/base.html     original app core: Listening, writing practice, quizzes, mocks
 src/app/subj.js .css  most features: subjects, plan, calendar, tracker, notebook, settings, dashboard
 src/app/learn.js      Learn, lesson check, Writing section
+src/app/hints.js      hints in quizzes, Learn, lesson checks and mocks; louder playback
 src/app/gate.js .css  website only: sign-up, sync, usage tracking
 src/app/views.css     styles of the older views
 src/data/*.json       words, sentences, dialogues, questions, translations (ar, fr, mn), strokes
@@ -83,6 +85,8 @@ Claude loads these by itself when it reads a matching file. Before you plan a ch
 ## Decisions (do not undo without the owner)
 
 - **Revision is recognition**: hear the word, read the hanzi, know the pinyin and the meaning. Never put handwriting in a plan, a lesson check or a quiz. It lives only in the optional Writing section (27 Dec 2026).
+- **Hints (29 Dec 2026)**: every quiz and mock question has a 💡 Hint button with small steps (tones, pinyin, parts of the character, question words, remove wrong answers). It never removes the right answer. With a hint the word is not memorized yet, and results say "with a hint".
+- Words play a real person's recording first (Audio-CMN); the computer voice is only for the missing words, sentences and the male voice.
 - One group of subjects at a time: class exams, or HSK 1–4. HSK stays hidden until 1 January 2027 (owner preview: `?preview=laoshi`).
 - Plans are personal: they start today, show no past days and share one daily study time across the exams.
 - No passwords for students: WeChat ID + email.

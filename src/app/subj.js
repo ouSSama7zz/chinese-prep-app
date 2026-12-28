@@ -281,11 +281,12 @@ function renderRQ2(){const it=RM.items[RM.i],n=RM.items.length,P=SB.PARTS[it.p-1
  else if(it.t=='pm')body=`<div class="zh rsent">${rText(it)}</div>${rQH(it)}<div class="picopts">${it.o.map((o,j)=>`<button class="opt pic" data-o="${j}" aria-label="Picture ${'ABCDEF'[j]}"><b>${'ABCDEF'[j]}</b>${picHTML(o)}</button>`).join('')}</div>`;
  else if(it.t=='rd')body=`<div class="rtext zh">${esc(it.tx)}</div><div class="rh rh-t"><i class="rh-p">${esc(it.py)}</i><i class="rh-e">${esc(it.e)}</i></div><div class="zh rsent">${rText(it)}</div>${rQH(it)}${opts}`;
  else body=`<div class="zh rsent">${rText(it)}</div>${rQH(it)}${opts}`;
- $('main').innerHTML=`<div class="q panel r2"><div class="qtop"><span class="tag2">Part ${it.p} · <span class="zh">${esc(P.n)}</span> ${esc(P.py||'')}</span><span>${RM.i+1} / ${n}</span></div>${rTog()}<p class="eyebrow">${it.t=='qa'?(it.flip?'This is the answer. Choose its question.':'Choose the right response.'):RTASK[it.t]}</p>${body}<div id="fb"></div>
+ $('main').innerHTML=`<div class="q panel r2"><div class="qtop"><span class="tag2">Part ${it.p} · <span class="zh">${esc(P.n)}</span> ${esc(P.py||'')}</span><span>${RM.i+1} / ${n}</span></div>${rTog()}<p class="eyebrow">${it.t=='qa'?(it.flip?'This is the answer. Choose its question.':'Choose the right response.'):RTASK[it.t]}</p>${body}<div id="hb"></div><div id="fb"></div>
  <div class="row" id="rbtn" style="margin-top:12px">${it.t=='py'||it.t=='or'?`<button class="btn" id="chk">${ex?'Next':'Check'}</button>`:''}${ex?'<button class="btn alt" id="skp">Skip</button>':''}<button class="btn alt" id="quit">Quit</button></div></div>`;
  rTogBind();const next=()=>{tok++;RM.i++;RM.i>=n?(endRM(),rTop()):renderRQ2()};
  rTop();
- const done=v=>{if(RM.ans[RM.i]!==undefined)return;RM.ans[RM.i]=v;if(ex)return next();const ok=rOk(it,v),pc=it.t=='py'?pyCheck(v,it.sy):null;
+ hintUI(hintsR(it),{a:it.a,sel:'[data-o]',used:()=>{(RM.hn=RM.hn||{})[RM.i]=1},say:()=>{const s=it.t=='tf'?it.h:it.w;if(s)speak(s,false,true)}});
+ const done=v=>{if(RM.ans[RM.i]!==undefined)return;hintOff();RM.ans[RM.i]=v;if(ex)return next();const ok=rOk(it,v),pc=it.t=='py'?pyCheck(v,it.sy):null;
   $('main').querySelectorAll('[data-o]').forEach(x=>{const k=+x.dataset.o;if(k==it.a)x.classList.add('ok');else if(k==v)x.classList.add('no')});
   if($('chk'))$('chk').remove();if($('pyin')){$('pyin').readOnly=true;$('pyin').classList.add(ok?'ok':'no')}
   $('fb').innerHTML=`<p class="${ok?'okt':'badt'}"><b>${ok?'✓ Correct':'✗ Answer: <span class="'+RZH(rRight(it))+'">'+esc(rRight(it))+'</span>'}</b></p>${pc&&pc.why=='tones'?'<p>The letters are right. Check the tones.</p>':''}<p>${esc(it.x)}</p>${it.t=='qa'?`<p class="tip">${esc(it.e)}</p>`:''}${it.t=='rd'?`<details><summary>Pinyin and English of the text</summary><p>${esc(it.py)}</p><p class="tip">${esc(it.e)}</p></details>`:''}${it.w?`<button class="btn sm alt" data-say="${esc(it.w)}">▶ ${esc(it.w)}</button> `:''}<button class="btn" id="nx">Next</button>`;
@@ -317,12 +318,13 @@ function renderMockR(){
 function renderRMQ(){const it=RM.items[RM.i],n=RM.items.length,P=SB.PARTS[it.p-1];const t=++tok;
  $('main').innerHTML=`<div class="q panel"><div class="qtop"><span class="tag2">Part ${it.p} · <span class="zh">${esc(P.n)}</span></span><span>${RM.i+1} / ${n}</span></div><p class="eyebrow">${esc(P.e)}</p>
  ${it.au?`<div class="row"><button class="btn" id="pl">▶ Play again</button><button class="btn alt" id="pls">${mkSet.slow?'Normal speed':'Slow'}</button></div>`:''}
- <div class="rq">${it.q}</div><div class="opts">${it.o.map((o,j)=>`<button class="opt" data-o="${j}"><b>${'ABCD'[j]}</b> <span class="${/[\u4e00-\u9fff]/.test(o)?'zh':''}">${esc(o)}</span></button>`).join('')}</div><div id="fb"></div>
+ <div class="rq">${it.q}</div><div class="opts">${it.o.map((o,j)=>`<button class="opt" data-o="${j}"><b>${'ABCD'[j]}</b> <span class="${/[\u4e00-\u9fff]/.test(o)?'zh':''}">${esc(o)}</span></button>`).join('')}</div><div id="hb"></div><div id="fb"></div>
  <div class="row" style="margin-top:12px"><button class="btn alt" id="quit">Quit</button></div></div>`;
  $('quit').onclick=()=>{RM=null;tok++;renderMockR()};
  const playAu=async(slow,times)=>{const tt=++tok;for(let r=0;r<times;r++){for(const a of it.au){if(tt!==tok)return;await auPlay(a[0],a[1],a[2],slow);await wait(350)}if(r<times-1)await wait(900)}};
  if(it.au){$('pl').onclick=()=>playAu(mkSet.slow,1);$('pls').onclick=()=>playAu(!mkSet.slow,1);setTimeout(()=>{if(RM&&RM.items[RM.i]===it)playAu(mkSet.slow,RM.exam?2:1)},250)}
- $('main').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(RM.ans[RM.i]!=null)return;const j=+b.dataset.o;RM.ans[RM.i]=j;
+ rTop();hintUI(hintsMC(it),{a:it.a,used:()=>{(RM.hn=RM.hn||{})[RM.i]=1},say:()=>it.au?playAu(mkSet.slow,1):it.w&&speak(it.w,false,true)});
+ $('main').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(RM.ans[RM.i]!=null)return;hintOff();const j=+b.dataset.o;RM.ans[RM.i]=j;
   if(RM.exam){tok++;RM.i++;RM.i>=n?endRM():renderRMQ();return}
   $('main').querySelectorAll('[data-o]').forEach(x=>{const k=+x.dataset.o;if(k==it.a)x.classList.add('ok');else if(k==j)x.classList.add('no')});
   $('fb').innerHTML=`<p class="${j==it.a?'okt':'badt'}"><b>${j==it.a?'✓ Correct':'✗ Answer: '+'ABCD'[it.a]}</b></p>${it.tx?`<p class="zh">${esc(it.tx)}</p>`:''}${it.x&&it.x!==it.tx?`<p class="tip">${esc(it.x)}</p>`:''}${it.w?`<button class="btn sm alt" data-say="${esc(it.w)}">▶ ${esc(it.w)}</button> `:''}<button class="btn" id="nx">Next</button>`;
@@ -332,10 +334,10 @@ function renderRMQ(){const it=RM.items[RM.i],n=RM.items.length,P=SB.PARTS[it.p-1
 function rvQ(q){const s=`<span class="tag2">P${q.p}</span> `;if(q.t=='tf')return s+`<span class="rvp">${picHTML(q.pic)}</span> <span class="zh">${esc(q.h)}</span>`;if(q.t=='pm')return s+`<span class="zh">${esc(q.h)}</span> <span class="rvp">${picHTML(q.pic)}</span>`;if(q.t=='or')return s+`<span class="zh">${(q.sf||[]).map(i=>esc(q.tk[i])).join(' / ')}</span>`;return s+`<span class="zh">${rText(q)}</span>`}
 function endRM(){const V2=SB.V==2,R=RM.items.map((it,i)=>({it,ok:V2?rOk(it,RM.ans[i]):RM.ans[i]==it.a,ans:RM.ans[i]})),s=R.filter(r=>r.ok).length,n=R.length,pc=s/n*100,P=SB.PARTS;
  const byPart=P.map((p,i)=>{const X=R.filter(r=>r.it.p==i+1);return X.length?{p:i+1,n:X.length,s:X.filter(r=>r.ok).length}:null}).filter(Boolean);
- const hist=prog[MKEY()]||[];hist.push({d:new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}),s,n,p:pc,m:RM.part?'Part '+RM.part:'Full mock'+(RM.help?' (with help)':''),pt:byPart});prog[MKEY()]=hist.slice(-30);
+ const hist=prog[MKEY()]||[];hist.push({d:new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}),s,n,p:pc,m:RM.part?'Part '+RM.part:'Full mock'+(RM.help||RM.hn?' (with help)':''),pt:byPart});prog[MKEY()]=hist.slice(-30);
  const missW=[...new Set(R.filter(r=>!r.ok&&r.it.w).map(r=>r.it.w).filter(h=>W.find(w=>w.h==h)))];const old=prog['#miss']||[];prog['#miss']=[...new Set([...old,...missW])].slice(-60);save();
  const weak=byPart.slice().sort((a,b)=>a.s/a.n-b.s/b.n).filter(b=>b.s/b.n<.8);
- $('main').innerHTML=`<div class="q panel"><p class="eyebrow">${RM.part?'Part '+RM.part:'Full reading mock'} · results</p><div class="score">${Math.round(pc)}%</div><p>${s} of ${n} correct.</p>
+ $('main').innerHTML=`<div class="q panel"><p class="eyebrow">${RM.part?'Part '+RM.part:'Full reading mock'} · results</p><div class="score">${Math.round(pc)}%</div><p>${s} of ${n} correct.${RM.hn?` 💡 ${Object.keys(RM.hn).length} question${Object.keys(RM.hn).length==1?'':'s'} with a hint.`:''}</p>
  <div class="pbars">${byPart.map(b=>`<div class="pb"><span title="${esc(P[b.p-1].e)}">Part ${b.p}</span><i class="bar2"><i style="width:${b.s/b.n*100}%;background:var(${b.s/b.n>=.8?'--ok':b.s/b.n>=.6?'--gold':'--bad'})"></i></i><b>${b.s}/${b.n}</b><button class="btn sm alt" data-pp="${b.p}">Practise</button></div>`).join('')}</div>
  ${weak.length?`<div class="panel warn"><b>Revise first:</b> ${weak.map(b=>`Part ${b.p} — ${esc(P[b.p-1].e)} (${Math.round(b.s/b.n*100)}%)`).join(' → ')}</div>`:''}
  <h3>Review your mistakes</h3>${R.filter(r=>!r.ok).map(r=>`<div class="rv"><div><div class="rq sm">${V2?rvQ(r.it):r.it.q}</div><div class="tip">${V2?'You: <span class="zh">'+esc(rChose(r.it,r.ans))+'</span> · answer <b class="zh">'+esc(rRight(r.it))+'</b> — '+esc(r.it.x)+(r.it.t=='qa'?' '+esc(r.it.e):'')+'</div>':(r.ans==null?'Skipped':'You chose '+esc(r.it.o[r.ans]))+` · answer <b class="zh">${esc(r.it.o[r.it.a])}</b>${r.it.x?' — '+esc(r.it.x):''}</div>`}${r.it.au?`<button class="btn sm alt" data-rau="${R.indexOf(r)}">▶ Listen</button>`:''}</div></div>`).join('')||'<p>No mistakes. 很好！</p>'}
@@ -1264,14 +1266,14 @@ function openSettings(){const vb=document.querySelector('[data-voice][aria-press
  xsOpen('settings',`${xsHead(ICO.gear,'Settings')}
  <section class="xs-sec"><h4>Study time</h4><div class="xs-row"><span>In the app today</span><b>${fmtDur(apptToday())}</b></div><div class="xs-row"><span>Last 7 days</span><b>${fmtDur(apptWeek())}</b></div>
   <button type="button" class="btn sm" data-st="timer">${ICO.clock} ${SESS?'Open the running session':'Plan a study session'}</button></section>
- <section class="xs-sec"><h4>Sound</h4><div class="xs-row"><span>Voice</span>${seg([['f','Female'],['m','Male']],vb?vb.dataset.voice:'f','data-st-voice')}</div><div class="xs-row"><span>Speed</span>${seg([['0','Normal'],['1','Slow']],sb?sb.dataset.speed:'0','data-st-speed')}</div></section>
+ <section class="xs-sec"><h4>Sound</h4><div class="xs-row"><span>Voice</span>${seg([['f','Female'],['m','Male']],vb?vb.dataset.voice:'f','data-st-voice')}</div><div class="xs-row"><span>Speed</span>${seg([['0','Normal'],['1','Slow']],sb?sb.dataset.speed:'0','data-st-speed')}</div><p class="tip">Female: most words are spoken by a real person. Sentences, and all of the male voice, are a computer voice.</p></section>
  <section class="xs-sec"><h4>Meanings</h4><div class="xs-row wrap"><span>Language</span><div class="xs-seg ml-seg">${mlBtns()}</div></div></section>
  <section class="xs-sec"><h4>Show while studying</h4><div class="xs-row"><span>Pinyin</span>${seg([[1,'Show'],[0,'Hide']],SHOW.py?1:0,'data-st-py')}</div><div class="xs-row"><span>English</span>${seg([[1,'Show'],[0,'Hide']],SHOW.en?1:0,'data-st-en')}</div><p class="tip">Hidden text is blurred — tap it to peek.</p></section>
  <section class="xs-sec"><h4>Writing practice</h4><div class="xs-row wrap"><span>Write each character</span>${seg([[5,'×5'],[10,'×10'],[15,'×15'],[20,'×20'],[30,'×30']],TOTAL,'data-st-reps')}</div><p class="tip">×10 is recommended.</p></section>
  ${who?`<section class="xs-sec"><h4>Account</h4><div class="xs-row"><span>${who.innerHTML.replace(/ · <button[\s\S]*$/,'')}</span><button type="button" class="btn sm alt" data-st="logout">Log out</button></div><p class="tip">Your progress is saved to your account and works on any phone after logging in.</p></section>`:''}
  <section class="xs-sec about"><h4>About</h4><p><b>${typeof APPNAME!='undefined'?APPNAME:'中文 Exam prep'}</b> — a free revision app for our class at JUFE (Jiangxi University of Finance and Economics · 江西财经大学). The official textbooks and your teacher are the main reference.</p>
   <p>Made by Harbil Abdelghafour, Oussama Ziane, Ayoub Akacha, Islame Chahboune and Hafasa Mounji.</p>
-  <p class="tip">Character meanings: CC-CEDICT (CC BY-SA 4.0). Pictures and emoji: Microsoft Fluent Emoji (MIT); flags: Twemoji (CC BY 4.0). HSK 1–4 word list: HSK 3.0 syllabus (via hsk30, MIT; complete-hsk-vocabulary, MIT). Some example sentences: Tatoeba (CC BY 2.0 FR), English checked by us. Stroke order: Hanzi Writer data (Arphic Public License).</p></section>`,e=>{
+  <p class="tip">Character meanings: CC-CEDICT (CC BY-SA 4.0). Pictures and emoji: Microsoft Fluent Emoji (MIT); flags: Twemoji (CC BY 4.0). HSK 1–4 word list: HSK 3.0 syllabus (via hsk30, MIT; complete-hsk-vocabulary, MIT). Some example sentences: Tatoeba (CC BY 2.0 FR), English checked by us. Stroke order: Hanzi Writer data (Arphic Public License). Word recordings by a real speaker: Audio-CMN (github.com/hugolpz/audio-cmn) (CC BY-SA 4.0, 2015), Yue Tan, Nicolas Vion, Hugo Pierre Lopez. Character parts in the hints: Make Me a Hanzi (Unihan, CJKlib).</p></section>`,e=>{
   const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
   if(ds.st=='timer'){openTimer();return}
   if(ds.st=='logout'){const lb=document.querySelector('footer.credits .who button');xsClose();if(lb)lb.click();return}
@@ -1349,7 +1351,7 @@ function hBind(){const m=$('main');
  const d=m.querySelector('.hguide');if(d)d.addEventListener('toggle',()=>{prog['#hg'+SUBJ]=d.open?0:1;save()});
  m.querySelectorAll('.hguide [data-say]').forEach(b=>b.onclick=e=>{e.preventDefault();sayEnd(b.dataset.say)})}
 /* audio: a recording if there is one, otherwise the device voice (HSK sections have no recordings) */
-function hasRec(k,t){try{const h=x=>!!(IDX&&IDX[x]&&((IDX[x].f||{})[t]||(IDX[x].m||{})[t]));return h(k)||(k=='s'&&h('w'))||(k=='w'&&h('s'))}catch(e){return false}}
+function hasRec(k,t){try{const h=x=>!!(IDX&&IDX[x]&&((IDX[x].f||{})[t]||(IDX[x].m||{})[t]||(IDX[x].h||{})[t]));return h(k)||(k=='s'&&h('w'))||(k=='w'&&h('s'))}catch(e){return false}}
 function sayEnd(t,slow){return new Promise(async res=>{let done=false;const fin=()=>{if(!done){done=true;clearTimeout(tm);clearInterval(iv);res()}};let iv=0;const tm=setTimeout(fin,Math.max(4000,[...t].length*650));
  try{if(typeof TT!='undefined'&&TT){await TT.speak(t,{language:'zh-CN',rate:slow?0.7:0.9});fin();return}}catch(e){}
  try{if(!speakDev(t,slow)){fin();return}let seen=false;iv=setInterval(()=>{const sp=speechSynthesis.speaking||speechSynthesis.pending;if(sp)seen=true;else if(seen)setTimeout(fin,120)},150);setTimeout(()=>{if(!seen)fin()},2500)}catch(e){fin()}})}

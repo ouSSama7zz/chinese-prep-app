@@ -357,21 +357,22 @@ function renderQuiz(){
  if(t=='listen')body=`<p class="ask">Listen. Which word is it?</p>${lnSay(w.h,1)}<div class="opts">${opts(w,'h').map(o=>`<button class="opt zh" style="font-size:28px" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
  if(t=='hanzi')body=`<p class="ask">Which characters mean “${esc(w.e)}”?</p><div class="opts">${opts(w,'h').map(o=>`<button class="opt zh" style="font-size:28px" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
  if(t=='pinyin')body=`<p class="ask">How do you say this?</p><div class="big zh">${esc(w.h)}</div><div class="opts">${opts(w,'p').map(o=>`<button class="opt py" data-a="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
- $('main').innerHTML=`<div class="q panel"><div class="qh"><span>Question ${qz.i+1} of ${n}</span><span>Score ${qz.score}</span></div><div class="prog"><i style="width:${qz.i/n*100}%"></i></div>${body}<div id="aft"></div></div>`;
+ $('main').innerHTML=`<div class="q panel"><div class="qh"><span>Question ${qz.i+1} of ${n}</span><span>Score ${qz.score}</span></div><div class="prog"><i style="width:${qz.i/n*100}%"></i></div>${body}<div id="hb"></div><div id="aft"></div></div>`;
  if(t=='listen')speak(w.h);
+ {const k=t=='meaning'?'e':t=='hanzi'?'h':t=='listen'?'l':'p',v=(k=='e'?w.e:k=='p'?w.p:w.h);qz.hint=0;hintUI(hWord(w,k),{a:[...document.querySelectorAll('.opt')].findIndex(b=>b.dataset.a===v),used:()=>{qz.hint=1},say:()=>speak(w.h)})}
  $('main').onclick=e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say,!!b.dataset.slow)};
   document.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||qz.done)return;qz.done=1;const key=t=='meaning'?'e':t=='hanzi'||t=='listen'?'h':'p';const ok=b.dataset.a===w[key];
    document.querySelectorAll('.opt').forEach(o=>{if(o.dataset.a===w[key])o.classList.add('ok')});if(!ok)b.classList.add('no');answer(w,ok)};
 }
-function answer(w,ok){
+function answer(w,ok){hintOff();if(ok&&qz.hint)qz.hn=(qz.hn||0)+1;
  if(ok)qz.score++;else{lnForget(w.h,(lnRec(w.h).q||0));save();meter()}if(!ok&&!qz.wrong.includes(w.h))qz.wrong.push(w.h);
- $('aft').innerHTML=`<div class="after"><b style="color:var(${ok?'--ok':'--bad'})">${ok?'Correct.':'Not this time.'}</b> <span class="zh" style="font-size:24px">${esc(w.h)}</span> <span class="py" style="font-size:18px">${esc(w.p)}</span> — ${esc(w.e)}<div class="row" style="margin-top:10px"><button class="btn alt" id="qsay">Listen</button><button class="btn alt" id="qslow">Slow</button><button class="btn" id="qn">Next</button></div></div>`;
+ $('aft').innerHTML=`<div class="after"><b style="color:var(${ok?'--ok':'--bad'})">${ok?(qz.hint?'Correct, with a hint.':'Correct.'):'Not this time.'}</b> <span class="zh" style="font-size:24px">${esc(w.h)}</span> <span class="py" style="font-size:18px">${esc(w.p)}</span> — ${esc(w.e)}<div class="row" style="margin-top:10px"><button class="btn alt" id="qsay">Listen</button><button class="btn alt" id="qslow">Slow</button><button class="btn" id="qn">Next</button></div></div>`;
  $('qsay').onclick=()=>speak(w.h);$('qslow').onclick=()=>speak(w.h,true);if(autoSay)speak(w.h);
  $('qn').onclick=()=>{qz.i++;qz.done=0;renderQuiz()};$('qn').focus();
 }
 function endQuiz(){
  const n=qz.list.length,wr=qz.wrong;
- $('main').innerHTML=`<div class="q panel"><h2>Quiz finished</h2><div class="score">${qz.score}/${n}</div>
+ $('main').innerHTML=`<div class="q panel"><h2>Quiz finished</h2><div class="score">${qz.score}/${n}</div>${qz.hn?`<p class="tip">💡 ${qz.hn} of them with a hint.</p>`:''}
  ${wr.length?`<p>Words to fix: <span class="zh" style="font-size:22px">${wr.map(esc).join('　')}</span></p><div class="row"><button class="btn" id="fix">Learn these again</button><button class="btn alt" id="re">New quiz</button></div>`:`<p>No mistakes. Try another lesson or a new quiz.</p><button class="btn" id="re">New quiz</button>`}</div>`;
  $('re').onclick=()=>{newQuiz();renderQuiz()};
  if($('fix'))$('fix').onclick=()=>learnQueue(wr);
@@ -535,9 +536,10 @@ function renderMockQ(){
  const pIdx=mk.items.filter(x=>x.part==it.part).indexOf(it)+1,pN=mk.items.filter(x=>x.part==it.part).length;
  $('main').innerHTML=`<div class="q panel exam"><div class="qh"><span>${PARTS[it.part].n} · ${it.type==7?`dialogue question ${it.qn}/${it.qt}`:`question ${pIdx} of ${pN}`}</span><span>${mk.i+1} / ${n}</span></div><div class="prog"><i style="width:${mk.i/n*100}%"></i></div>
  <div class="now"><span class="pulse"></span><b id="now">Listen</b></div>
- <div class="mopts t${it.type}">${it.opts.map((o,j)=>optHTML(it,o,j)).join('')}</div><div id="aft"></div>
+ <div class="mopts t${it.type}">${it.opts.map((o,j)=>optHTML(it,o,j)).join('')}</div><div id="hb"></div><div id="aft"></div>
  <div class="row" style="justify-content:space-between;margin-top:14px"><div class="row">${mk.exam?'':'<button class="btn alt" id="rep">Play again</button>'}</div><div class="row"><button class="btn alt" id="skip">${mk.exam?'Next':'Skip'}</button><button class="btn alt" id="quit">Leave</button></div></div></div>`;
- const pick=j=>{if(mk.ans[mk.i]!=null)return;mk.ans[mk.i]=j;const ok=j==it.a;
+ if(!mk.exam)hintUI([it.tr&&it.tr[1]?()=>({t:'Pinyin: '+hPyS(it.tr[1]),say:1}):null,hCut],{a:it.a,sel:'.mopt',used:()=>{},say:()=>{const t2=++tok;playItem({...it,first:false},t2)}});
+ const pick=j=>{if(mk.ans[mk.i]!=null)return;hintOff();mk.ans[mk.i]=j;const ok=j==it.a;
   document.querySelectorAll('.mopt').forEach((b,k)=>{if(mk.exam){b.classList.toggle('sel',k==j)}else{if(k==it.a)b.classList.add('ok');if(k==j&&!ok)b.classList.add('no')}});
   if(mk.exam){setTimeout(()=>{if(t===tok)next()},500);return}
   mk.shown=true;const L=LBY(it.tr[0]);

@@ -37,3 +37,4 @@ paths:
   (pictures), then `python build/build.py`. Translations: tr_*.tsv (English + Arabic), sentences: sent_pick.tsv + sent_en_*.tsv (reviewed English; X = own sentence).
   Hand-written guide, grammar and dialogues: content_hsk.py. Sources: hsk30 (MIT), complete-hsk-vocabulary (MIT), Tatoeba (CC BY 2.0 FR), hanzi-writer-data (Arphic PL).
 - HSK plan is self-paced (planH: 1–3 units a day, always continues from today, finished units disappear); audio = device voice (no recordings), via auPlay/sayEnd.
+- Character tricks for the hints: `src/data/tricks.json`, made by `tools/data/tricks/build_tricks.py` from Make Me a Hanzi (dictionary.txt, not in this repo). After adding words run it again.

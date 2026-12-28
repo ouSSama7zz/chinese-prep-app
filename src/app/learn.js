@@ -105,14 +105,15 @@ function lnTest(){
  if(!LQ.cur){const t=LQ.T.shift();LQ.cur={...t,O:mkOpts(t.w,t.k=='l'?'h':t.k),st:null}}
  const {w,k,O,st}=LQ.cur,ok=st===O.a,dn=LQ.TN-LQ.T.length;
  $('main').innerHTML=`<div class="q panel ln">${lnBar()}<p class="ln-k">Question ${Math.min(dn,LQ.TN)} of ${LQ.TN}</p><p class="ask">${LNASK[k]}</p>
- ${k=='l'?lnSay(w.h,1):`<div class="big zh">${esc(w.h)}</div>`}${optHtml(O,st)}
- <div id="aft" aria-live="polite">${st==null?'<button type="button" class="linkbtn ln-idk" data-lo="-1">I don’t know</button>':`<div class="after ln-a ${ok?'y':'n'}"><b>${ok?'✓ Correct':'✗ Not this time'}</b><div><span class="zh">${esc(w.h)}</span> <span class="py">${esc(w.p)}</span> <span class="ln-ae">${esc(w.e)}</span></div>${ok?'':`<div class="row"><button type="button" class="btn alt" data-say="${esc(w.h)}">▶ Listen</button><button type="button" class="btn ln-go" data-ln="next">Next</button></div>`}</div>`}</div></div>`;
- if(st==null&&k=='l')speak(w.h)}
+ ${k=='l'?lnSay(w.h,1):`<div class="big zh">${esc(w.h)}</div>`}${optHtml(O,st)}${st==null?'<div id="hb"></div>':''}
+ <div id="aft" aria-live="polite">${st==null?'<button type="button" class="linkbtn ln-idk" data-lo="-1">I don’t know</button>':`<div class="after ln-a ${ok?'y':'n'}"><b>${ok?(LQ.cur.hint?'💡 Correct, with a hint. You will see it again.':'✓ Correct'):'✗ Not this time'}</b><div><span class="zh">${esc(w.h)}</span> <span class="py">${esc(w.p)}</span> <span class="ln-ae">${esc(w.e)}</span></div>${ok?'':`<div class="row"><button type="button" class="btn alt" data-say="${esc(w.h)}">▶ Listen</button><button type="button" class="btn ln-go" data-ln="next">Next</button></div>`}</div>`}</div></div>`;
+ if(st==null){hintUI(hWord(w,k=='l'?'l':k),{a:O.a,used:()=>{LQ.cur.hint=1},say:()=>speak(w.h)});if(k=='l')speak(w.h)}}
 function lnAnswer(i){const c=LQ&&LQ.cur;if(!c||c.st!=null)return;c.st=i;const ok=i===c.O.a,h=c.w.h,p=lnRec(h);
- if(ok){LQ.sk[h]|=LSK[c.k];if(!LQ.miss.has(h)||LQ.sk[h]==7)p.q=(p.q||0)|LSK[c.k];if(LQ.sk[h]==7){p.q=7;if(!p.v){p.v=Date.now();p.va=1}}}
+ if(ok&&c.hint){LQ.miss.add(h);LQ.T.splice(Math.min(3,LQ.T.length),0,{w:c.w,k:c.k});LQ.TN++}
+ else if(ok){LQ.sk[h]|=LSK[c.k];if(!LQ.miss.has(h)||LQ.sk[h]==7)p.q=(p.q||0)|LSK[c.k];if(LQ.sk[h]==7){p.q=7;if(!p.v){p.v=Date.now();p.va=1}}}
  else{LQ.miss.add(h);LQ.sk[h]&=~LSK[c.k];lnForget(h,(p.q||0)&~LSK[c.k]);LQ.T.splice(Math.min(3,LQ.T.length),0,{w:c.w,k:c.k});LQ.TN++}
  save();meter();const y=scrollY;lnTest();lnBind();window.scrollTo(0,y);
- if(ok){if(c.k!='l')speak(h,false,true);const t=++lnT;setTimeout(()=>{if(t===lnT&&view=='learn'&&LQ&&LQ.cur===c)lnNext()},c.k=='l'?1100:1300)}
+ if(ok){const d=$('aft').getBoundingClientRect().bottom-(innerHeight-(innerWidth>600?20:80));if(d>0)window.scrollBy(0,d);if(c.k!='l')speak(h,false,true);const t=++lnT;setTimeout(()=>{if(t===lnT&&view=='learn'&&LQ&&LQ.cur===c)lnNext()},c.hint?2000:c.k=='l'?1100:1300)}
  else{speak(h,false,true);const a=$('aft');if(a.getBoundingClientRect().bottom>innerHeight-90)try{a.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}}
 const lnList=L=>`<div class="ln-list">${L.map(w=>`<div class="${LQ.miss.has(w.h)?'m':''}"><button type="button" class="ib" data-say="${esc(w.h)}" aria-label="Listen to ${esc(w.h)}">▶</button><span class="zh">${esc(w.h)}</span><span class="py2">${esc(w.p)}</span><span class="we">${esc(w.e)}</span></div>`).join('')}</div>`;
 function lnMid(){const G=LQ.G[LQ.g],nx=LQ.G[LQ.g+1].length;
@@ -134,16 +135,16 @@ function renderLC(){const n=qz.list.length;if(qz.i>=n)return endLC();
  const w=qz.list[qz.i],full=lnFind(w.h)||w,ST=lcSteps();if(!qz.c||qz.c.w!==w)qz.c={w,k:0,a:{},O:null};
  const c=qz.c,k=ST[c.k],nx=()=>{qz.i++;qz.c=null;tok++;renderLC();window.scrollTo(0,0)};
  if(k&&k!='t'&&!c.O)c.O=mkOpts(full,k=='l'?'h':k);
- const show=c.k>0||k!='l',mk1=s=>c.a[s]==null?'':`<span class="${c.a[s]?'y':'n'}">${c.a[s]?'✓':'✗'} ${s=='l'?'Listening':s=='e'?'Meaning':'Pinyin'}</span>`;
- const py=c.a.p!=null||c.a.t!=null,en=c.a.e!=null,all=!k,ok=all&&ST.every(s=>c.a[s]);
+ const show=c.k>0||k!='l',mk1=s=>c.a[s]==null?'':`<span class="${c.a[s]===1?'y':'n'}">${c.a[s]===1?'✓':c.a[s]?'💡':'✗'} ${s=='l'?'Listening':s=='e'?'Meaning':'Pinyin'}</span>`;
+ const py=c.a.p!=null||c.a.t!=null,en=c.a.e!=null,all=!k,ok=all&&ST.every(s=>c.a[s]===1),hn=all&&!ok&&ST.every(s=>c.a[s]);
  $('main').innerHTML=`<div class="q panel ln lcq"><div class="ln-top"><button type="button" class="linkbtn" id="lcx">‹ Stop</button><b>${LN(qz.lc)} check</b><span>word ${qz.i+1}/${n}</span></div><div class="prog"><i style="width:${qz.i/n*100}%"></i></div>
  <div class="lcw">${show?`<div class="big zh">${esc(w.h)}</div>`:''}${py?`<div class="py ln-py">${esc(w.p)}</div>`:''}${en?`<div class="ln-en">${esc(w.e)}</div>`:''}<div class="lcm">${ST.map(mk1).join('')}</div></div>
- ${all?`<div class="after ln-a ${ok?'y':'n'}"><b>${ok?'✓ Remembered':'✗ This word goes back to Learn'}</b><div class="row"><button type="button" class="btn alt" data-say="${esc(w.h)}">▶ Listen</button><button type="button" class="btn ln-go" id="nx">${qz.i+1<n?'Next word':'See the result'}</button></div></div>`
+ ${all?`<div class="after ln-a ${ok?'y':'n'}"><b>${ok?'✓ Remembered':hn?'💡 Right, but with a hint. The word stays in Learn.':'✗ This word goes back to Learn'}</b><div class="row"><button type="button" class="btn alt" data-say="${esc(w.h)}">▶ Listen</button><button type="button" class="btn ln-go" id="nx">${qz.i+1<n?'Next word':'See the result'}</button></div></div>`
  :k=='t'?`<p class="ask">Type the pinyin, with the tones</p><form class="pyrow" id="pf"><input id="pin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="hǎo or hao3" aria-label="Pinyin"><button class="btn">Check</button></form><div class="row lcton">${['ā 1','á 2','ǎ 3','à 4'].map((t,i)=>`<button type="button" class="btn alt sm" data-tn="${i+1}">${t}</button>`).join('')}</div><div class="msg" id="msg"></div>`
  :`<p class="ask">${LNASK[k]}</p>${k=='l'?lnSay(w.h,1):''}${optHtml(c.O)}`}
- ${all?'':'<button type="button" class="linkbtn ln-idk" data-idk="1">I don’t know</button>'}</div>`;
- const put=v=>{c.a[k]=v;c.k++;c.O=null;
-  if(c.k>=ST.length){const r={w,ok:ST.every(s=>c.a[s])};ST.forEach(s=>r[s]=!!c.a[s]);qz.res.push(r);lcSave(w,r)}
+ ${all?'':'<div id="hb"></div><button type="button" class="linkbtn ln-idk" data-idk="1">I don’t know</button>'}</div>`;
+ const put=v=>{c.a[k]=v?(c.hint?2:1):0;c.hint=0;c.k++;c.O=null;
+  if(c.k>=ST.length){const r={w,ok:ST.every(s=>c.a[s]===1)};ST.forEach(s=>r[s]=c.a[s]===1);qz.res.push(r);lcSave(w,r)}
   renderLC();const y=c.k>=ST.length;if(y||k=='l')speak(w.h,false,true);
   if(y&&qz.res[qz.res.length-1].ok){const t=tok;setTimeout(()=>{if(t===tok&&view=='quiz'&&qz&&qz.c===c)nx()},1200)}};
  const wrongPause=(b)=>{$('main').querySelectorAll('[data-lo]').forEach(x=>{x.disabled=true;if(+x.dataset.lo==c.O.a)x.classList.add('ok')});if(b)b.classList.add('no')};
@@ -156,6 +157,7 @@ function renderLC(){const n=qz.list.length;if(qz.i>=n)return endLC();
   if(d.idk||d.lo!=null){const good=!d.idk&&+d.lo===c.O.a;if(k=='t'){put(false);return}
    c.busy=1;wrongPause(good||d.idk?null:b);const t=tok;setTimeout(()=>{c.busy=0;if(t===tok&&qz&&qz.c===c)put(good)},good?350:1100)}};
  if($('pf')){$('pf').onsubmit=e=>{e.preventDefault();const r=pyCheck($('pin').value,pySyl(w.h,w.p));if(r.empty){say('Type the pinyin first.','no');return}put(!!r.ok)};$('main').querySelectorAll('[data-tn]').forEach(b=>b.onpointerdown=e=>e.preventDefault());if(!matchMedia('(max-width:600px)').matches||c.typed)$('pin').focus()}
+ if(k){const sy=pySyl(w.h,w.p);hintUI(k=='t'?[sy&&sy.length?()=>({t:hTones(sy).t.replace(' Listen again.','')}):null,()=>({t:'Listen to the word.',say:1})]:hWord(full,k),{a:c.O?c.O.a:-1,used:()=>{c.hint=1},say:()=>speak(w.h)})}
  if($('nx'))$('nx').focus({preventScroll:true});
  if(k=='l')speak(w.h)}
 function endLC(){
@@ -170,7 +172,7 @@ function endLC(){
  if($('fix'))$('fix').onclick=()=>learnQueue(miss)}
 /* Enter / → = the main button in Learn */
 document.addEventListener('keydown',e=>{if(view!='learn'||!LQ||e.target.closest('input,textarea,button,#xs'))return;
- if(LQ.ph=='test'&&LQ.cur&&LQ.cur.st==null){const i='1234'.indexOf(e.key);if(i>=0&&i<LQ.cur.O.list.length)lnAnswer(i);return}
+ if(LQ.ph=='test'&&LQ.cur&&LQ.cur.st==null){const i='1234'.indexOf(e.key);const b=$('main').querySelector(`[data-lo="${i}"]`);if(i>=0&&b&&!b.disabled)lnAnswer(i);return}
  if(e.key=='Enter'||e.key=='ArrowRight'){const b=$('main').querySelector('.ln-go');if(b)b.click()}});
 
 /* ================= WRITING · 写字: a separate, optional section to master the hanzi by hand ================= */
@@ -221,5 +223,5 @@ function endWT(){const R=qz.res,n=R.length,ok=R.filter(r=>r.ok).length,l=qz.lc,m
  $('again').onclick=()=>startWT(l,true);
  if($('fix'))$('fix').onclick=()=>{miss.forEach(h=>{const p=prog[h];if(p){delete p.k;if(isDone(h))p.r=Math.max(0,tgt(h)-3)}});save();queue=miss.slice();TQ={q:queue,label:'To write again'};cur=queue[0];qz=null;setView('write');render()}}
 /* while studying: no banner, no lesson chips, and on phones no header, so that the whole word fits on the screen */
-new MutationObserver(()=>{const m=$('main'),c=document.body.classList;c.toggle('focus',!!m.querySelector('.ln,.lay'));c.toggle('focus-q',!!m.querySelector('.ln')&&!m.querySelector('.ln-end'))}).observe($('main'),{childList:true});
+new MutationObserver(()=>{const m=$('main'),c=document.body.classList;c.toggle('focus',!!m.querySelector('.ln,.lay,.q .opts,.r2'));c.toggle('focus-q',!!m.querySelector('.ln')&&!m.querySelector('.ln-end'))}).observe($('main'),{childList:true});
 lnMigrate();
