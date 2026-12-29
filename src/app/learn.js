@@ -60,7 +60,7 @@ function lnBar(){const d=LQ.n-lnLeft();return `<div class="ln-top"><button type=
 const lnSay=(h,big)=>`<div class="row ln-say"><button type="button" class="btn${big?'':' alt'}" data-say="${esc(h)}">▶ Listen</button><button type="button" class="btn alt" data-say="${esc(h)}" data-slow="1">Slow</button></div>`;
 function renderLearn(){
  if(queue){if(!LQ||LQ.q!==queue)lnStart({q:queue})}
- else if(!lesson){LQ=null;return lnHome()}
+ else if(!lesson){LQ=null;return RV&&RV.s===SUBJ?rvDraw():lnHome()}
  else if(!LQ||LQ.q||LQ.l!==lesson||LQ.s!==SUBJ)lnStart({l:lesson});
  lnDraw()}
 /* the lesson to start with: the next one of the plan, or the first that is not finished */
@@ -71,14 +71,41 @@ function lnHome(){
  <p>For each word you learn the <b>sound</b>, the <b>hanzi</b>, the <b>pinyin</b> and the <b>meaning</b>. First you see 5 words, then you answer short questions. No handwriting here.</p>
  <div class="ln-sum"><b>${M}</b> of ${N} words memorized</div><i class="bar2"><i style="width:${N?M/N*100:0}%"></i></i>
  <div class="row" style="margin-top:14px">${nx?`<button type="button" class="btn big" data-ln="l:${nx.l}">${M?'Continue':'Start'}: ${LN(nx.l)}</button>`:'<b>You know every word. 很好！</b>'}${ms.length?`<button type="button" class="btn alt" data-ln="miss">Words you missed (${ms.length})</button>`:''}</div></div></section>
+ <section class="panel rv-c"><div><h3>Quick revision</h3><p>All ${N} words in one list: hanzi, pinyin and English. Hide one of them and test yourself.</p></div><button type="button" class="btn" data-ln="rv">Revise all words</button></section>
  <section class="panel"><h3 style="margin-top:0">Choose a ${HS(SUBJ)?'unit':'lesson'}</h3><div class="lgrid ln-grid">${P.map(x=>`<button type="button" class="lcard${x.m==x.n?' full':''}" data-ln="l:${x.l}"><b>${LN(x.l)}${x.m==x.n?' ✓':''}</b><span class="zh">${esc(TITLES[x.l][0])}</span><i class="bar2"><i style="width:${x.n?x.m/x.n*100:0}%"></i></i><small>${x.m}/${x.n} memorized${x.b!=null?' · check '+x.b+'/'+W.filter(w=>w.l==x.l).length:''}</small></button>`).join('')}</div></section>`;
  lnBind()}
+/* ---- quick revision: every word in one list, hanzi + pinyin + English. Only reading: it never marks a word as learned or memorized ---- */
+let RV=null,RVH={};   // RV = {s: subject, f: which words} · RVH = what is hidden: h hanzi, p pinyin, e English
+const rvKey=()=>'w15-rv'+SUBJ;
+function rvHard(){try{const a=JSON.parse(localStorage.getItem(rvKey())||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function rvStar(h){const a=rvHard(),i=a.indexOf(h);if(i<0)a.push(h);else a.splice(i,1);try{localStorage.setItem(rvKey(),JSON.stringify(a))}catch(e){}return i<0}
+const rvLev=l=>SUBJ=='C'?(l>15?2:1):0;
+function rvDraw(){const ls=LS(),hd=new Set(rvHard()),f=RV.f,ok=(w,l)=>f=='all'||(f=='hard'?hd.has(w.h):f[0]=='v'?rvLev(l)==+f.slice(1):f=='l'+l);
+ const G=ls.map(l=>[l,lnWords(l).filter(w=>ok(w,l))]).filter(x=>x[1].length),n=G.reduce((a,x)=>a+x[1].length,0),o=(v,t)=>`<option value="${v}"${v==f?' selected':''}>${esc(t)}</option>`;
+ $('main').innerHTML=`<div class="q panel ln rvp"><div class="ln-top"><button type="button" class="linkbtn" data-ln="home">‹ All lessons</button><b>Quick revision</b><span>${n} word${n==1?'':'s'}</span></div>
+ <label class="rv-f">Words <select id="rvf">${o('all','All words')}${rvLev(1)?o('v1','HSK 1')+o('v2','HSK 2'):''}${o('hard','☆ My hard words')}${ls.map(l=>o('l'+l,LN(l)+' · '+TITLES[l][0])).join('')}</select></label>
+ <div class="rv-bar"><span>Hide</span><div class="seg">${[['h','汉字'],['p','Pinyin'],['e','English']].map(([k,t])=>`<button type="button" data-rvh="${k}" aria-pressed="${!!RVH[k]}">${t}</button>`).join('')}</div></div>
+ <p class="tip rv-t">Tap a hidden word to see it. Tap ☆ to keep a hard word for later.</p>
+ <div class="rv-l${'hpe'.split('').map(k=>RVH[k]?' x'+k:'').join('')}">${G.map(([l,L])=>`<h3>${LN(l)} <span class="zh">${esc(TITLES[l][0])}</span></h3>${L.map(w=>`<div class="rv-w"><button type="button" class="ib" data-say="${esc(w.h)}" aria-label="Listen">▶</button><button type="button" class="rv-b"><span class="zh">${esc(w.h)}</span><span class="py2">${esc(w.p)}</span><span class="we">${esc(w.e)}</span></button><button type="button" class="rv-s" data-rvs="${esc(w.h)}" aria-pressed="${hd.has(w.h)}" aria-label="Hard word">${hd.has(w.h)?'★':'☆'}</button></div>`).join('')}`).join('')||'<p>No words here yet. Tap ☆ next to a word to add it.</p>'}</div>
+ <div class="row rv-e">${f!='hard'?'<button type="button" class="btn" data-rvf="hard">Revise my hard words</button>':'<button type="button" class="btn" data-rvf="all">Back to all words</button>'}<button type="button" class="btn alt" data-rvtop>Back to the top</button></div></div>`;
+ lnBind();const base=$('main').onclick,L=$('main').querySelector('.rv-l'),go=v=>{RV.f=v;rvDraw();window.scrollTo(0,0)};
+ {const nv=document.querySelector('nav');if(innerWidth>600&&nv&&getComputedStyle(nv).position=='sticky')$('main').querySelector('.rv-bar').style.top=nv.offsetHeight+'px'}   // computer: under the menu
+ $('rvf').onchange=e=>go(e.target.value);
+ $('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.rvh){const k=d.rvh;RVH[k]=!RVH[k];if(RVH.h&&RVH.p&&RVH.e)for(const x of ['e','p','h'])if(x!=k){RVH[x]=false;break}   // one of the three always stays visible
+   L.querySelectorAll('.see').forEach(x=>x.classList.remove('see'));'hpe'.split('').forEach(x=>{L.classList.toggle('x'+x,!!RVH[x]);$('main').querySelector(`[data-rvh=${x}]`).setAttribute('aria-pressed',!!RVH[x])});return}
+  if(d.rvs){const on=rvStar(d.rvs);b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',on);return}
+  if(d.rvf){go(d.rvf);return}
+  if('rvtop' in d){window.scrollTo(0,0);return}
+  if(b.classList.contains('rv-b')){b.classList.toggle('see');return}
+  base(e)}}
 function lnBind(){$('main').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.say){speak(d.say,!!d.slow);return}
   if(d.sh){playSent(d.sh,!!d.slow);return}
   if(d.lo!=null){lnAnswer(+d.lo);return}
   const [a,x]=(d.ln||'').split(':');if(!a)return;
-  if(a=='home'){queue=null;lesson=0;LQ=null;render();return}
+  if(a=='rv'){queue=null;RV={s:SUBJ,f:'all'};render();window.scrollTo(0,0);return}
+  if(a=='home'){RV=null;queue=null;lesson=0;LQ=null;render();return}
   if(a=='l'){queue=null;lesson=+x;LQ=null;render();return}
   if(a=='miss'){learnQueue(lnMiss());return}
   if(a=='lc'){startLC(+x);return}

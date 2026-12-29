@@ -249,7 +249,7 @@ function chips(){
  $('chips').innerHTML='<span>Lesson</span>'+ls.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${!queue&&lesson==l}">${l?l:'All'}</button>`).join('')+(queue?`<button class="chip" aria-pressed="true" data-l="q">My mistakes (${queue.length})</button>`:'');
 }
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b||b.dataset.l=='q')return;queue=null;lesson=+b.dataset.l;cur=null;render()});
-document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;tok++;try{AU.el.pause()}catch(x){}view=b.dataset.v;WMODE='hub';const lv=view=='learn'&&LQ&&LQ.s==SUBJ&&LQ.ph!='end'&&LQ.ph!='known';if(lv){queue=LQ.q;lesson=LQ.l||0}else{queue=null;if(view=='write'||view=='learn')lesson=0}document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x==b));qz=null;mk=null;render()});
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;tok++;try{AU.el.pause()}catch(x){}view=b.dataset.v;WMODE='hub';RV=null;const lv=view=='learn'&&LQ&&LQ.s==SUBJ&&LQ.ph!='end'&&LQ.ph!='known';if(lv){queue=LQ.q;lesson=LQ.l||0}else{queue=null;if(view=='write'||view=='learn')lesson=0}document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x==b));qz=null;mk=null;render()});
 
 function makeWriters(box,word,size,opt){
  box.innerHTML='';const bg=gridBg();
@@ -426,7 +426,7 @@ function renderPlan(){
  $('main').querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{const p=prog['#plan2']||{};p[c.dataset.pk]=c.checked;prog['#plan2']=p;save();renderPlan()});
  $('main').querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.go)});
 }
-function setView(v){view=v;WMODE='go';document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x.dataset.v==v))}
+function setView(v){view=v;WMODE='go';RV=null;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x.dataset.v==v))}
 function go(a){const [k,x]=a.split(':');qz=null;mk=null;
  if(k=='learn'){setView('learn');lesson=+x;queue=null;if(LQ&&(LQ.ph=='end'||LQ.ph=='known'))LQ=null;render();return}
  if(k=='lib'){setView('lib');lesson=+x;queue=null;render();return}

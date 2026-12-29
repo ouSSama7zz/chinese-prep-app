@@ -14,6 +14,7 @@ Users: beginners, mostly on phones, many inside the WeChat browser in mainland C
 | `python tests/browser/check.py` | the check before every push (about 25 s). Must print ALL OK, or the push hook stops the push |
 | `python tests/browser/learn.py` | uses Learn, the lesson check and Writing like a student. After a change to `learn.js` |
 | `python tests/browser/learn_first.py` | checks that every word is in Learn before a quiz or a check asks it. After a change to Learn, quizzes or word lists |
+| `python tests/browser/revision.py` | uses Quick revision in Learn |
 | `python tests/browser/reading_mock.py` | plays the Reading mock. After a change to it or its questions |
 | `python tests/browser/hints.py` | opens every kind of hint. After a change to `hints.js` or the questions |
 | `/release` | build, test, review, push, check the live site |
@@ -88,6 +89,7 @@ Claude loads these by itself when it reads a matching file. Before you plan a ch
 - **Revision is recognition**: hear the word, read the hanzi, know the pinyin and the meaning. Never put handwriting in a plan, a lesson check or a quiz. It lives only in the optional Writing section (27 Dec 2026).
 - **Hints (29 Dec 2026)**: every quiz and mock question has a 💡 Hint button with small steps (tones, pinyin, parts of the character, question words, remove wrong answers). It never removes the right answer. With a hint the word is not memorized yet, and results say "with a hint".
 - **Learn first (29 Dec 2026)**: a quick quiz or a lesson check never asks a word that was not in Learn (`lnOK`, `lcFirst` in learn.js). Words memorized in another subject are listed at the start of the lesson, never skipped silently. Wrong answers to choose from come from the same lesson or from learned words.
+- **Quick revision (29 Dec 2026)**: Learn → Revise all words (`rvDraw` in learn.js): one list with hanzi, pinyin and English, hide any of them, ☆ hard words (`w15-rv`+subject). It only reads: it never marks a word as learned.
 - Words play a real person's recording first (Audio-CMN); the computer voice is only for the missing words, sentences and the male voice.
 - One group of subjects at a time: class exams, or HSK 1–4. HSK stays hidden until 1 January 2027 (owner preview: `?preview=laoshi`).
 - Plans are personal: they start today, show no past days and share one daily study time across the exams.
